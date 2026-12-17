@@ -684,7 +684,7 @@
     },
     {
       "slug": "core-web-vitals-lcp-inp",
-      "title": "Core Web Vitals Engineering (`LCP < 1.8s`, `INP < 100ms`, `CLS < 0.02`)",
+      "title": "Core Web Vitals Engineering (LCP < 1.8s, INP < 100ms, CLS < 0.02)",
       "category": "04-seo-geo-growth",
       "categoryTitle": "GEO (AI Search), Technical SEO & Conversion",
       "version": "1.0.0",
@@ -715,7 +715,7 @@
     },
     {
       "slug": "geo-llms-txt-ai-search",
-      "title": "Generative Engine Optimization (GEO) & `llms.txt` Architecture",
+      "title": "Generative Engine Optimization (GEO) & llms.txt Architecture",
       "category": "04-seo-geo-growth",
       "categoryTitle": "GEO (AI Search), Technical SEO & Conversion",
       "version": "1.0.0",
@@ -776,7 +776,7 @@
     },
     {
       "slug": "og-social-cards-metadata",
-      "title": "High-CTR OpenGraph & Dynamic Social Cards (`1200x630`)",
+      "title": "High-CTR OpenGraph & Dynamic Social Cards (1200x630)",
       "category": "04-seo-geo-growth",
       "categoryTitle": "GEO (AI Search), Technical SEO & Conversion",
       "version": "1.0.0",
@@ -807,7 +807,7 @@
     },
     {
       "slug": "technical-seo-jsonld-schema",
-      "title": "Technical SEO & Unified `@graph` JSON-LD Schema",
+      "title": "Technical SEO & Unified @graph JSON-LD Schema",
       "category": "04-seo-geo-growth",
       "categoryTitle": "GEO (AI Search), Technical SEO & Conversion",
       "version": "1.0.0",
@@ -1606,7 +1606,7 @@
     },
     {
       "slug": "monorepo-turborepo-pnpm",
-      "title": "Scalable TypeScript Monorepos with `pnpm` & Turborepo",
+      "title": "Scalable TypeScript Monorepos with pnpm & Turborepo",
       "category": "10-architecture-dx-oss",
       "categoryTitle": "Strict TypeScript, Python uv, CLIs, Monorepos & OSS SEO",
       "version": "1.0.0",
@@ -1665,7 +1665,7 @@
     },
     {
       "slug": "python-uv-ruff-modern-stack",
-      "title": "Modern Python 3.12+ Engineering with `uv`, `ruff` & Strict Typing",
+      "title": "Modern Python 3.12+ Engineering with uv, ruff & Strict Typing",
       "category": "10-architecture-dx-oss",
       "categoryTitle": "Strict TypeScript, Python uv, CLIs, Monorepos & OSS SEO",
       "version": "1.0.0",
