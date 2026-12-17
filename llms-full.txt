@@ -2840,7 +2840,7 @@ export function GeoAnswerBlock() {
 ```
 
 ## Hard Rules (NEVER)
-1. **NEVER turn `/llms.txt` into an unannotated dump of hundreds of raw URLs**; keep `/llms.txt` concise (`<15KB`), structured with `# H1`, `> Summary`, and `## Category` sections, and put full documentation bodies in `/llms-full.txt` and per-page `.md` endpoints.
+1. **NEVER turn `/llms.txt` into an unannotated dump of hundreds of raw URLs**; keep `/llms.txt` concise (`<15–25KB`), structured with `# H1`, `> Summary`, and `## Category` sections, and put full documentation bodies in `/llms-full.txt` and per-page `.md` endpoints.
 2. **NEVER serve Markdown negotiation responses without `Vary: Accept`**; omitting `Vary: Accept` causes CDNs to poison browser caches by serving raw Markdown to human visitors (or HTML to AI agents).
 3. **NEVER block `OAI-SearchBot`, `PerplexityBot`, or `Claude-SearchBot` via WAF "bot fight" challenges** if the business goal includes AI search visibility and citations.
 4. **NEVER publish claims meant for GEO citation without concrete numbers, units, versions, and dates**; vague adjectives ("blazing fast", "affordable scale") have near-zero citation selection probability in RAG rerankers.

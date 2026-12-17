@@ -737,9 +737,9 @@
         "**/*.mdx"
       ],
       "lines": 148,
-      "bytes": 8538,
-      "estTokens": 2247,
-      "sha256": "46b4c09c6d686f8409b27d34aad8a90755fd42456a97a89586ecfb0afa792c14",
+      "bytes": 8543,
+      "estTokens": 2248,
+      "sha256": "4d2efe417741ce48734626d8374fa53b98a73065e3583e0d9bff6d90af7fa088",
       "pageUrl": "https://makpromak.github.io/skills/geo-llms-txt-ai-search/",
       "rawSkillUrl": "https://makpromak.github.io/skills/geo-llms-txt-ai-search/SKILL.md",
       "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/04-seo-geo-growth/geo-llms-txt-ai-search/SKILL.md",
