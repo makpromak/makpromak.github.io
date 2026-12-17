@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tailwind CSS v4 &amp; OKLCH Design Tokens — Claude Code, Cursor &amp; Codex Skill (tailwind-v4-design-tokens) | Makary Pro</title>
+  <meta name="description" content="Configure Tailwind CSS v4 CSS-first design systems using @import tailwindcss, @theme inline blocks, perceptual OKLCH semantic surface/ink/border tokens, dark-mode elevation hierarchy, fluid clamp typography, and accessible focus-visible rings.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/tailwind-v4-design-tokens/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/tailwind-v4-design-tokens/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Tailwind CSS v4 &amp; OKLCH Design Tokens — Production AI Agent Skill">
+  <meta property="og:description" content="Configure Tailwind CSS v4 CSS-first design systems using @import tailwindcss, @theme inline blocks, perceptual OKLCH semantic surface/ink/border tokens, dark-mode elevation hierarchy, fluid clamp typography, and accessible focus-visible rings.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/tailwind-v4-design-tokens/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/tailwind-v4-design-tokens/#skill","name":"Tailwind CSS v4 & OKLCH Design Tokens (tailwind-v4-design-tokens)","description":"Configure Tailwind CSS v4 CSS-first design systems using @import tailwindcss, @theme inline blocks, perceptual OKLCH semantic surface/ink/border tokens, dark-mode elevation hierarchy, fluid clamp typography, and accessible focus-visible rings.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/tailwind-v4-design-tokens/","license":"https://opensource.org/licenses/MIT","keywords":"tailwind-v4, design-tokens, oklch, css-variables, dark-mode, typography, design-system","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"Next.js 15, React 19, Design Systems & Motion","item":"https://makpromak.github.io/?cat=03-frontend-react-nextjs"},{"@type":"ListItem","position":3,"name":"Tailwind CSS v4 & OKLCH Design Tokens","item":"https://makpromak.github.io/skills/tailwind-v4-design-tokens/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">03-frontend-react-nextjs · v1.0.0 · ~2256 tokens</div>
+      <h1 id="tailwind-css-v4-oklch-design-tokens">Tailwind CSS v4 &amp; OKLCH Design Tokens</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<ul>
+<li>Bootstrapping or migrating styling architecture to Tailwind CSS v4 (<code>@tailwindcss/postcss</code> or <code>@tailwindcss/vite</code>).</li>
+<li>Establishing a multi-theme (<code>light</code> / <code>dark</code> / brand) token layer with semantic surfaces, borders, inks, and fluid type scales.</li>
+<li>Eliminating scattered arbitrary hex classes (<code>bg-[#14161b]</code>, <code>text-[#9ca3af]</code>) and legacy <code>tailwind.config.js</code> sprawl.</li>
+<li>Fixing inconsistent dark-mode contrast, muddy drop shadows, or invisible keyboard focus states across interactive primitives.</li>
+</ul>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ul>
+<li><strong>Obsolete Tailwind v3 boilerplate:</strong> LLMs still emit <code>@tailwind base; @tailwind components; @tailwind utilities;</code> and generate huge <code>tailwind.config.js</code> files with <code>theme.extend.colors</code>, bypassing Tailwind v4's native CSS <code>@import &quot;tailwindcss&quot;;</code> and <code>@theme</code> engine.</li>
+<li><strong>Raw palette leakage instead of semantic tokens:</strong> Components hardcode <code>bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border-slate-200 dark:border-slate-800</code> on every card, making theme shifts and elevation consistency brittle.</li>
+<li><strong>sRGB/HSL perceptual distortion:</strong> Using HSL lightness steps creates uneven perceived brightness jumps across hues; OKLCH guarantees predictable perceptual contrast across neutral and accent ramps.</li>
+<li><strong>Muddy dark-mode shadows:</strong> Applying heavy black <code>shadow-xl</code> on a <code>#0b0c0e</code> dark canvas yields invisible mud instead of crisp luminance elevation and subtle <code>1px</code> top-edge hairlines.</li>
+</ul>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-css-first-tailwind-v4-entrypoint-with-two-tier-oklch-semantic-tokens">1. CSS-First Tailwind v4 Entrypoint with Two-Tier OKLCH Semantic Tokens</h3>
+<p>Separate raw theme-switched CSS custom properties (<code>:root</code> and <code>[data-theme=&quot;dark&quot;]</code>) from Tailwind utility generation (<code>@theme inline</code>) so components write <code>bg-surface-raised text-ink-primary border-border-subtle</code> once without duplicating <code>dark:</code> prefixes everywhere.</p>
+<div class="code-card"><div class="code-head"><span>css</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-css">/* src/styles/app.css */
+@import &quot;tailwindcss&quot;;
+
+/* Explicit attribute + class dark variant for deterministic SSR theme hydration */
+@custom-variant dark (&amp;:where([data-theme=&quot;dark&quot;], [data-theme=&quot;dark&quot;] *, .dark, .dark *));
+
+:root {
+  /* Layer 1: Perceptual OKLCH semantic tokens — Light Canvas */
+  --surface-canvas: oklch(0.985 0.003 260);
+  --surface-raised: oklch(1 0 0);
+  --surface-sunken: oklch(0.958 0.005 260);
+  --surface-overlay: oklch(1 0 0 / 0.88);
+
+  --ink-primary: oklch(0.18 0.012 260);
+  --ink-secondary: oklch(0.42 0.015 260);
+  --ink-muted: oklch(0.56 0.012 260);
+
+  --border-subtle: oklch(0.18 0.012 260 / 0.09);
+  --border-strong: oklch(0.18 0.012 260 / 0.18);
+
+  --accent-brand: oklch(0.54 0.19 258);
+  --accent-brand-ink: oklch(0.99 0.005 258);
+  --status-danger: oklch(0.56 0.21 27);
+}
+
+[data-theme=&quot;dark&quot;],
+.dark {
+  /* Dark mode elevates via subtle lightness steps (+3% to +6% L), never muddy shadows */
+  --surface-canvas: oklch(0.145 0.008 260);
+  --surface-raised: oklch(0.185 0.01 260);
+  --surface-sunken: oklch(0.12 0.007 260);
+  --surface-overlay: oklch(0.215 0.012 260 / 0.9);
+
+  --ink-primary: oklch(0.955 0.006 260);
+  --ink-secondary: oklch(0.74 0.012 260);
+  --ink-muted: oklch(0.58 0.012 260);
+
+  --border-subtle: oklch(0.98 0.005 260 / 0.08);
+  --border-strong: oklch(0.98 0.005 260 / 0.16);
+
+  --accent-brand: oklch(0.68 0.17 255);
+  --accent-brand-ink: oklch(0.14 0.015 255);
+  --status-danger: oklch(0.66 0.19 25);
+}
+
+/* Layer 2: Bind semantic tokens + fluid typography directly into Tailwind v4 utilities */
+@theme inline {
+  --color-surface-canvas: var(--surface-canvas);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-overlay: var(--surface-overlay);
+
+  --color-ink-primary: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+
+  --color-accent-brand: var(--accent-brand);
+  --color-accent-brand-ink: var(--accent-brand-ink);
+  --color-status-danger: var(--status-danger);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --text-display: clamp(2.125rem, 1.5rem + 2.4vw, 3.5rem);
+  --text-heading: clamp(1.375rem, 1.15rem + 0.9vw, 1.875rem);
+  --radius-card: 0.625rem;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-surface-canvas);
+    color: var(--color-ink-primary);
+    font-feature-settings: &quot;cv02&quot;, &quot;cv03&quot;, &quot;cv04&quot;, &quot;cv11&quot;;
+    -webkit-font-smoothing: antialiased;
+  }
+}</code></pre></div>
+<h3 id="2-token-driven-component-primitive-with-strict-focus-visible-ring-discipline">2. Token-Driven Component Primitive with Strict <code>focus-visible</code> Ring Discipline</h3>
+<p>Consume semantic utilities exclusively—zero raw hex values, zero duplicated <code>dark:</code> color overrides, and high-visibility keyboard rings.</p>
+<div class="code-card"><div class="code-head"><span>tsx</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-tsx">// src/components/ui/metric-tile.tsx
+import type { ReactNode } from 'react';
+
+interface MetricTileProps {
+  label: string;
+  value: string;
+  delta: string;
+  onInspect?: () =&gt; void;
+  icon?: ReactNode;
+}
+
+export function MetricTile({ label, value, delta, onInspect, icon }: MetricTileProps) {
+  return (
+    &lt;article className=&quot;rounded-card border border-border-subtle bg-surface-raised p-5 transition-colors hover:border-border-strong&quot;&gt;
+      &lt;div className=&quot;flex items-center justify-between text-ink-secondary&quot;&gt;
+        &lt;span className=&quot;text-xs font-medium uppercase tracking-wider&quot;&gt;{label}&lt;/span&gt;
+        {icon}
+      &lt;/div&gt;
+
+      &lt;div className=&quot;mt-3 flex items-baseline justify-between gap-3&quot;&gt;
+        &lt;p className=&quot;font-mono text-heading font-semibold tracking-tight text-ink-primary tabular-nums&quot;&gt;
+          {value}
+        &lt;/p&gt;
+        &lt;span className=&quot;rounded bg-surface-sunken px-2 py-0.5 font-mono text-xs text-ink-secondary tabular-nums&quot;&gt;
+          {delta}
+        &lt;/span&gt;
+      &lt;/div&gt;
+
+      {onInspect ? (
+        &lt;button
+          type=&quot;button&quot;
+          onClick={onInspect}
+          className=&quot;mt-4 inline-flex items-center rounded px-2.5 py-1.5 text-xs font-medium bg-accent-brand text-accent-brand-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-brand&quot;
+        &gt;
+          Inspect breakdown
+        &lt;/button&gt;
+      ) : null}
+    &lt;/article&gt;
+  );
+}</code></pre></div>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ol>
+<li><strong>NEVER use legacy <code>@tailwind base; @tailwind components; @tailwind utilities;</code></strong> or create new <code>tailwind.config.js</code> theme extensions in Tailwind v4 projects; declare tokens in CSS via <code>@import &quot;tailwindcss&quot;;</code> and <code>@theme</code> / <code>@theme inline</code>.</li>
+<li><strong>NEVER scatter arbitrary hex or RGB classes (<code>bg-[#1a1d24]</code>, <code>text-[rgb(140,145,160)]</code>) across TSX components</strong>; promote every reusable color, radius, or z-index to a named semantic token in <code>app.css</code>.</li>
+<li><strong>NEVER remove outlines with <code>outline-none</code> or <code>focus:outline-none</code> unless paired immediately with a <code>&gt;= 3:1</code> contrast <code>focus-visible:outline-2</code> or <code>focus-visible:ring-2</code> indicator.</strong></li>
+<li><strong>NEVER simulate dark-mode elevation with heavy black drop-shadows</strong>; separate stacked dark surfaces by stepping OKLCH lightness (<code>0.145</code> canvas -&gt; <code>0.185</code> card -&gt; <code>0.215</code> popover) plus <code>1px</code> <code>border-subtle</code> hairlines.</li>
+<li><strong>NEVER hardcode fixed pixel viewport breakpoints for hero headlines</strong> when a smooth <code>clamp(min, preferred, max)</code> token prevents awkward mid-tablet wrapping.</li>
+</ol>
+<h2 id="verification-gate">Verification Gate</h2>
+<ol>
+<li>Check for legacy v3 directives or stray config files: <code>rg &quot;@tailwind (base|components|utilities)&quot; src/</code> must return zero matches.</li>
+<li>Check for arbitrary magic color scatter: <code>rg &quot;(bg|text|border|ring)-\[#&quot; src/</code> must return zero ad-hoc hex values in UI components.</li>
+<li>Audit keyboard focus safety: <code>rg &quot;outline-none&quot; src/</code> and confirm every occurrence includes an accompanying <code>focus-visible:ring-</code> or <code>focus-visible:outline-</code> utility on the same element.</li>
+<li>Build the production CSS bundle (<code>pnpm build</code>) and verify both <code>:root</code> and <code>[data-theme=&quot;dark&quot;]</code> satisfy WCAG AA (<code>&gt;= 4.5:1</code> body ink, <code>&gt;= 3:1</code> UI borders/controls).</li>
+</ol>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/tailwind-v4-design-tokens/SKILL.md">/skills/tailwind-v4-design-tokens/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/03-frontend-react-nextjs/tailwind-v4-design-tokens/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">tailwind-v4</span><span class="tag">design-tokens</span><span class="tag">oklch</span><span class="tag">css-variables</span><span class="tag">dark-mode</span><span class="tag">typography</span><span class="tag">design-system</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/*.css</span><span class="tag">**/*.tsx</span><span class="tag">postcss.config.*</span><span class="tag">vite.config.*</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in Frontend &amp; UI</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/anti-slop-editorial-ui/">Anti-Slop Editorial UI Craft</a></li><li style="margin-bottom:6px;"><a href="/skills/nextjs-15-app-router/">Next.js 15 App Router Architecture</a></li><li style="margin-bottom:6px;"><a href="/skills/purposeful-ui-motion/">Purposeful 60fps UI Motion &amp; Micro-Interactions</a></li><li style="margin-bottom:6px;"><a href="/skills/react-19-composition-perf/">React 19 Composition &amp; Rendering Performance</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- tailwind-v4-design-tokens","rawSkill":"---\nname: \"tailwind-v4-design-tokens\"\ndescription: \"Configure Tailwind CSS v4 CSS-first design systems using @import tailwindcss, @theme inline blocks, perceptual OKLCH semantic surface/ink/border tokens, dark-mode elevation hierarchy, fluid clamp typography, and accessible focus-visible rings.\"\nversion: \"1.0.0\"\ncategory: \"03-frontend-react-nextjs\"\ntags: [\"tailwind-v4\", \"design-tokens\", \"oklch\", \"css-variables\", \"dark-mode\", \"typography\", \"design-system\"]\nglobs: [\"**/*.css\", \"**/*.tsx\", \"postcss.config.*\", \"vite.config.*\"]\n---\n\n# Tailwind CSS v4 & OKLCH Design Tokens\n\n## When to Activate\n- Bootstrapping or migrating styling architecture to Tailwind CSS v4 (`@tailwindcss/postcss` or `@tailwindcss/vite`).\n- Establishing a multi-theme (`light` / `dark` / brand) token layer with semantic surfaces, borders, inks, and fluid type scales.\n- Eliminating scattered arbitrary hex classes (`bg-[#14161b]`, `text-[#9ca3af]`) and legacy `tailwind.config.js` sprawl.\n- Fixing inconsistent dark-mode contrast, muddy drop shadows, or invisible keyboard focus states across interactive primitives.\n\n## Why Default LLM Output Fails\n- **Obsolete Tailwind v3 boilerplate:** LLMs still emit `@tailwind base; @tailwind components; @tailwind utilities;` and generate huge `tailwind.config.js` files with `theme.extend.colors`, bypassing Tailwind v4's native CSS `@import \"tailwindcss\";` and `@theme` engine.\n- **Raw palette leakage instead of semantic tokens:** Components hardcode `bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border-slate-200 dark:border-slate-800` on every card, making theme shifts and elevation consistency brittle.\n- **sRGB/HSL perceptual distortion:** Using HSL lightness steps creates uneven perceived brightness jumps across hues; OKLCH guarantees predictable perceptual contrast across neutral and accent ramps.\n- **Muddy dark-mode shadows:** Applying heavy black `shadow-xl` on a `#0b0c0e` dark canvas yields invisible mud instead of crisp luminance elevation and subtle `1px` top-edge hairlines.\n\n## Production Patterns\n\n### 1. CSS-First Tailwind v4 Entrypoint with Two-Tier OKLCH Semantic Tokens\nSeparate raw theme-switched CSS custom properties (`:root` and `[data-theme=\"dark\"]`) from Tailwind utility generation (`@theme inline`) so components write `bg-surface-raised text-ink-primary border-border-subtle` once without duplicating `dark:` prefixes everywhere.\n\n```css\n/* src/styles/app.css */\n@import \"tailwindcss\";\n\n/* Explicit attribute + class dark variant for deterministic SSR theme hydration */\n@custom-variant dark (&:where([data-theme=\"dark\"], [data-theme=\"dark\"] *, .dark, .dark *));\n\n:root {\n  /* Layer 1: Perceptual OKLCH semantic tokens — Light Canvas */\n  --surface-canvas: oklch(0.985 0.003 260);\n  --surface-raised: oklch(1 0 0);\n  --surface-sunken: oklch(0.958 0.005 260);\n  --surface-overlay: oklch(1 0 0 / 0.88);\n\n  --ink-primary: oklch(0.18 0.012 260);\n  --ink-secondary: oklch(0.42 0.015 260);\n  --ink-muted: oklch(0.56 0.012 260);\n\n  --border-subtle: oklch(0.18 0.012 260 / 0.09);\n  --border-strong: oklch(0.18 0.012 260 / 0.18);\n\n  --accent-brand: oklch(0.54 0.19 258);\n  --accent-brand-ink: oklch(0.99 0.005 258);\n  --status-danger: oklch(0.56 0.21 27);\n}\n\n[data-theme=\"dark\"],\n.dark {\n  /* Dark mode elevates via subtle lightness steps (+3% to +6% L), never muddy shadows */\n  --surface-canvas: oklch(0.145 0.008 260);\n  --surface-raised: oklch(0.185 0.01 260);\n  --surface-sunken: oklch(0.12 0.007 260);\n  --surface-overlay: oklch(0.215 0.012 260 / 0.9);\n\n  --ink-primary: oklch(0.955 0.006 260);\n  --ink-secondary: oklch(0.74 0.012 260);\n  --ink-muted: oklch(0.58 0.012 260);\n\n  --border-subtle: oklch(0.98 0.005 260 / 0.08);\n  --border-strong: oklch(0.98 0.005 260 / 0.16);\n\n  --accent-brand: oklch(0.68 0.17 255);\n  --accent-brand-ink: oklch(0.14 0.015 255);\n  --status-danger: oklch(0.66 0.19 25);\n}\n\n/* Layer 2: Bind semantic tokens + fluid typography directly into Tailwind v4 utilities */\n@theme inline {\n  --color-surface-canvas: var(--surface-canvas);\n  --color-surface-raised: var(--surface-raised);\n  --color-surface-sunken: var(--surface-sunken);\n  --color-surface-overlay: var(--surface-overlay);\n\n  --color-ink-primary: var(--ink-primary);\n  --color-ink-secondary: var(--ink-secondary);\n  --color-ink-muted: var(--ink-muted);\n\n  --color-border-subtle: var(--border-subtle);\n  --color-border-strong: var(--border-strong);\n\n  --color-accent-brand: var(--accent-brand);\n  --color-accent-brand-ink: var(--accent-brand-ink);\n  --color-status-danger: var(--status-danger);\n\n  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;\n  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;\n\n  --text-display: clamp(2.125rem, 1.5rem + 2.4vw, 3.5rem);\n  --text-heading: clamp(1.375rem, 1.15rem + 0.9vw, 1.875rem);\n  --radius-card: 0.625rem;\n}\n\n@layer base {\n  body {\n    background-color: var(--color-surface-canvas);\n    color: var(--color-ink-primary);\n    font-feature-settings: \"cv02\", \"cv03\", \"cv04\", \"cv11\";\n    -webkit-font-smoothing: antialiased;\n  }\n}\n```\n\n### 2. Token-Driven Component Primitive with Strict `focus-visible` Ring Discipline\nConsume semantic utilities exclusively—zero raw hex values, zero duplicated `dark:` color overrides, and high-visibility keyboard rings.\n\n```tsx\n// src/components/ui/metric-tile.tsx\nimport type { ReactNode } from 'react';\n\ninterface MetricTileProps {\n  label: string;\n  value: string;\n  delta: string;\n  onInspect?: () => void;\n  icon?: ReactNode;\n}\n\nexport function MetricTile({ label, value, delta, onInspect, icon }: MetricTileProps) {\n  return (\n    <article className=\"rounded-card border border-border-subtle bg-surface-raised p-5 transition-colors hover:border-border-strong\">\n      <div className=\"flex items-center justify-between text-ink-secondary\">\n        <span className=\"text-xs font-medium uppercase tracking-wider\">{label}<\/span>\n        {icon}\n      <\/div>\n\n      <div className=\"mt-3 flex items-baseline justify-between gap-3\">\n        <p className=\"font-mono text-heading font-semibold tracking-tight text-ink-primary tabular-nums\">\n          {value}\n        <\/p>\n        <span className=\"rounded bg-surface-sunken px-2 py-0.5 font-mono text-xs text-ink-secondary tabular-nums\">\n          {delta}\n        <\/span>\n      <\/div>\n\n      {onInspect ? (\n        <button\n          type=\"button\"\n          onClick={onInspect}\n          className=\"mt-4 inline-flex items-center rounded px-2.5 py-1.5 text-xs font-medium bg-accent-brand text-accent-brand-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-brand\"\n        >\n          Inspect breakdown\n        <\/button>\n      ) : null}\n    <\/article>\n  );\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER use legacy `@tailwind base; @tailwind components; @tailwind utilities;`** or create new `tailwind.config.js` theme extensions in Tailwind v4 projects; declare tokens in CSS via `@import \"tailwindcss\";` and `@theme` / `@theme inline`.\n2. **NEVER scatter arbitrary hex or RGB classes (`bg-[#1a1d24]`, `text-[rgb(140,145,160)]`) across TSX components**; promote every reusable color, radius, or z-index to a named semantic token in `app.css`.\n3. **NEVER remove outlines with `outline-none` or `focus:outline-none` unless paired immediately with a `>= 3:1` contrast `focus-visible:outline-2` or `focus-visible:ring-2` indicator.**\n4. **NEVER simulate dark-mode elevation with heavy black drop-shadows**; separate stacked dark surfaces by stepping OKLCH lightness (`0.145` canvas -> `0.185` card -> `0.215` popover) plus `1px` `border-subtle` hairlines.\n5. **NEVER hardcode fixed pixel viewport breakpoints for hero headlines** when a smooth `clamp(min, preferred, max)` token prevents awkward mid-tablet wrapping.\n\n## Verification Gate\n1. Check for legacy v3 directives or stray config files: `rg \"@tailwind (base|components|utilities)\" src/` must return zero matches.\n2. Check for arbitrary magic color scatter: `rg \"(bg|text|border|ring)-\\[#\" src/` must return zero ad-hoc hex values in UI components.\n3. Audit keyboard focus safety: `rg \"outline-none\" src/` and confirm every occurrence includes an accompanying `focus-visible:ring-` or `focus-visible:outline-` utility on the same element.\n4. Build the production CSS bundle (`pnpm build`) and verify both `:root` and `[data-theme=\"dark\"]` satisfy WCAG AA (`>= 4.5:1` body ink, `>= 3:1` UI borders/controls).\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Configure Tailwind CSS v4 CSS-first design systems using @import tailwindcss, @theme inline blocks, perceptual OKLCH semantic surface/ink/border tokens, dark-mode elevation hierarchy, fluid clamp typography, and accessible focus-visible rings.\"\nglobs: **/*.css, **/*.tsx, postcss.config.*, vite.config.*\nalwaysApply: false\n---\n\n# Tailwind CSS v4 & OKLCH Design Tokens\n\n## When to Activate\n- Bootstrapping or migrating styling architecture to Tailwind CSS v4 (`@tailwindcss/postcss` or `@tailwindcss/vite`).\n- Establishing a multi-theme (`light` / `dark` / brand) token layer with semantic surfaces, borders, inks, and fluid type scales.\n- Eliminating scattered arbitrary hex classes (`bg-[#14161b]`, `text-[#9ca3af]`) and legacy `tailwind.config.js` sprawl.\n- Fixing inconsistent dark-mode contrast, muddy drop shadows, or invisible keyboard focus states across interactive primitives.\n\n## Why Default LLM Output Fails\n- **Obsolete Tailwind v3 boilerplate:** LLMs still emit `@tailwind base; @tailwind components; @tailwind utilities;` and generate huge `tailwind.config.js` files with `theme.extend.colors`, bypassing Tailwind v4's native CSS `@import \"tailwindcss\";` and `@theme` engine.\n- **Raw palette leakage instead of semantic tokens:** Components hardcode `bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border-slate-200 dark:border-slate-800` on every card, making theme shifts and elevation consistency brittle.\n- **sRGB/HSL perceptual distortion:** Using HSL lightness steps creates uneven perceived brightness jumps across hues; OKLCH guarantees predictable perceptual contrast across neutral and accent ramps.\n- **Muddy dark-mode shadows:** Applying heavy black `shadow-xl` on a `#0b0c0e` dark canvas yields invisible mud instead of crisp luminance elevation and subtle `1px` top-edge hairlines.\n\n## Production Patterns\n\n### 1. CSS-First Tailwind v4 Entrypoint with Two-Tier OKLCH Semantic Tokens\nSeparate raw theme-switched CSS custom properties (`:root` and `[data-theme=\"dark\"]`) from Tailwind utility generation (`@theme inline`) so components write `bg-surface-raised text-ink-primary border-border-subtle` once without duplicating `dark:` prefixes everywhere.\n\n```css\n/* src/styles/app.css */\n@import \"tailwindcss\";\n\n/* Explicit attribute + class dark variant for deterministic SSR theme hydration */\n@custom-variant dark (&:where([data-theme=\"dark\"], [data-theme=\"dark\"] *, .dark, .dark *));\n\n:root {\n  /* Layer 1: Perceptual OKLCH semantic tokens — Light Canvas */\n  --surface-canvas: oklch(0.985 0.003 260);\n  --surface-raised: oklch(1 0 0);\n  --surface-sunken: oklch(0.958 0.005 260);\n  --surface-overlay: oklch(1 0 0 / 0.88);\n\n  --ink-primary: oklch(0.18 0.012 260);\n  --ink-secondary: oklch(0.42 0.015 260);\n  --ink-muted: oklch(0.56 0.012 260);\n\n  --border-subtle: oklch(0.18 0.012 260 / 0.09);\n  --border-strong: oklch(0.18 0.012 260 / 0.18);\n\n  --accent-brand: oklch(0.54 0.19 258);\n  --accent-brand-ink: oklch(0.99 0.005 258);\n  --status-danger: oklch(0.56 0.21 27);\n}\n\n[data-theme=\"dark\"],\n.dark {\n  /* Dark mode elevates via subtle lightness steps (+3% to +6% L), never muddy shadows */\n  --surface-canvas: oklch(0.145 0.008 260);\n  --surface-raised: oklch(0.185 0.01 260);\n  --surface-sunken: oklch(0.12 0.007 260);\n  --surface-overlay: oklch(0.215 0.012 260 / 0.9);\n\n  --ink-primary: oklch(0.955 0.006 260);\n  --ink-secondary: oklch(0.74 0.012 260);\n  --ink-muted: oklch(0.58 0.012 260);\n\n  --border-subtle: oklch(0.98 0.005 260 / 0.08);\n  --border-strong: oklch(0.98 0.005 260 / 0.16);\n\n  --accent-brand: oklch(0.68 0.17 255);\n  --accent-brand-ink: oklch(0.14 0.015 255);\n  --status-danger: oklch(0.66 0.19 25);\n}\n\n/* Layer 2: Bind semantic tokens + fluid typography directly into Tailwind v4 utilities */\n@theme inline {\n  --color-surface-canvas: var(--surface-canvas);\n  --color-surface-raised: var(--surface-raised);\n  --color-surface-sunken: var(--surface-sunken);\n  --color-surface-overlay: var(--surface-overlay);\n\n  --color-ink-primary: var(--ink-primary);\n  --color-ink-secondary: var(--ink-secondary);\n  --color-ink-muted: var(--ink-muted);\n\n  --color-border-subtle: var(--border-subtle);\n  --color-border-strong: var(--border-strong);\n\n  --color-accent-brand: var(--accent-brand);\n  --color-accent-brand-ink: var(--accent-brand-ink);\n  --color-status-danger: var(--status-danger);\n\n  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;\n  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;\n\n  --text-display: clamp(2.125rem, 1.5rem + 2.4vw, 3.5rem);\n  --text-heading: clamp(1.375rem, 1.15rem + 0.9vw, 1.875rem);\n  --radius-card: 0.625rem;\n}\n\n@layer base {\n  body {\n    background-color: var(--color-surface-canvas);\n    color: var(--color-ink-primary);\n    font-feature-settings: \"cv02\", \"cv03\", \"cv04\", \"cv11\";\n    -webkit-font-smoothing: antialiased;\n  }\n}\n```\n\n### 2. Token-Driven Component Primitive with Strict `focus-visible` Ring Discipline\nConsume semantic utilities exclusively—zero raw hex values, zero duplicated `dark:` color overrides, and high-visibility keyboard rings.\n\n```tsx\n// src/components/ui/metric-tile.tsx\nimport type { ReactNode } from 'react';\n\ninterface MetricTileProps {\n  label: string;\n  value: string;\n  delta: string;\n  onInspect?: () => void;\n  icon?: ReactNode;\n}\n\nexport function MetricTile({ label, value, delta, onInspect, icon }: MetricTileProps) {\n  return (\n    <article className=\"rounded-card border border-border-subtle bg-surface-raised p-5 transition-colors hover:border-border-strong\">\n      <div className=\"flex items-center justify-between text-ink-secondary\">\n        <span className=\"text-xs font-medium uppercase tracking-wider\">{label}<\/span>\n        {icon}\n      <\/div>\n\n      <div className=\"mt-3 flex items-baseline justify-between gap-3\">\n        <p className=\"font-mono text-heading font-semibold tracking-tight text-ink-primary tabular-nums\">\n          {value}\n        <\/p>\n        <span className=\"rounded bg-surface-sunken px-2 py-0.5 font-mono text-xs text-ink-secondary tabular-nums\">\n          {delta}\n        <\/span>\n      <\/div>\n\n      {onInspect ? (\n        <button\n          type=\"button\"\n          onClick={onInspect}\n          className=\"mt-4 inline-flex items-center rounded px-2.5 py-1.5 text-xs font-medium bg-accent-brand text-accent-brand-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-brand\"\n        >\n          Inspect breakdown\n        <\/button>\n      ) : null}\n    <\/article>\n  );\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER use legacy `@tailwind base; @tailwind components; @tailwind utilities;`** or create new `tailwind.config.js` theme extensions in Tailwind v4 projects; declare tokens in CSS via `@import \"tailwindcss\";` and `@theme` / `@theme inline`.\n2. **NEVER scatter arbitrary hex or RGB classes (`bg-[#1a1d24]`, `text-[rgb(140,145,160)]`) across TSX components**; promote every reusable color, radius, or z-index to a named semantic token in `app.css`.\n3. **NEVER remove outlines with `outline-none` or `focus:outline-none` unless paired immediately with a `>= 3:1` contrast `focus-visible:outline-2` or `focus-visible:ring-2` indicator.**\n4. **NEVER simulate dark-mode elevation with heavy black drop-shadows**; separate stacked dark surfaces by stepping OKLCH lightness (`0.145` canvas -> `0.185` card -> `0.215` popover) plus `1px` `border-subtle` hairlines.\n5. **NEVER hardcode fixed pixel viewport breakpoints for hero headlines** when a smooth `clamp(min, preferred, max)` token prevents awkward mid-tablet wrapping.\n\n## Verification Gate\n1. Check for legacy v3 directives or stray config files: `rg \"@tailwind (base|components|utilities)\" src/` must return zero matches.\n2. Check for arbitrary magic color scatter: `rg \"(bg|text|border|ring)-\\[#\" src/` must return zero ad-hoc hex values in UI components.\n3. Audit keyboard focus safety: `rg \"outline-none\" src/` and confirm every occurrence includes an accompanying `focus-visible:ring-` or `focus-visible:outline-` utility on the same element.\n4. Build the production CSS bundle (`pnpm build`) and verify both `:root` and `[data-theme=\"dark\"]` satisfy WCAG AA (`>= 4.5:1` body ink, `>= 3:1` UI borders/controls).\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

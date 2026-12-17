@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Node.js &amp; Browser Memory Leak and CPU Profiler — Claude Code, Cursor &amp; Codex Skill (memory-leak-cpu-profiler) | Makary Pro</title>
+  <meta name="description" content="Diagnose Node.js and browser memory leaks and CPU event-loop stalls using 3-snapshot heap diffs, listener and cache lifecycle audits, detached DOM inspection, and V8 --cpu-prof flamegraph analysis.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/memory-leak-cpu-profiler/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/memory-leak-cpu-profiler/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Node.js &amp; Browser Memory Leak and CPU Profiler — Production AI Agent Skill">
+  <meta property="og:description" content="Diagnose Node.js and browser memory leaks and CPU event-loop stalls using 3-snapshot heap diffs, listener and cache lifecycle audits, detached DOM inspection, and V8 --cpu-prof flamegraph analysis.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/memory-leak-cpu-profiler/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/memory-leak-cpu-profiler/#skill","name":"Node.js & Browser Memory Leak and CPU Profiler (memory-leak-cpu-profiler)","description":"Diagnose Node.js and browser memory leaks and CPU event-loop stalls using 3-snapshot heap diffs, listener and cache lifecycle audits, detached DOM inspection, and V8 --cpu-prof flamegraph analysis.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/memory-leak-cpu-profiler/","license":"https://opensource.org/licenses/MIT","keywords":"memory-leak, profiling, nodejs, v8-heap, flamegraph, performance","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"Playwright E2E, Vitest, WCAG A11y & Profiling","item":"https://makpromak.github.io/?cat=07-testing-qa-debugging"},{"@type":"ListItem","position":3,"name":"Node.js & Browser Memory Leak and CPU Profiler","item":"https://makpromak.github.io/skills/memory-leak-cpu-profiler/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">07-testing-qa-debugging · v1.0.0 · ~2304 tokens</div>
+      <h1 id="node-js-browser-memory-leak-and-cpu-profiler">Node.js &amp; Browser Memory Leak and CPU Profiler</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<ul>
+<li>Diagnosing steady RSS / V8 <code>heapUsed</code> climbs, container <code>OOMKilled</code> restarts (<code>exit code 137</code>), <code>MaxListenersExceededWarning</code>, or progressive browser tab slowdown.</li>
+<li>Investigating Node.js event-loop lag (<code>p99</code> latency spikes under CPU load) or browser main-thread jank (<code>&gt;50ms</code> Long Tasks).</li>
+<li>Auditing caches, <code>EventEmitter</code> / <code>AbortSignal</code> subscriptions, WebSocket registries, timers, and DOM observer lifecycles.</li>
+</ul>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ul>
+<li><strong>Raising heap ceilings instead of finding retainers:</strong> Recommending <code>NODE_OPTIONS=&quot;--max-old-space-size=8192&quot;</code> or container memory bumps merely turns a 2-hour OOM crash into an 8-hour OOM crash with longer GC stop-the-world pauses.</li>
+<li><strong>Single-snapshot guessing:</strong> Taking one heap snapshot cannot separate legitimate startup caches and JIT warm-up allocations from objects leaking per request.</li>
+<li><strong>Subtle closure &amp; signal retention bugs:</strong> Attaching <code>parentSignal.addEventListener('abort', ...)</code> inside per-item loops on a long-lived <code>AbortController</code>, registering <code>emitter.on()</code> inside HTTP handlers without <code>off()</code> in <code>finally</code>, or growing a module-scope <code>new Map()</code> without eviction.</li>
+<li><strong>Blind micro-optimizations without flamegraphs:</strong> Rewriting array methods while missing a synchronous <code>crypto.pbkdf2Sync</code>, catastrophic backtracking regex, or repeated <code>JSON.stringify</code> of megabyte payloads dominating 85% of CPU self-time.</li>
+</ul>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-automated-3-snapshot-v8-heap-comparison-harness">1. Automated 3-Snapshot V8 Heap Comparison Harness</h3>
+<p>Isolate true per-operation leaks from startup noise using the <strong>3-Snapshot Technique</strong>:</p>
+<ol>
+<li><strong>Warm up</strong> code paths &amp; JIT -&gt; force GC -&gt; write <strong>Snapshot 1</strong> (baseline).</li>
+<li>Run suspect workload <code>N</code> times -&gt; force GC -&gt; write <strong>Snapshot 2</strong>.</li>
+<li>Run suspect workload <code>N</code> times -&gt; force GC -&gt; write <strong>Snapshot 3</strong>.</li>
+</ol>
+<p>In Chrome DevTools (<code>Memory</code> -&gt; Load <code>.heapsnapshot</code> files), select <strong>Snapshot 3</strong> and switch view to <strong>&quot;Objects allocated between Snapshot 1 and Snapshot 2&quot;</strong>. Every surviving object there was created during batch 1 and <strong>refused to die</strong> even after batch 2 and explicit GC—inspect its <strong>Retainers</strong> tree to find the exact GC root (<code>Map</code>, closure, timer, or <code>EventEmitter</code>).</p>
+<div class="code-card"><div class="code-head"><span>js</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-js">// scripts/heap-diff-harness.mjs
+// Run with: node --expose-gc scripts/heap-diff-harness.mjs
+import v8 from 'node:v8';
+import path from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+
+async function settleAndCollect() {
+  if (typeof global.gc !== 'function') {
+    throw new Error('Launch Node with --expose-gc to capture deterministic heap snapshots');
+  }
+  await delay(50);
+  global.gc();
+  await delay(50);
+  global.gc();
+}
+
+export async function captureThreeSnapshotProfile(runWorkloadBatch, iterations = 200) {
+  // 1. Warm up JIT, connection pools, and lazy singletons
+  for (let i = 0; i &lt; 25; i++) await runWorkloadBatch(i);
+  await settleAndCollect();
+  const snap1 = v8.writeHeapSnapshot(path.resolve('heap-1-baseline.heapsnapshot'));
+  const mem1 = process.memoryUsage().heapUsed;
+
+  // 2. First measured batch (objects surviving past batch 3 are leaked retainers)
+  for (let i = 0; i &lt; iterations; i++) await runWorkloadBatch(i);
+  await settleAndCollect();
+  const snap2 = v8.writeHeapSnapshot(path.resolve('heap-2-mid.heapsnapshot'));
+  const mem2 = process.memoryUsage().heapUsed;
+
+  // 3. Second measured batch to confirm monotonic linear retention growth
+  for (let i = 0; i &lt; iterations; i++) await runWorkloadBatch(iterations + i);
+  await settleAndCollect();
+  const snap3 = v8.writeHeapSnapshot(path.resolve('heap-3-final.heapsnapshot'));
+  const mem3 = process.memoryUsage().heapUsed;
+
+  console.table({
+    baselineMB: +(mem1 / 1048576).toFixed(2),
+    afterBatch1MB: +(mem2 / 1048576).toFixed(2),
+    afterBatch2MB: +(mem3 / 1048576).toFixed(2),
+    bytesPerOpBatch2: Math.round((mem3 - mem2) / iterations),
+    snapshots: `${path.basename(snap1)}, ${path.basename(snap2)}, ${path.basename(snap3)}`,
+  });
+}</code></pre></div>
+<h3 id="2-leak-proof-listener-timer-observer-bounded-cache-lifecycles">2. Leak-Proof Listener, Timer, Observer &amp; Bounded Cache Lifecycles</h3>
+<p>Every subscription to a longer-lived target (<code>EventEmitter</code>, <code>AbortSignal</code>, <code>window</code>, <code>ResizeObserver</code>, <code>setInterval</code>, WebSocket hub) <strong>must</strong> detach in a <code>finally</code> block or cleanup disposer, and every in-memory cache must enforce a hard entry cap + TTL.</p>
+<div class="code-card"><div class="code-head"><span>ts</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-ts">// Safe per-request listener &amp; timer cleanup + bounded FIFO/LRU Map eviction
+import { EventEmitter, once } from 'node:events';
+
+export async function waitForJobEvent(
+  bus: EventEmitter,
+  jobId: string,
+  parentSignal: AbortSignal,
+  timeoutMs = 5_000,
+): Promise&lt;unknown&gt; {
+  // AbortSignal.any composes timeout + parent cancellation without leaking permanent listeners on parentSignal
+  const scopedSignal = AbortSignal.any([parentSignal, AbortSignal.timeout(timeoutMs)]);
+  for (;;) {
+    const [payload] = await once(bus, 'job:completed', { signal: scopedSignal });
+    if ((payload as { jobId?: string })?.jobId === jobId) return payload;
+  }
+}
+
+export class BoundedTtlCache&lt;K, V&gt; {
+  private readonly store = new Map&lt;K, { value: V; expiresAt: number }&gt;();
+
+  constructor(private readonly maxEntries: number, private readonly ttlMs: number) {}
+
+  get(key: K): V | undefined {
+    const entry = this.store.get(key);
+    if (!entry) return undefined;
+    if (Date.now() &gt;= entry.expiresAt) {
+      this.store.delete(key);
+      return undefined;
+    }
+    // Refresh LRU recency order in Map insertion sequence
+    this.store.delete(key);
+    this.store.set(key, entry);
+    return entry.value;
+  }
+
+  set(key: K, value: V): void {
+    if (this.store.has(key)) this.store.delete(key);
+    else if (this.store.size &gt;= this.maxEntries) {
+      const oldestKey = this.store.keys().next().value;
+      if (oldestKey !== undefined) this.store.delete(oldestKey);
+    }
+    this.store.set(key, { value, expiresAt: Date.now() + this.ttlMs });
+  }
+}</code></pre></div>
+<h3 id="3-cpu-flamegraph-event-loop-stall-isolation-cpu-prof">3. CPU Flamegraph &amp; Event-Loop Stall Isolation (<code>--cpu-prof</code>)</h3>
+<p>Capture real V8 sampling profiles under load rather than guessing hot paths:</p>
+<div class="code-card"><div class="code-head"><span>bash</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-bash"># Capture 30s of load into a Chrome DevTools / Speedscope compatible .cpuprofile
+node --cpu-prof --cpu-prof-dir=./profiles --cpu-prof-interval=250 dist/server.js</code></pre></div>
+<p>Open the <code>.cpuprofile</code> in <a href="https://www.speedscope.app/" target="_blank" rel="noopener">speedscope.app</a> or Chrome DevTools -&gt; <strong>Left Heavy</strong> / <strong>Bottom-Up</strong> view, sort by <strong>Self Time</strong>, and eliminate synchronous main-thread blockers (<code>*Sync</code> fs/crypto/zlib calls, catastrophic <code>O(2^n)</code> regexes, or unbatched <code>JSON.parse</code>/<code>structuredClone</code> inside hot loops).</p>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ul>
+<li><strong>NEVER allocate an unbounded module-level <code>Map</code>, <code>Set</code>, <code>{}</code> dictionary, or <code>[]</code> array keyed by <code>userId</code>, <code>requestId</code>, or URL.</strong> Always enforce <code>maxEntries</code> eviction or use <code>WeakMap</code> when keys are short-lived object references.</li>
+<li><strong>NEVER attach <code>.on()</code> / <code>.addEventListener()</code> to a singleton <code>EventEmitter</code>, <code>process</code>, <code>window</code>, or long-lived <code>AbortSignal</code> inside a per-request or per-render path</strong> without guaranteed <code>off()</code> / <code>removeEventListener()</code> / <code>{ signal }</code> cleanup.</li>
+<li><strong>NEVER silence <code>MaxListenersExceededWarning</code> with <code>emitter.setMaxListeners(0)</code></strong> unless you have verified via heap snapshot that listener count returns to baseline when connections close.</li>
+<li><strong>NEVER store detached DOM element references inside global stores or long-lived closures</strong> without disconnecting <code>ResizeObserver</code>, <code>MutationObserver</code>, and <code>IntersectionObserver</code> in component teardown.</li>
+<li><strong>NEVER ship <code>&quot;fixes&quot;</code> for memory or CPU bottlenecks without before-and-after metrics</strong> (<code>bytesPerOp</code> heap delta or <code>Self Time %</code> / event-loop <code>p99</code> lag).</li>
+</ul>
+<h2 id="verification-gate">Verification Gate</h2>
+<ol>
+<li>Run the 3-snapshot harness across 2 consecutive batches of <code>&gt;= 200</code> operations and confirm <code>bytesPerOpBatch2</code> converges near <code>0</code> (<code>heapUsed</code> plateaus after GC instead of climbing linearly).</li>
+<li>Confirm listener counts (<code>emitter.listenerCount(event)</code>) and active handles (<code>process._getActiveHandles?.().length</code> or <code>wtfnode</code>) return to exact baseline after burst load drains.</li>
+<li>For CPU fixes, compare <code>--cpu-prof</code> self-time percentages and verify Node event-loop <code>p99</code> delay (<code>monitorEventLoopDelay</code> from <code>node:perf_hooks</code>) stays <code>&lt; 20ms</code> under target RPS.</li>
+</ol>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/memory-leak-cpu-profiler/SKILL.md">/skills/memory-leak-cpu-profiler/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/07-testing-qa-debugging/memory-leak-cpu-profiler/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">memory-leak</span><span class="tag">profiling</span><span class="tag">nodejs</span><span class="tag">v8-heap</span><span class="tag">flamegraph</span><span class="tag">performance</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/*.ts</span><span class="tag">**/*.tsx</span><span class="tag">**/*.js</span><span class="tag">**/*.mjs</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in Testing &amp; Debug</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/playwright-e2e-flake-free/">Flake-Free Playwright E2E Engineering</a></li><li style="margin-bottom:6px;"><a href="/skills/root-cause-systematic-debugger/">4-Phase Systematic Root-Cause Debugger</a></li><li style="margin-bottom:6px;"><a href="/skills/vitest-contract-testing/">Vitest &amp; API Contract Testing Architecture</a></li><li style="margin-bottom:6px;"><a href="/skills/wcag-a11y-keyboard-audit/">WCAG 2.2 AA Accessibility &amp; Keyboard Engineering</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- memory-leak-cpu-profiler","rawSkill":"---\nname: \"memory-leak-cpu-profiler\"\ndescription: \"Diagnose Node.js and browser memory leaks and CPU event-loop stalls using 3-snapshot heap diffs, listener and cache lifecycle audits, detached DOM inspection, and V8 --cpu-prof flamegraph analysis.\"\nversion: \"1.0.0\"\ncategory: \"07-testing-qa-debugging\"\ntags: [\"memory-leak\", \"profiling\", \"nodejs\", \"v8-heap\", \"flamegraph\", \"performance\"]\nglobs: [\"**/*.ts\", \"**/*.tsx\", \"**/*.js\", \"**/*.mjs\"]\n---\n\n# Node.js & Browser Memory Leak and CPU Profiler\n\n## When to Activate\n- Diagnosing steady RSS / V8 `heapUsed` climbs, container `OOMKilled` restarts (`exit code 137`), `MaxListenersExceededWarning`, or progressive browser tab slowdown.\n- Investigating Node.js event-loop lag (`p99` latency spikes under CPU load) or browser main-thread jank (`>50ms` Long Tasks).\n- Auditing caches, `EventEmitter` / `AbortSignal` subscriptions, WebSocket registries, timers, and DOM observer lifecycles.\n\n## Why Default LLM Output Fails\n- **Raising heap ceilings instead of finding retainers:** Recommending `NODE_OPTIONS=\"--max-old-space-size=8192\"` or container memory bumps merely turns a 2-hour OOM crash into an 8-hour OOM crash with longer GC stop-the-world pauses.\n- **Single-snapshot guessing:** Taking one heap snapshot cannot separate legitimate startup caches and JIT warm-up allocations from objects leaking per request.\n- **Subtle closure & signal retention bugs:** Attaching `parentSignal.addEventListener('abort', ...)` inside per-item loops on a long-lived `AbortController`, registering `emitter.on()` inside HTTP handlers without `off()` in `finally`, or growing a module-scope `new Map()` without eviction.\n- **Blind micro-optimizations without flamegraphs:** Rewriting array methods while missing a synchronous `crypto.pbkdf2Sync`, catastrophic backtracking regex, or repeated `JSON.stringify` of megabyte payloads dominating 85% of CPU self-time.\n\n## Production Patterns\n\n### 1. Automated 3-Snapshot V8 Heap Comparison Harness\nIsolate true per-operation leaks from startup noise using the **3-Snapshot Technique**:\n1. **Warm up** code paths & JIT -> force GC -> write **Snapshot 1** (baseline).\n2. Run suspect workload `N` times -> force GC -> write **Snapshot 2**.\n3. Run suspect workload `N` times -> force GC -> write **Snapshot 3**.\nIn Chrome DevTools (`Memory` -> Load `.heapsnapshot` files), select **Snapshot 3** and switch view to **\"Objects allocated between Snapshot 1 and Snapshot 2\"**. Every surviving object there was created during batch 1 and **refused to die** even after batch 2 and explicit GC—inspect its **Retainers** tree to find the exact GC root (`Map`, closure, timer, or `EventEmitter`).\n\n```js\n// scripts/heap-diff-harness.mjs\n// Run with: node --expose-gc scripts/heap-diff-harness.mjs\nimport v8 from 'node:v8';\nimport path from 'node:path';\nimport { setTimeout as delay } from 'node:timers/promises';\n\nasync function settleAndCollect() {\n  if (typeof global.gc !== 'function') {\n    throw new Error('Launch Node with --expose-gc to capture deterministic heap snapshots');\n  }\n  await delay(50);\n  global.gc();\n  await delay(50);\n  global.gc();\n}\n\nexport async function captureThreeSnapshotProfile(runWorkloadBatch, iterations = 200) {\n  // 1. Warm up JIT, connection pools, and lazy singletons\n  for (let i = 0; i < 25; i++) await runWorkloadBatch(i);\n  await settleAndCollect();\n  const snap1 = v8.writeHeapSnapshot(path.resolve('heap-1-baseline.heapsnapshot'));\n  const mem1 = process.memoryUsage().heapUsed;\n\n  // 2. First measured batch (objects surviving past batch 3 are leaked retainers)\n  for (let i = 0; i < iterations; i++) await runWorkloadBatch(i);\n  await settleAndCollect();\n  const snap2 = v8.writeHeapSnapshot(path.resolve('heap-2-mid.heapsnapshot'));\n  const mem2 = process.memoryUsage().heapUsed;\n\n  // 3. Second measured batch to confirm monotonic linear retention growth\n  for (let i = 0; i < iterations; i++) await runWorkloadBatch(iterations + i);\n  await settleAndCollect();\n  const snap3 = v8.writeHeapSnapshot(path.resolve('heap-3-final.heapsnapshot'));\n  const mem3 = process.memoryUsage().heapUsed;\n\n  console.table({\n    baselineMB: +(mem1 / 1048576).toFixed(2),\n    afterBatch1MB: +(mem2 / 1048576).toFixed(2),\n    afterBatch2MB: +(mem3 / 1048576).toFixed(2),\n    bytesPerOpBatch2: Math.round((mem3 - mem2) / iterations),\n    snapshots: `${path.basename(snap1)}, ${path.basename(snap2)}, ${path.basename(snap3)}`,\n  });\n}\n```\n\n### 2. Leak-Proof Listener, Timer, Observer & Bounded Cache Lifecycles\nEvery subscription to a longer-lived target (`EventEmitter`, `AbortSignal`, `window`, `ResizeObserver`, `setInterval`, WebSocket hub) **must** detach in a `finally` block or cleanup disposer, and every in-memory cache must enforce a hard entry cap + TTL.\n\n```ts\n// Safe per-request listener & timer cleanup + bounded FIFO/LRU Map eviction\nimport { EventEmitter, once } from 'node:events';\n\nexport async function waitForJobEvent(\n  bus: EventEmitter,\n  jobId: string,\n  parentSignal: AbortSignal,\n  timeoutMs = 5_000,\n): Promise<unknown> {\n  // AbortSignal.any composes timeout + parent cancellation without leaking permanent listeners on parentSignal\n  const scopedSignal = AbortSignal.any([parentSignal, AbortSignal.timeout(timeoutMs)]);\n  for (;;) {\n    const [payload] = await once(bus, 'job:completed', { signal: scopedSignal });\n    if ((payload as { jobId?: string })?.jobId === jobId) return payload;\n  }\n}\n\nexport class BoundedTtlCache<K, V> {\n  private readonly store = new Map<K, { value: V; expiresAt: number }>();\n\n  constructor(private readonly maxEntries: number, private readonly ttlMs: number) {}\n\n  get(key: K): V | undefined {\n    const entry = this.store.get(key);\n    if (!entry) return undefined;\n    if (Date.now() >= entry.expiresAt) {\n      this.store.delete(key);\n      return undefined;\n    }\n    // Refresh LRU recency order in Map insertion sequence\n    this.store.delete(key);\n    this.store.set(key, entry);\n    return entry.value;\n  }\n\n  set(key: K, value: V): void {\n    if (this.store.has(key)) this.store.delete(key);\n    else if (this.store.size >= this.maxEntries) {\n      const oldestKey = this.store.keys().next().value;\n      if (oldestKey !== undefined) this.store.delete(oldestKey);\n    }\n    this.store.set(key, { value, expiresAt: Date.now() + this.ttlMs });\n  }\n}\n```\n\n### 3. CPU Flamegraph & Event-Loop Stall Isolation (`--cpu-prof`)\nCapture real V8 sampling profiles under load rather than guessing hot paths:\n```bash\n# Capture 30s of load into a Chrome DevTools / Speedscope compatible .cpuprofile\nnode --cpu-prof --cpu-prof-dir=./profiles --cpu-prof-interval=250 dist/server.js\n```\nOpen the `.cpuprofile` in [speedscope.app](https://www.speedscope.app/) or Chrome DevTools -> **Left Heavy** / **Bottom-Up** view, sort by **Self Time**, and eliminate synchronous main-thread blockers (`*Sync` fs/crypto/zlib calls, catastrophic `O(2^n)` regexes, or unbatched `JSON.parse`/`structuredClone` inside hot loops).\n\n## Hard Rules (NEVER)\n- **NEVER allocate an unbounded module-level `Map`, `Set`, `{}` dictionary, or `[]` array keyed by `userId`, `requestId`, or URL.** Always enforce `maxEntries` eviction or use `WeakMap` when keys are short-lived object references.\n- **NEVER attach `.on()` / `.addEventListener()` to a singleton `EventEmitter`, `process`, `window`, or long-lived `AbortSignal` inside a per-request or per-render path** without guaranteed `off()` / `removeEventListener()` / `{ signal }` cleanup.\n- **NEVER silence `MaxListenersExceededWarning` with `emitter.setMaxListeners(0)`** unless you have verified via heap snapshot that listener count returns to baseline when connections close.\n- **NEVER store detached DOM element references inside global stores or long-lived closures** without disconnecting `ResizeObserver`, `MutationObserver`, and `IntersectionObserver` in component teardown.\n- **NEVER ship `\"fixes\"` for memory or CPU bottlenecks without before-and-after metrics** (`bytesPerOp` heap delta or `Self Time %` / event-loop `p99` lag).\n\n## Verification Gate\n1. Run the 3-snapshot harness across 2 consecutive batches of `>= 200` operations and confirm `bytesPerOpBatch2` converges near `0` (`heapUsed` plateaus after GC instead of climbing linearly).\n2. Confirm listener counts (`emitter.listenerCount(event)`) and active handles (`process._getActiveHandles?.().length` or `wtfnode`) return to exact baseline after burst load drains.\n3. For CPU fixes, compare `--cpu-prof` self-time percentages and verify Node event-loop `p99` delay (`monitorEventLoopDelay` from `node:perf_hooks`) stays `< 20ms` under target RPS.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Diagnose Node.js and browser memory leaks and CPU event-loop stalls using 3-snapshot heap diffs, listener and cache lifecycle audits, detached DOM inspection, and V8 --cpu-prof flamegraph analysis.\"\nglobs: **/*.ts, **/*.tsx, **/*.js, **/*.mjs\nalwaysApply: false\n---\n\n# Node.js & Browser Memory Leak and CPU Profiler\n\n## When to Activate\n- Diagnosing steady RSS / V8 `heapUsed` climbs, container `OOMKilled` restarts (`exit code 137`), `MaxListenersExceededWarning`, or progressive browser tab slowdown.\n- Investigating Node.js event-loop lag (`p99` latency spikes under CPU load) or browser main-thread jank (`>50ms` Long Tasks).\n- Auditing caches, `EventEmitter` / `AbortSignal` subscriptions, WebSocket registries, timers, and DOM observer lifecycles.\n\n## Why Default LLM Output Fails\n- **Raising heap ceilings instead of finding retainers:** Recommending `NODE_OPTIONS=\"--max-old-space-size=8192\"` or container memory bumps merely turns a 2-hour OOM crash into an 8-hour OOM crash with longer GC stop-the-world pauses.\n- **Single-snapshot guessing:** Taking one heap snapshot cannot separate legitimate startup caches and JIT warm-up allocations from objects leaking per request.\n- **Subtle closure & signal retention bugs:** Attaching `parentSignal.addEventListener('abort', ...)` inside per-item loops on a long-lived `AbortController`, registering `emitter.on()` inside HTTP handlers without `off()` in `finally`, or growing a module-scope `new Map()` without eviction.\n- **Blind micro-optimizations without flamegraphs:** Rewriting array methods while missing a synchronous `crypto.pbkdf2Sync`, catastrophic backtracking regex, or repeated `JSON.stringify` of megabyte payloads dominating 85% of CPU self-time.\n\n## Production Patterns\n\n### 1. Automated 3-Snapshot V8 Heap Comparison Harness\nIsolate true per-operation leaks from startup noise using the **3-Snapshot Technique**:\n1. **Warm up** code paths & JIT -> force GC -> write **Snapshot 1** (baseline).\n2. Run suspect workload `N` times -> force GC -> write **Snapshot 2**.\n3. Run suspect workload `N` times -> force GC -> write **Snapshot 3**.\nIn Chrome DevTools (`Memory` -> Load `.heapsnapshot` files), select **Snapshot 3** and switch view to **\"Objects allocated between Snapshot 1 and Snapshot 2\"**. Every surviving object there was created during batch 1 and **refused to die** even after batch 2 and explicit GC—inspect its **Retainers** tree to find the exact GC root (`Map`, closure, timer, or `EventEmitter`).\n\n```js\n// scripts/heap-diff-harness.mjs\n// Run with: node --expose-gc scripts/heap-diff-harness.mjs\nimport v8 from 'node:v8';\nimport path from 'node:path';\nimport { setTimeout as delay } from 'node:timers/promises';\n\nasync function settleAndCollect() {\n  if (typeof global.gc !== 'function') {\n    throw new Error('Launch Node with --expose-gc to capture deterministic heap snapshots');\n  }\n  await delay(50);\n  global.gc();\n  await delay(50);\n  global.gc();\n}\n\nexport async function captureThreeSnapshotProfile(runWorkloadBatch, iterations = 200) {\n  // 1. Warm up JIT, connection pools, and lazy singletons\n  for (let i = 0; i < 25; i++) await runWorkloadBatch(i);\n  await settleAndCollect();\n  const snap1 = v8.writeHeapSnapshot(path.resolve('heap-1-baseline.heapsnapshot'));\n  const mem1 = process.memoryUsage().heapUsed;\n\n  // 2. First measured batch (objects surviving past batch 3 are leaked retainers)\n  for (let i = 0; i < iterations; i++) await runWorkloadBatch(i);\n  await settleAndCollect();\n  const snap2 = v8.writeHeapSnapshot(path.resolve('heap-2-mid.heapsnapshot'));\n  const mem2 = process.memoryUsage().heapUsed;\n\n  // 3. Second measured batch to confirm monotonic linear retention growth\n  for (let i = 0; i < iterations; i++) await runWorkloadBatch(iterations + i);\n  await settleAndCollect();\n  const snap3 = v8.writeHeapSnapshot(path.resolve('heap-3-final.heapsnapshot'));\n  const mem3 = process.memoryUsage().heapUsed;\n\n  console.table({\n    baselineMB: +(mem1 / 1048576).toFixed(2),\n    afterBatch1MB: +(mem2 / 1048576).toFixed(2),\n    afterBatch2MB: +(mem3 / 1048576).toFixed(2),\n    bytesPerOpBatch2: Math.round((mem3 - mem2) / iterations),\n    snapshots: `${path.basename(snap1)}, ${path.basename(snap2)}, ${path.basename(snap3)}`,\n  });\n}\n```\n\n### 2. Leak-Proof Listener, Timer, Observer & Bounded Cache Lifecycles\nEvery subscription to a longer-lived target (`EventEmitter`, `AbortSignal`, `window`, `ResizeObserver`, `setInterval`, WebSocket hub) **must** detach in a `finally` block or cleanup disposer, and every in-memory cache must enforce a hard entry cap + TTL.\n\n```ts\n// Safe per-request listener & timer cleanup + bounded FIFO/LRU Map eviction\nimport { EventEmitter, once } from 'node:events';\n\nexport async function waitForJobEvent(\n  bus: EventEmitter,\n  jobId: string,\n  parentSignal: AbortSignal,\n  timeoutMs = 5_000,\n): Promise<unknown> {\n  // AbortSignal.any composes timeout + parent cancellation without leaking permanent listeners on parentSignal\n  const scopedSignal = AbortSignal.any([parentSignal, AbortSignal.timeout(timeoutMs)]);\n  for (;;) {\n    const [payload] = await once(bus, 'job:completed', { signal: scopedSignal });\n    if ((payload as { jobId?: string })?.jobId === jobId) return payload;\n  }\n}\n\nexport class BoundedTtlCache<K, V> {\n  private readonly store = new Map<K, { value: V; expiresAt: number }>();\n\n  constructor(private readonly maxEntries: number, private readonly ttlMs: number) {}\n\n  get(key: K): V | undefined {\n    const entry = this.store.get(key);\n    if (!entry) return undefined;\n    if (Date.now() >= entry.expiresAt) {\n      this.store.delete(key);\n      return undefined;\n    }\n    // Refresh LRU recency order in Map insertion sequence\n    this.store.delete(key);\n    this.store.set(key, entry);\n    return entry.value;\n  }\n\n  set(key: K, value: V): void {\n    if (this.store.has(key)) this.store.delete(key);\n    else if (this.store.size >= this.maxEntries) {\n      const oldestKey = this.store.keys().next().value;\n      if (oldestKey !== undefined) this.store.delete(oldestKey);\n    }\n    this.store.set(key, { value, expiresAt: Date.now() + this.ttlMs });\n  }\n}\n```\n\n### 3. CPU Flamegraph & Event-Loop Stall Isolation (`--cpu-prof`)\nCapture real V8 sampling profiles under load rather than guessing hot paths:\n```bash\n# Capture 30s of load into a Chrome DevTools / Speedscope compatible .cpuprofile\nnode --cpu-prof --cpu-prof-dir=./profiles --cpu-prof-interval=250 dist/server.js\n```\nOpen the `.cpuprofile` in [speedscope.app](https://www.speedscope.app/) or Chrome DevTools -> **Left Heavy** / **Bottom-Up** view, sort by **Self Time**, and eliminate synchronous main-thread blockers (`*Sync` fs/crypto/zlib calls, catastrophic `O(2^n)` regexes, or unbatched `JSON.parse`/`structuredClone` inside hot loops).\n\n## Hard Rules (NEVER)\n- **NEVER allocate an unbounded module-level `Map`, `Set`, `{}` dictionary, or `[]` array keyed by `userId`, `requestId`, or URL.** Always enforce `maxEntries` eviction or use `WeakMap` when keys are short-lived object references.\n- **NEVER attach `.on()` / `.addEventListener()` to a singleton `EventEmitter`, `process`, `window`, or long-lived `AbortSignal` inside a per-request or per-render path** without guaranteed `off()` / `removeEventListener()` / `{ signal }` cleanup.\n- **NEVER silence `MaxListenersExceededWarning` with `emitter.setMaxListeners(0)`** unless you have verified via heap snapshot that listener count returns to baseline when connections close.\n- **NEVER store detached DOM element references inside global stores or long-lived closures** without disconnecting `ResizeObserver`, `MutationObserver`, and `IntersectionObserver` in component teardown.\n- **NEVER ship `\"fixes\"` for memory or CPU bottlenecks without before-and-after metrics** (`bytesPerOp` heap delta or `Self Time %` / event-loop `p99` lag).\n\n## Verification Gate\n1. Run the 3-snapshot harness across 2 consecutive batches of `>= 200` operations and confirm `bytesPerOpBatch2` converges near `0` (`heapUsed` plateaus after GC instead of climbing linearly).\n2. Confirm listener counts (`emitter.listenerCount(event)`) and active handles (`process._getActiveHandles?.().length` or `wtfnode`) return to exact baseline after burst load drains.\n3. For CPU fixes, compare `--cpu-prof` self-time percentages and verify Node event-loop `p99` delay (`monitorEventLoopDelay` from `node:perf_hooks`) stays `< 20ms` under target RPS.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

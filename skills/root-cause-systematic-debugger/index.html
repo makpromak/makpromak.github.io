@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>4-Phase Systematic Root-Cause Debugger — Claude Code, Cursor &amp; Codex Skill (root-cause-systematic-debugger) | Makary Pro</title>
+  <meta name="description" content="Execute a strict 4-phase scientific debugging protocol: deterministic reproduction, data-flow and git-bisect fault isolation, single-hypothesis verification, and test-first root-cause fixes without shotgun patching.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/root-cause-systematic-debugger/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/root-cause-systematic-debugger/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="4-Phase Systematic Root-Cause Debugger — Production AI Agent Skill">
+  <meta property="og:description" content="Execute a strict 4-phase scientific debugging protocol: deterministic reproduction, data-flow and git-bisect fault isolation, single-hypothesis verification, and test-first root-cause fixes without shotgun patching.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/root-cause-systematic-debugger/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/root-cause-systematic-debugger/#skill","name":"4-Phase Systematic Root-Cause Debugger (root-cause-systematic-debugger)","description":"Execute a strict 4-phase scientific debugging protocol: deterministic reproduction, data-flow and git-bisect fault isolation, single-hypothesis verification, and test-first root-cause fixes without shotgun patching.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/root-cause-systematic-debugger/","license":"https://opensource.org/licenses/MIT","keywords":"debugging, root-cause-analysis, git-bisect, regression-testing, incident-response, reliability","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"Playwright E2E, Vitest, WCAG A11y & Profiling","item":"https://makpromak.github.io/?cat=07-testing-qa-debugging"},{"@type":"ListItem","position":3,"name":"4-Phase Systematic Root-Cause Debugger","item":"https://makpromak.github.io/skills/root-cause-systematic-debugger/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">07-testing-qa-debugging · v1.0.0 · ~1983 tokens</div>
+      <h1 id="4-phase-systematic-root-cause-debugger">4-Phase Systematic Root-Cause Debugger</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<ul>
+<li>Investigating production incidents, failing CI builds, race conditions, silent data corruption, unexpected <code>undefined</code>/<code>None</code> crashes, or regression bugs.</li>
+<li>Anytime a quick intuition fails on the first try or multiple layers (frontend -&gt; API -&gt; queue -&gt; database) interact.</li>
+<li>Enforcing disciplined engineering troubleshooting when tempted to &quot;just try adding a null check, retry, or timeout.&quot;</li>
+</ul>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ul>
+<li><strong>Symptom-masking shotgun patches:</strong> Default LLM debugging slaps <code>user?.profile?.id ?? ''</code>, <code>try { ... } catch {}</code>, or longer timeouts directly on the crash line—converting an immediate loud exception into silent downstream data corruption.</li>
+<li><strong>Editing before reproducing:</strong> Modifying production files without a deterministic failing test makes it impossible to prove whether the change cured the root defect or merely shifted timing.</li>
+<li><strong>Multi-variable guessing:</strong> Changing three files simultaneously (config + query + state hook) obscures which edit mattered and leaves dead defensive cruft across the codebase.</li>
+<li><strong>Infinite spiral after failed guesses:</strong> Stacking a third, fourth, and fifth speculative patch onto unverified previous guesses instead of reverting cleanly and questioning the architectural mental model.</li>
+</ul>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="phase-1-deterministic-reproduction-before-touching-source">Phase 1: Deterministic Reproduction Before Touching Source</h3>
+<p>Read the complete stack trace, error code, and input state verbatim. Before editing <strong>any</strong> production file, create a minimal reproduction command or automated test that triggers the exact failure deterministically (pinning clock, random seed, concurrency order, or payload).</p>
+<h3 id="phase-2-binary-search-fault-isolation-automated-git-bisect">Phase 2: Binary-Search Fault Isolation &amp; Automated <code>git bisect</code></h3>
+<p>Trace data backward from the crash site across every function boundary until you locate the <strong>first point where a domain invariant turned false</strong> (where valid data became invalid). For regressions with an unknown introducing commit, automate <code>git bisect run</code> rather than reading diffs manually:</p>
+<div class="code-card"><div class="code-head"><span>bash</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-bash">#!/usr/bin/env bash
+# scripts/bisect-verify.sh — exit 0 = good, exit 1 = bad, exit 125 = skip unbuildable commit
+set -uo pipefail
+
+pnpm install --frozen-lockfile --prefer-offline &gt;/dev/null 2&gt;&amp;1 || exit 125
+pnpm --filter @acme/billing build &gt;/dev/null 2&gt;&amp;1 || exit 125
+
+# Run the exact isolated reproduction test
+pnpm --filter @acme/billing vitest run src/proration.repro.test.ts
+status=$?
+
+if [ &quot;$status&quot; -eq 0 ]; then
+  exit 0
+else
+  exit 1
+fi</code></pre></div>
+<div class="code-card"><div class="code-head"><span>bash</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-bash"># Pinpoint the exact regressing commit across 500 commits in ~9 steps:
+chmod +x scripts/bisect-verify.sh
+git bisect start HEAD v2.14.0
+git bisect run ./scripts/bisect-verify.sh
+git bisect reset</code></pre></div>
+<h3 id="phase-3-single-falsifiable-hypothesis-boundary-instrumentation">Phase 3: Single Falsifiable Hypothesis &amp; Boundary Instrumentation</h3>
+<p>Formulate <strong>one</strong> explicit written hypothesis at a time:</p>
+<ul>
+<li><em>Weak:</em> &quot;Something in caching or async middleware is mutating headers.&quot;</li>
+<li><em>Falsifiable:</em> &quot;<code>AuthClient.request()</code> mutates a module-shared <code>DEFAULT_HEADERS</code> object in place when attaching <code>Authorization</code>, leaking user A's bearer token into concurrent user B requests.&quot;</li>
+</ul>
+<p>Verify with minimal boundary instrumentation (or a targeted assertion) that logs exact inputs, object identity/hashes, and invariant violations at module seams—and <strong>immediately <code>git checkout --</code> any diagnostic edit or failed hypothesis</strong> before testing another.</p>
+<h3 id="phase-4-failing-regression-test-first-invariant-level-fix">Phase 4: Failing Regression Test First + Invariant-Level Fix</h3>
+<p>Encode the root cause as a permanent automated regression test, confirm it fails for the exact expected reason (<strong>Red</strong>), apply the smallest invariant-restoring fix at the origin boundary, confirm it passes (<strong>Green</strong>), and strip all temporary diagnostic logging.</p>
+<div class="code-card"><div class="code-head"><span>ts</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-ts">// Example: Root-cause regression test + origin boundary fix (no downstream null-check band-aid)
+// 1. Regression test proving concurrent calls cannot cross-contaminate headers:
+import { describe, it, expect } from 'vitest';
+import { createApiClient } from './api-client';
+
+describe('createApiClient concurrent header isolation', () =&gt; {
+  it('never leaks per-request Authorization headers across parallel calls', async () =&gt; {
+    const seenAuthHeaders: string[] = [];
+    const client = createApiClient({
+      transport: async (_url, init) =&gt; {
+        await new Promise((r) =&gt; setTimeout(r, 10));
+        seenAuthHeaders.push(new Headers(init?.headers).get('authorization') ?? 'missing');
+        return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      },
+    });
+
+    await Promise.all([
+      client.get('/me', { token: 'token-tenant-alpha' }),
+      client.get('/me', { token: 'token-tenant-bravo' }),
+    ]);
+
+    expect(seenAuthHeaders).toEqual(['Bearer token-tenant-alpha', 'Bearer token-tenant-bravo']);
+  });
+});
+
+// 2. Origin fix inside createApiClient: freeze shared defaults and clone per call
+const BASE_HEADERS = Object.freeze({ 'accept': 'application/json' });
+
+export function buildRequestHeaders(token?: string): Headers {
+  const headers = new Headers(BASE_HEADERS);
+  if (token) headers.set('authorization', `Bearer ${token}`);
+  return headers;
+}</code></pre></div>
+<h3 id="the-two-strike-stop-rule">The Two-Strike Stop Rule</h3>
+<p>If <strong>2 consecutive root-cause hypotheses are falsified</strong> (or 2 fix attempts fail tests):</p>
+<ol>
+<li><strong>STOP writing patches immediately.</strong> Revert the working tree back to a clean baseline.</li>
+<li>Re-read the full end-to-end execution path without skimming.</li>
+<li>Present the 2 disproven hypotheses, observed evidence, and remaining fault boundaries to the user/architect before attempting a third change.</li>
+</ol>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ul>
+<li><strong>NEVER modify production code before establishing a reproduction</strong> (or documenting why reproduction requires targeted read-only telemetry first in live environments).</li>
+<li><strong>NEVER silence an exception with empty <code>catch {}</code>, blind <code>?.</code> fallbacks, or arbitrary sleep delays</strong> when the upstream caller violated a non-null contract. Fix the producer or validate strictly at the ingress boundary.</li>
+<li><strong>NEVER stack a new speculative fix on top of a previous failed fix.</strong> Revert failed edits completely before testing the next hypothesis.</li>
+<li><strong>NEVER bundle unrelated formatting, renaming, or refactoring into a bug-fix diff.</strong> Keep root-cause diffs surgical and bisectable.</li>
+<li><strong>NEVER push a bug fix without a regression test that fails when the fix is reverted</strong> and removing every temporary <code>console.log</code> / <code>print</code> probe.</li>
+</ul>
+<h2 id="verification-gate">Verification Gate</h2>
+<ol>
+<li>State the root cause in one sentence naming the exact invariant violation, file/function origin, and trigger condition.</li>
+<li>Temporarily stash/revert the production fix and confirm the new regression test <strong>fails</strong> with the original defect signature.</li>
+<li>Re-apply the fix and run the full test suite + typecheck + linter to confirm zero collateral regressions.</li>
+<li>Run <code>git diff</code> to verify zero leftover debug logs, commented-out experiments, or unrelated file edits remain.</li>
+</ol>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/root-cause-systematic-debugger/SKILL.md">/skills/root-cause-systematic-debugger/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/07-testing-qa-debugging/root-cause-systematic-debugger/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">debugging</span><span class="tag">root-cause-analysis</span><span class="tag">git-bisect</span><span class="tag">regression-testing</span><span class="tag">incident-response</span><span class="tag">reliability</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/*.ts</span><span class="tag">**/*.tsx</span><span class="tag">**/*.js</span><span class="tag">**/*.py</span><span class="tag">**/*.go</span><span class="tag">**/*.rs</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in Testing &amp; Debug</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/memory-leak-cpu-profiler/">Node.js &amp; Browser Memory Leak and CPU Profiler</a></li><li style="margin-bottom:6px;"><a href="/skills/playwright-e2e-flake-free/">Flake-Free Playwright E2E Engineering</a></li><li style="margin-bottom:6px;"><a href="/skills/vitest-contract-testing/">Vitest &amp; API Contract Testing Architecture</a></li><li style="margin-bottom:6px;"><a href="/skills/wcag-a11y-keyboard-audit/">WCAG 2.2 AA Accessibility &amp; Keyboard Engineering</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- root-cause-systematic-debugger","rawSkill":"---\nname: \"root-cause-systematic-debugger\"\ndescription: \"Execute a strict 4-phase scientific debugging protocol: deterministic reproduction, data-flow and git-bisect fault isolation, single-hypothesis verification, and test-first root-cause fixes without shotgun patching.\"\nversion: \"1.0.0\"\ncategory: \"07-testing-qa-debugging\"\ntags: [\"debugging\", \"root-cause-analysis\", \"git-bisect\", \"regression-testing\", \"incident-response\", \"reliability\"]\nglobs: [\"**/*.ts\", \"**/*.tsx\", \"**/*.js\", \"**/*.py\", \"**/*.go\", \"**/*.rs\"]\n---\n\n# 4-Phase Systematic Root-Cause Debugger\n\n## When to Activate\n- Investigating production incidents, failing CI builds, race conditions, silent data corruption, unexpected `undefined`/`None` crashes, or regression bugs.\n- Anytime a quick intuition fails on the first try or multiple layers (frontend -> API -> queue -> database) interact.\n- Enforcing disciplined engineering troubleshooting when tempted to \"just try adding a null check, retry, or timeout.\"\n\n## Why Default LLM Output Fails\n- **Symptom-masking shotgun patches:** Default LLM debugging slaps `user?.profile?.id ?? ''`, `try { ... } catch {}`, or longer timeouts directly on the crash line—converting an immediate loud exception into silent downstream data corruption.\n- **Editing before reproducing:** Modifying production files without a deterministic failing test makes it impossible to prove whether the change cured the root defect or merely shifted timing.\n- **Multi-variable guessing:** Changing three files simultaneously (config + query + state hook) obscures which edit mattered and leaves dead defensive cruft across the codebase.\n- **Infinite spiral after failed guesses:** Stacking a third, fourth, and fifth speculative patch onto unverified previous guesses instead of reverting cleanly and questioning the architectural mental model.\n\n## Production Patterns\n\n### Phase 1: Deterministic Reproduction Before Touching Source\nRead the complete stack trace, error code, and input state verbatim. Before editing **any** production file, create a minimal reproduction command or automated test that triggers the exact failure deterministically (pinning clock, random seed, concurrency order, or payload).\n\n### Phase 2: Binary-Search Fault Isolation & Automated `git bisect`\nTrace data backward from the crash site across every function boundary until you locate the **first point where a domain invariant turned false** (where valid data became invalid). For regressions with an unknown introducing commit, automate `git bisect run` rather than reading diffs manually:\n\n```bash\n#!/usr/bin/env bash\n# scripts/bisect-verify.sh — exit 0 = good, exit 1 = bad, exit 125 = skip unbuildable commit\nset -uo pipefail\n\npnpm install --frozen-lockfile --prefer-offline >/dev/null 2>&1 || exit 125\npnpm --filter @acme/billing build >/dev/null 2>&1 || exit 125\n\n# Run the exact isolated reproduction test\npnpm --filter @acme/billing vitest run src/proration.repro.test.ts\nstatus=$?\n\nif [ \"$status\" -eq 0 ]; then\n  exit 0\nelse\n  exit 1\nfi\n```\n\n```bash\n# Pinpoint the exact regressing commit across 500 commits in ~9 steps:\nchmod +x scripts/bisect-verify.sh\ngit bisect start HEAD v2.14.0\ngit bisect run ./scripts/bisect-verify.sh\ngit bisect reset\n```\n\n### Phase 3: Single Falsifiable Hypothesis & Boundary Instrumentation\nFormulate **one** explicit written hypothesis at a time:\n- *Weak:* \"Something in caching or async middleware is mutating headers.\"\n- *Falsifiable:* \"`AuthClient.request()` mutates a module-shared `DEFAULT_HEADERS` object in place when attaching `Authorization`, leaking user A's bearer token into concurrent user B requests.\"\n\nVerify with minimal boundary instrumentation (or a targeted assertion) that logs exact inputs, object identity/hashes, and invariant violations at module seams—and **immediately `git checkout --` any diagnostic edit or failed hypothesis** before testing another.\n\n### Phase 4: Failing Regression Test First + Invariant-Level Fix\nEncode the root cause as a permanent automated regression test, confirm it fails for the exact expected reason (**Red**), apply the smallest invariant-restoring fix at the origin boundary, confirm it passes (**Green**), and strip all temporary diagnostic logging.\n\n```ts\n// Example: Root-cause regression test + origin boundary fix (no downstream null-check band-aid)\n// 1. Regression test proving concurrent calls cannot cross-contaminate headers:\nimport { describe, it, expect } from 'vitest';\nimport { createApiClient } from './api-client';\n\ndescribe('createApiClient concurrent header isolation', () => {\n  it('never leaks per-request Authorization headers across parallel calls', async () => {\n    const seenAuthHeaders: string[] = [];\n    const client = createApiClient({\n      transport: async (_url, init) => {\n        await new Promise((r) => setTimeout(r, 10));\n        seenAuthHeaders.push(new Headers(init?.headers).get('authorization') ?? 'missing');\n        return new Response(JSON.stringify({ ok: true }), { status: 200 });\n      },\n    });\n\n    await Promise.all([\n      client.get('/me', { token: 'token-tenant-alpha' }),\n      client.get('/me', { token: 'token-tenant-bravo' }),\n    ]);\n\n    expect(seenAuthHeaders).toEqual(['Bearer token-tenant-alpha', 'Bearer token-tenant-bravo']);\n  });\n});\n\n// 2. Origin fix inside createApiClient: freeze shared defaults and clone per call\nconst BASE_HEADERS = Object.freeze({ 'accept': 'application/json' });\n\nexport function buildRequestHeaders(token?: string): Headers {\n  const headers = new Headers(BASE_HEADERS);\n  if (token) headers.set('authorization', `Bearer ${token}`);\n  return headers;\n}\n```\n\n### The Two-Strike Stop Rule\nIf **2 consecutive root-cause hypotheses are falsified** (or 2 fix attempts fail tests):\n1. **STOP writing patches immediately.** Revert the working tree back to a clean baseline.\n2. Re-read the full end-to-end execution path without skimming.\n3. Present the 2 disproven hypotheses, observed evidence, and remaining fault boundaries to the user/architect before attempting a third change.\n\n## Hard Rules (NEVER)\n- **NEVER modify production code before establishing a reproduction** (or documenting why reproduction requires targeted read-only telemetry first in live environments).\n- **NEVER silence an exception with empty `catch {}`, blind `?.` fallbacks, or arbitrary sleep delays** when the upstream caller violated a non-null contract. Fix the producer or validate strictly at the ingress boundary.\n- **NEVER stack a new speculative fix on top of a previous failed fix.** Revert failed edits completely before testing the next hypothesis.\n- **NEVER bundle unrelated formatting, renaming, or refactoring into a bug-fix diff.** Keep root-cause diffs surgical and bisectable.\n- **NEVER push a bug fix without a regression test that fails when the fix is reverted** and removing every temporary `console.log` / `print` probe.\n\n## Verification Gate\n1. State the root cause in one sentence naming the exact invariant violation, file/function origin, and trigger condition.\n2. Temporarily stash/revert the production fix and confirm the new regression test **fails** with the original defect signature.\n3. Re-apply the fix and run the full test suite + typecheck + linter to confirm zero collateral regressions.\n4. Run `git diff` to verify zero leftover debug logs, commented-out experiments, or unrelated file edits remain.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Execute a strict 4-phase scientific debugging protocol: deterministic reproduction, data-flow and git-bisect fault isolation, single-hypothesis verification, and test-first root-cause fixes without shotgun patching.\"\nglobs: **/*.ts, **/*.tsx, **/*.js, **/*.py, **/*.go, **/*.rs\nalwaysApply: false\n---\n\n# 4-Phase Systematic Root-Cause Debugger\n\n## When to Activate\n- Investigating production incidents, failing CI builds, race conditions, silent data corruption, unexpected `undefined`/`None` crashes, or regression bugs.\n- Anytime a quick intuition fails on the first try or multiple layers (frontend -> API -> queue -> database) interact.\n- Enforcing disciplined engineering troubleshooting when tempted to \"just try adding a null check, retry, or timeout.\"\n\n## Why Default LLM Output Fails\n- **Symptom-masking shotgun patches:** Default LLM debugging slaps `user?.profile?.id ?? ''`, `try { ... } catch {}`, or longer timeouts directly on the crash line—converting an immediate loud exception into silent downstream data corruption.\n- **Editing before reproducing:** Modifying production files without a deterministic failing test makes it impossible to prove whether the change cured the root defect or merely shifted timing.\n- **Multi-variable guessing:** Changing three files simultaneously (config + query + state hook) obscures which edit mattered and leaves dead defensive cruft across the codebase.\n- **Infinite spiral after failed guesses:** Stacking a third, fourth, and fifth speculative patch onto unverified previous guesses instead of reverting cleanly and questioning the architectural mental model.\n\n## Production Patterns\n\n### Phase 1: Deterministic Reproduction Before Touching Source\nRead the complete stack trace, error code, and input state verbatim. Before editing **any** production file, create a minimal reproduction command or automated test that triggers the exact failure deterministically (pinning clock, random seed, concurrency order, or payload).\n\n### Phase 2: Binary-Search Fault Isolation & Automated `git bisect`\nTrace data backward from the crash site across every function boundary until you locate the **first point where a domain invariant turned false** (where valid data became invalid). For regressions with an unknown introducing commit, automate `git bisect run` rather than reading diffs manually:\n\n```bash\n#!/usr/bin/env bash\n# scripts/bisect-verify.sh — exit 0 = good, exit 1 = bad, exit 125 = skip unbuildable commit\nset -uo pipefail\n\npnpm install --frozen-lockfile --prefer-offline >/dev/null 2>&1 || exit 125\npnpm --filter @acme/billing build >/dev/null 2>&1 || exit 125\n\n# Run the exact isolated reproduction test\npnpm --filter @acme/billing vitest run src/proration.repro.test.ts\nstatus=$?\n\nif [ \"$status\" -eq 0 ]; then\n  exit 0\nelse\n  exit 1\nfi\n```\n\n```bash\n# Pinpoint the exact regressing commit across 500 commits in ~9 steps:\nchmod +x scripts/bisect-verify.sh\ngit bisect start HEAD v2.14.0\ngit bisect run ./scripts/bisect-verify.sh\ngit bisect reset\n```\n\n### Phase 3: Single Falsifiable Hypothesis & Boundary Instrumentation\nFormulate **one** explicit written hypothesis at a time:\n- *Weak:* \"Something in caching or async middleware is mutating headers.\"\n- *Falsifiable:* \"`AuthClient.request()` mutates a module-shared `DEFAULT_HEADERS` object in place when attaching `Authorization`, leaking user A's bearer token into concurrent user B requests.\"\n\nVerify with minimal boundary instrumentation (or a targeted assertion) that logs exact inputs, object identity/hashes, and invariant violations at module seams—and **immediately `git checkout --` any diagnostic edit or failed hypothesis** before testing another.\n\n### Phase 4: Failing Regression Test First + Invariant-Level Fix\nEncode the root cause as a permanent automated regression test, confirm it fails for the exact expected reason (**Red**), apply the smallest invariant-restoring fix at the origin boundary, confirm it passes (**Green**), and strip all temporary diagnostic logging.\n\n```ts\n// Example: Root-cause regression test + origin boundary fix (no downstream null-check band-aid)\n// 1. Regression test proving concurrent calls cannot cross-contaminate headers:\nimport { describe, it, expect } from 'vitest';\nimport { createApiClient } from './api-client';\n\ndescribe('createApiClient concurrent header isolation', () => {\n  it('never leaks per-request Authorization headers across parallel calls', async () => {\n    const seenAuthHeaders: string[] = [];\n    const client = createApiClient({\n      transport: async (_url, init) => {\n        await new Promise((r) => setTimeout(r, 10));\n        seenAuthHeaders.push(new Headers(init?.headers).get('authorization') ?? 'missing');\n        return new Response(JSON.stringify({ ok: true }), { status: 200 });\n      },\n    });\n\n    await Promise.all([\n      client.get('/me', { token: 'token-tenant-alpha' }),\n      client.get('/me', { token: 'token-tenant-bravo' }),\n    ]);\n\n    expect(seenAuthHeaders).toEqual(['Bearer token-tenant-alpha', 'Bearer token-tenant-bravo']);\n  });\n});\n\n// 2. Origin fix inside createApiClient: freeze shared defaults and clone per call\nconst BASE_HEADERS = Object.freeze({ 'accept': 'application/json' });\n\nexport function buildRequestHeaders(token?: string): Headers {\n  const headers = new Headers(BASE_HEADERS);\n  if (token) headers.set('authorization', `Bearer ${token}`);\n  return headers;\n}\n```\n\n### The Two-Strike Stop Rule\nIf **2 consecutive root-cause hypotheses are falsified** (or 2 fix attempts fail tests):\n1. **STOP writing patches immediately.** Revert the working tree back to a clean baseline.\n2. Re-read the full end-to-end execution path without skimming.\n3. Present the 2 disproven hypotheses, observed evidence, and remaining fault boundaries to the user/architect before attempting a third change.\n\n## Hard Rules (NEVER)\n- **NEVER modify production code before establishing a reproduction** (or documenting why reproduction requires targeted read-only telemetry first in live environments).\n- **NEVER silence an exception with empty `catch {}`, blind `?.` fallbacks, or arbitrary sleep delays** when the upstream caller violated a non-null contract. Fix the producer or validate strictly at the ingress boundary.\n- **NEVER stack a new speculative fix on top of a previous failed fix.** Revert failed edits completely before testing the next hypothesis.\n- **NEVER bundle unrelated formatting, renaming, or refactoring into a bug-fix diff.** Keep root-cause diffs surgical and bisectable.\n- **NEVER push a bug fix without a regression test that fails when the fix is reverted** and removing every temporary `console.log` / `print` probe.\n\n## Verification Gate\n1. State the root cause in one sentence naming the exact invariant violation, file/function origin, and trigger condition.\n2. Temporarily stash/revert the production fix and confirm the new regression test **fails** with the original defect signature.\n3. Re-apply the fix and run the full test suite + typecheck + linter to confirm zero collateral regressions.\n4. Run `git diff` to verify zero leftover debug logs, commented-out experiments, or unrelated file edits remain.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

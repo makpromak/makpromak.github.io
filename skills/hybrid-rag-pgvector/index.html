@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hybrid pgvector + BM25 RRF Retrieval &amp; Reranking — Claude Code, Cursor &amp; Codex Skill (hybrid-rag-pgvector) | Makary Pro</title>
+  <meta name="description" content="Build production PostgreSQL hybrid RAG combining pgvector HNSW cosine search and BM25/tsvector lexical retrieval via SQL Reciprocal Rank Fusion (RRF k=60), breadcrumb chunking, reranking, and citations.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/hybrid-rag-pgvector/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/hybrid-rag-pgvector/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Hybrid pgvector + BM25 RRF Retrieval &amp; Reranking — Production AI Agent Skill">
+  <meta property="og:description" content="Build production PostgreSQL hybrid RAG combining pgvector HNSW cosine search and BM25/tsvector lexical retrieval via SQL Reciprocal Rank Fusion (RRF k=60), breadcrumb chunking, reranking, and citations.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/hybrid-rag-pgvector/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/hybrid-rag-pgvector/#skill","name":"Hybrid pgvector + BM25 RRF Retrieval & Reranking (hybrid-rag-pgvector)","description":"Build production PostgreSQL hybrid RAG combining pgvector HNSW cosine search and BM25/tsvector lexical retrieval via SQL Reciprocal Rank Fusion (RRF k=60), breadcrumb chunking, reranking, and citations.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/hybrid-rag-pgvector/","license":"https://opensource.org/licenses/MIT","keywords":"rag, pgvector, hybrid-search, rrf, postgresql, reranking","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"RAG, Hybrid Search, Streaming & Telegram Mini Apps","item":"https://makpromak.github.io/?cat=02-rag-voice-telegram"},{"@type":"ListItem","position":3,"name":"Hybrid pgvector + BM25 RRF Retrieval & Reranking","item":"https://makpromak.github.io/skills/hybrid-rag-pgvector/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">02-rag-voice-telegram · v1.0.0 · ~2108 tokens</div>
+      <h1 id="hybrid-pgvector-bm25-rrf-retrieval-reranking">Hybrid pgvector + BM25 RRF Retrieval &amp; Reranking</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<p>Activate this skill when designing or optimizing Retrieval-Augmented Generation (RAG) pipelines on PostgreSQL (<code>pgvector</code>), ingestion chunkers, multi-tenant document search, cross-encoder reranking stages, or grounded citation verification.</p>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ul>
+<li><strong>Dense-only blindness on exact tokens:</strong> Pure cosine vector queries (<code>ORDER BY embedding &lt;=&gt; $1 LIMIT 5</code>) miss exact error codes (<code>ECONNRESET</code>), SKU numbers, API flag names, legal section IDs, and proper nouns that lexical full-text search hits immediately.</li>
+<li><strong>Orphaned fixed-character chunks:</strong> Naive <code>text.slice(0, 1000)</code> splitters sever markdown tables and strip section headings, producing orphaned paragraphs like <em>&quot;It defaults to 30 seconds&quot;</em> with zero clue <em>what</em> &quot;It&quot; refers to.</li>
+<li><strong>Silent HNSW recall collapse under <code>WHERE</code> filters:</strong> In <code>pgvector</code>, a restrictive <code>WHERE tenant_id = $1</code> filter applied against a default <code>hnsw.ef_search = 40</code> graph scan without <code>hnsw.iterative_scan</code> can return fewer than <code>k</code> rows even when matching documents exist.</li>
+<li><strong>Raw score addition bug:</strong> Summing unnormalized cosine similarity (<code>0.78</code>) and <code>ts_rank_cd</code> (<code>0.04</code> to <code>12.5</code>) directly corrupts ranking because the two distributions sit on incompatible, non-linear scales — <strong>Reciprocal Rank Fusion (<code>k = 60</code>)</strong> fuses ranks cleanly without fragile score calibration.</li>
+</ul>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-postgresql-schema-hnsw-index-single-roundtrip-hybrid-rrf-k-60-sql">1. PostgreSQL Schema, HNSW Index &amp; Single-Roundtrip Hybrid RRF (<code>k = 60</code>) SQL</h3>
+<div class="code-card"><div class="code-head"><span>sql</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-sql">CREATE EXTENSION IF NOT EXISTS vector;
+
+CREATE TABLE IF NOT EXISTS rag_chunks (
+  chunk_id        TEXT PRIMARY KEY,
+  tenant_id       UUID NOT NULL,
+  doc_id          TEXT NOT NULL,
+  section_path    TEXT NOT NULL,
+  content         TEXT NOT NULL,
+  content_sha256  TEXT NOT NULL,
+  embedding       vector(1536) NOT NULL,
+  search_tsv      tsvector GENERATED ALWAYS AS (
+    setweight(to_tsvector('simple', coalesce(section_path, '')), 'A') ||
+    setweight(to_tsvector('english', coalesce(content, '')), 'B')
+  ) STORED,
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (tenant_id, content_sha256)
+);
+
+CREATE INDEX IF NOT EXISTS idx_rag_chunks_tenant ON rag_chunks (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_rag_chunks_tsv ON rag_chunks USING gin (search_tsv);
+CREATE INDEX IF NOT EXISTS idx_rag_chunks_hnsw
+  ON rag_chunks USING hnsw (embedding vector_cosine_ops)
+  WITH (m = 16, ef_construction = 64);
+
+-- Run inside a transaction before querying so filtered HNSW scans never starve recall (pgvector 0.8+):
+-- SET LOCAL hnsw.ef_search = 80;
+-- SET LOCAL hnsw.iterative_scan = 'relaxed_order';
+
+WITH dense_hits AS (
+  SELECT chunk_id, ROW_NUMBER() OVER (ORDER BY embedding &lt;=&gt; $2::vector) AS dense_rank
+  FROM rag_chunks WHERE tenant_id = $1::uuid
+  ORDER BY embedding &lt;=&gt; $2::vector LIMIT 60
+),
+lexical_hits AS (
+  SELECT chunk_id,
+         ROW_NUMBER() OVER (ORDER BY ts_rank_cd(search_tsv, websearch_to_tsquery('english', $3), 32) DESC) AS lex_rank
+  FROM rag_chunks
+  WHERE tenant_id = $1::uuid AND search_tsv @@ websearch_to_tsquery('english', $3)
+  ORDER BY ts_rank_cd(search_tsv, websearch_to_tsquery('english', $3), 32) DESC LIMIT 60
+),
+rrf_fused AS (
+  SELECT COALESCE(d.chunk_id, l.chunk_id) AS chunk_id, d.dense_rank, l.lex_rank,
+         (COALESCE(1.0 / (60 + d.dense_rank), 0.0) + COALESCE(1.0 / (60 + l.lex_rank), 0.0)) AS rrf_score
+  FROM dense_hits d FULL OUTER JOIN lexical_hits l ON d.chunk_id = l.chunk_id
+)
+SELECT c.chunk_id, c.doc_id, c.section_path, c.content, f.dense_rank, f.lex_rank, f.rrf_score
+FROM rrf_fused f JOIN rag_chunks c ON c.chunk_id = f.chunk_id
+ORDER BY f.rrf_score DESC LIMIT 40;</code></pre></div>
+<h3 id="2-breadcrumb-contextualized-chunker-cross-encoder-rerank-citation-verifier">2. Breadcrumb-Contextualized Chunker, Cross-Encoder Rerank &amp; Citation Verifier</h3>
+<p>Prepend the document title and active Markdown heading breadcrumb onto every chunk before embedding and indexing, rerank the top <code>40</code> RRF candidates down to <code>top 8</code> with a Cross-Encoder, and verify every <code>[chunk_id]</code> cited in the final answer exists in the retrieved set.</p>
+<div class="code-card"><div class="code-head"><span>typescript</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-typescript">import crypto from &quot;node:crypto&quot;;
+
+export interface PreparedChunk {
+  chunkId: string;
+  sectionPath: string;
+  contextualizedText: string;
+  contentSha256: string;
+}
+
+export function chunkMarkdownWithBreadcrumbs(
+  docId: string,
+  docTitle: string,
+  markdown: string,
+  maxChars = 1800,
+  overlapChars = 260,
+): PreparedChunk[] {
+  const headings: string[] = [docTitle];
+  const blocks = markdown.split(/\n{2,}/);
+  const chunks: PreparedChunk[] = [];
+  let buffer = &quot;&quot;;
+
+  const flush = () =&gt; {
+    const body = buffer.trim();
+    if (!body) return;
+    const sectionPath = headings.filter(Boolean).join(&quot; &gt; &quot;);
+    const contextualizedText = `[Source: ${sectionPath}]\n${body}`;
+    const contentSha256 = crypto.createHash(&quot;sha256&quot;).update(contextualizedText).digest(&quot;hex&quot;);
+    chunks.push({
+      chunkId: `${docId}:${contentSha256.slice(0, 12)}`,
+      sectionPath,
+      contextualizedText,
+      contentSha256,
+    });
+  };
+
+  for (const rawBlock of blocks) {
+    const hMatch = rawBlock.match(/^(#{1,3})\s+(.+)$/);
+    if (hMatch) {
+      flush();
+      buffer = &quot;&quot;;
+      const depth = hMatch[1].length;
+      headings.splice(depth, headings.length - depth, hMatch[2].trim());
+      continue;
+    }
+    if (buffer.length + rawBlock.length + 2 &gt; maxChars &amp;&amp; buffer.length &gt; 0) {
+      flush();
+      buffer = buffer.slice(Math.max(0, buffer.length - overlapChars)) + &quot;\n\n&quot; + rawBlock;
+    } else {
+      buffer = buffer ? `${buffer}\n\n${rawBlock}` : rawBlock;
+    }
+  }
+  flush();
+  return chunks;
+}
+
+export function verifyGroundedCitations(answerText: string, allowedChunkIds: ReadonlySet&lt;string&gt;) {
+  const matches = [...answerText.matchAll(/\[([a-zA-Z0-9_:-]{4,64})\]/g)].map((m) =&gt; m[1]);
+  const hallucinatedIds = matches.filter((id) =&gt; !allowedChunkIds.has(id));
+  return {
+    isGrounded: hallucinatedIds.length === 0 &amp;&amp; matches.length &gt; 0,
+    citedIds: [...new Set(matches)],
+    hallucinatedIds,
+  };
+}</code></pre></div>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ol>
+<li><strong>NEVER</strong> add or average raw cosine similarity scores directly with <code>ts_rank</code> / BM25 scores — fuse ranked lists via Reciprocal Rank Fusion (<code>1 / (60 + rank)</code>) before Cross-Encoder reranking.</li>
+<li><strong>NEVER</strong> create an HNSW index with mismatched operator classes (e.g., <code>vector_l2_ops</code> index queried with <code>&lt;=&gt;</code> cosine distance causes PostgreSQL to fall back silently to a full sequential scan!).</li>
+<li><strong>NEVER</strong> filter <code>tenant_id</code> or ACL permissions <em>after</em> vector/lexical retrieval in application code; always enforce <code>WHERE tenant_id = $1</code> inside both SQL CTE legs with <code>hnsw.iterative_scan</code> enabled.</li>
+<li><strong>NEVER</strong> embed naked body paragraphs stripped of their parent document title and section heading hierarchy.</li>
+<li><strong>NEVER</strong> ship citations to end users without checking that every cited <code>[chunk_id]</code> resolves to the current query's authorized candidate set.</li>
+</ol>
+<h2 id="verification-gate">Verification Gate</h2>
+<ul>
+<li>Run <code>EXPLAIN (ANALYZE, BUFFERS)</code> on the Hybrid RRF SQL query and confirm both <code>Index Scan using idx_rag_chunks_hnsw</code> and <code>Bitmap Index Scan on idx_rag_chunks_tsv</code> execute (<code>0</code> <code>Seq Scan</code> on tables <code>&gt; 10k</code> rows).</li>
+<li>Benchmark exact-token queries (error codes, version strings, IDs) against pure dense search and confirm <code>Recall@10</code> lifts on exact lexical matches.</li>
+<li>Pass a synthetic LLM answer containing a fabricated <code>[doc_999:deadbeef1234]</code> citation into <code>verifyGroundedCitations()</code> and assert <code>isGrounded === false</code>.</li>
+</ul>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/hybrid-rag-pgvector/SKILL.md">/skills/hybrid-rag-pgvector/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/02-rag-voice-telegram/hybrid-rag-pgvector/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">rag</span><span class="tag">pgvector</span><span class="tag">hybrid-search</span><span class="tag">rrf</span><span class="tag">postgresql</span><span class="tag">reranking</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/rag/**/*.ts</span><span class="tag">**/rag/**/*.py</span><span class="tag">**/retrieval/**/*</span><span class="tag">**/*.sql</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in RAG, Voice &amp; TG</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/ai-streaming-chat-ui/">Resilient AI Streaming Chat UI &amp; Tool-Call State</a></li><li style="margin-bottom:6px;"><a href="/skills/llm-evals-regression-gate/">CI-Gated LLM Evaluation &amp; Regression Harness</a></li><li style="margin-bottom:6px;"><a href="/skills/realtime-voice-webrtc-agent/">Sub-500ms WebRTC &amp; WebSocket Realtime Voice Agents</a></li><li style="margin-bottom:6px;"><a href="/skills/telegram-mini-app-serverless/">Telegram Mini Apps &amp; Idempotent Serverless Bots</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- hybrid-rag-pgvector","rawSkill":"---\nname: \"hybrid-rag-pgvector\"\ndescription: \"Build production PostgreSQL hybrid RAG combining pgvector HNSW cosine search and BM25/tsvector lexical retrieval via SQL Reciprocal Rank Fusion (RRF k=60), breadcrumb chunking, reranking, and citations.\"\nversion: \"1.0.0\"\ncategory: \"02-rag-voice-telegram\"\ntags: [\"rag\", \"pgvector\", \"hybrid-search\", \"rrf\", \"postgresql\", \"reranking\"]\nglobs: [\"**/rag/**/*.ts\", \"**/rag/**/*.py\", \"**/retrieval/**/*\", \"**/*.sql\"]\n---\n\n# Hybrid pgvector + BM25 RRF Retrieval & Reranking\n\n## When to Activate\nActivate this skill when designing or optimizing Retrieval-Augmented Generation (RAG) pipelines on PostgreSQL (`pgvector`), ingestion chunkers, multi-tenant document search, cross-encoder reranking stages, or grounded citation verification.\n\n## Why Default LLM Output Fails\n- **Dense-only blindness on exact tokens:** Pure cosine vector queries (`ORDER BY embedding <=> $1 LIMIT 5`) miss exact error codes (`ECONNRESET`), SKU numbers, API flag names, legal section IDs, and proper nouns that lexical full-text search hits immediately.\n- **Orphaned fixed-character chunks:** Naive `text.slice(0, 1000)` splitters sever markdown tables and strip section headings, producing orphaned paragraphs like *\"It defaults to 30 seconds\"* with zero clue *what* \"It\" refers to.\n- **Silent HNSW recall collapse under `WHERE` filters:** In `pgvector`, a restrictive `WHERE tenant_id = $1` filter applied against a default `hnsw.ef_search = 40` graph scan without `hnsw.iterative_scan` can return fewer than `k` rows even when matching documents exist.\n- **Raw score addition bug:** Summing unnormalized cosine similarity (`0.78`) and `ts_rank_cd` (`0.04` to `12.5`) directly corrupts ranking because the two distributions sit on incompatible, non-linear scales — **Reciprocal Rank Fusion (`k = 60`)** fuses ranks cleanly without fragile score calibration.\n\n## Production Patterns\n\n### 1. PostgreSQL Schema, HNSW Index & Single-Roundtrip Hybrid RRF (`k = 60`) SQL\n```sql\nCREATE EXTENSION IF NOT EXISTS vector;\n\nCREATE TABLE IF NOT EXISTS rag_chunks (\n  chunk_id        TEXT PRIMARY KEY,\n  tenant_id       UUID NOT NULL,\n  doc_id          TEXT NOT NULL,\n  section_path    TEXT NOT NULL,\n  content         TEXT NOT NULL,\n  content_sha256  TEXT NOT NULL,\n  embedding       vector(1536) NOT NULL,\n  search_tsv      tsvector GENERATED ALWAYS AS (\n    setweight(to_tsvector('simple', coalesce(section_path, '')), 'A') ||\n    setweight(to_tsvector('english', coalesce(content, '')), 'B')\n  ) STORED,\n  created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),\n  UNIQUE (tenant_id, content_sha256)\n);\n\nCREATE INDEX IF NOT EXISTS idx_rag_chunks_tenant ON rag_chunks (tenant_id);\nCREATE INDEX IF NOT EXISTS idx_rag_chunks_tsv ON rag_chunks USING gin (search_tsv);\nCREATE INDEX IF NOT EXISTS idx_rag_chunks_hnsw\n  ON rag_chunks USING hnsw (embedding vector_cosine_ops)\n  WITH (m = 16, ef_construction = 64);\n\n-- Run inside a transaction before querying so filtered HNSW scans never starve recall (pgvector 0.8+):\n-- SET LOCAL hnsw.ef_search = 80;\n-- SET LOCAL hnsw.iterative_scan = 'relaxed_order';\n\nWITH dense_hits AS (\n  SELECT chunk_id, ROW_NUMBER() OVER (ORDER BY embedding <=> $2::vector) AS dense_rank\n  FROM rag_chunks WHERE tenant_id = $1::uuid\n  ORDER BY embedding <=> $2::vector LIMIT 60\n),\nlexical_hits AS (\n  SELECT chunk_id,\n         ROW_NUMBER() OVER (ORDER BY ts_rank_cd(search_tsv, websearch_to_tsquery('english', $3), 32) DESC) AS lex_rank\n  FROM rag_chunks\n  WHERE tenant_id = $1::uuid AND search_tsv @@ websearch_to_tsquery('english', $3)\n  ORDER BY ts_rank_cd(search_tsv, websearch_to_tsquery('english', $3), 32) DESC LIMIT 60\n),\nrrf_fused AS (\n  SELECT COALESCE(d.chunk_id, l.chunk_id) AS chunk_id, d.dense_rank, l.lex_rank,\n         (COALESCE(1.0 / (60 + d.dense_rank), 0.0) + COALESCE(1.0 / (60 + l.lex_rank), 0.0)) AS rrf_score\n  FROM dense_hits d FULL OUTER JOIN lexical_hits l ON d.chunk_id = l.chunk_id\n)\nSELECT c.chunk_id, c.doc_id, c.section_path, c.content, f.dense_rank, f.lex_rank, f.rrf_score\nFROM rrf_fused f JOIN rag_chunks c ON c.chunk_id = f.chunk_id\nORDER BY f.rrf_score DESC LIMIT 40;\n```\n\n### 2. Breadcrumb-Contextualized Chunker, Cross-Encoder Rerank & Citation Verifier\nPrepend the document title and active Markdown heading breadcrumb onto every chunk before embedding and indexing, rerank the top `40` RRF candidates down to `top 8` with a Cross-Encoder, and verify every `[chunk_id]` cited in the final answer exists in the retrieved set.\n\n```typescript\nimport crypto from \"node:crypto\";\n\nexport interface PreparedChunk {\n  chunkId: string;\n  sectionPath: string;\n  contextualizedText: string;\n  contentSha256: string;\n}\n\nexport function chunkMarkdownWithBreadcrumbs(\n  docId: string,\n  docTitle: string,\n  markdown: string,\n  maxChars = 1800,\n  overlapChars = 260,\n): PreparedChunk[] {\n  const headings: string[] = [docTitle];\n  const blocks = markdown.split(/\\n{2,}/);\n  const chunks: PreparedChunk[] = [];\n  let buffer = \"\";\n\n  const flush = () => {\n    const body = buffer.trim();\n    if (!body) return;\n    const sectionPath = headings.filter(Boolean).join(\" > \");\n    const contextualizedText = `[Source: ${sectionPath}]\\n${body}`;\n    const contentSha256 = crypto.createHash(\"sha256\").update(contextualizedText).digest(\"hex\");\n    chunks.push({\n      chunkId: `${docId}:${contentSha256.slice(0, 12)}`,\n      sectionPath,\n      contextualizedText,\n      contentSha256,\n    });\n  };\n\n  for (const rawBlock of blocks) {\n    const hMatch = rawBlock.match(/^(#{1,3})\\s+(.+)$/);\n    if (hMatch) {\n      flush();\n      buffer = \"\";\n      const depth = hMatch[1].length;\n      headings.splice(depth, headings.length - depth, hMatch[2].trim());\n      continue;\n    }\n    if (buffer.length + rawBlock.length + 2 > maxChars && buffer.length > 0) {\n      flush();\n      buffer = buffer.slice(Math.max(0, buffer.length - overlapChars)) + \"\\n\\n\" + rawBlock;\n    } else {\n      buffer = buffer ? `${buffer}\\n\\n${rawBlock}` : rawBlock;\n    }\n  }\n  flush();\n  return chunks;\n}\n\nexport function verifyGroundedCitations(answerText: string, allowedChunkIds: ReadonlySet<string>) {\n  const matches = [...answerText.matchAll(/\\[([a-zA-Z0-9_:-]{4,64})\\]/g)].map((m) => m[1]);\n  const hallucinatedIds = matches.filter((id) => !allowedChunkIds.has(id));\n  return {\n    isGrounded: hallucinatedIds.length === 0 && matches.length > 0,\n    citedIds: [...new Set(matches)],\n    hallucinatedIds,\n  };\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER** add or average raw cosine similarity scores directly with `ts_rank` / BM25 scores — fuse ranked lists via Reciprocal Rank Fusion (`1 / (60 + rank)`) before Cross-Encoder reranking.\n2. **NEVER** create an HNSW index with mismatched operator classes (e.g., `vector_l2_ops` index queried with `<=>` cosine distance causes PostgreSQL to fall back silently to a full sequential scan!).\n3. **NEVER** filter `tenant_id` or ACL permissions *after* vector/lexical retrieval in application code; always enforce `WHERE tenant_id = $1` inside both SQL CTE legs with `hnsw.iterative_scan` enabled.\n4. **NEVER** embed naked body paragraphs stripped of their parent document title and section heading hierarchy.\n5. **NEVER** ship citations to end users without checking that every cited `[chunk_id]` resolves to the current query's authorized candidate set.\n\n## Verification Gate\n- Run `EXPLAIN (ANALYZE, BUFFERS)` on the Hybrid RRF SQL query and confirm both `Index Scan using idx_rag_chunks_hnsw` and `Bitmap Index Scan on idx_rag_chunks_tsv` execute (`0` `Seq Scan` on tables `> 10k` rows).\n- Benchmark exact-token queries (error codes, version strings, IDs) against pure dense search and confirm `Recall@10` lifts on exact lexical matches.\n- Pass a synthetic LLM answer containing a fabricated `[doc_999:deadbeef1234]` citation into `verifyGroundedCitations()` and assert `isGrounded === false`.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Build production PostgreSQL hybrid RAG combining pgvector HNSW cosine search and BM25/tsvector lexical retrieval via SQL Reciprocal Rank Fusion (RRF k=60), breadcrumb chunking, reranking, and citations.\"\nglobs: **/rag/**/*.ts, **/rag/**/*.py, **/retrieval/**/*, **/*.sql\nalwaysApply: false\n---\n\n# Hybrid pgvector + BM25 RRF Retrieval & Reranking\n\n## When to Activate\nActivate this skill when designing or optimizing Retrieval-Augmented Generation (RAG) pipelines on PostgreSQL (`pgvector`), ingestion chunkers, multi-tenant document search, cross-encoder reranking stages, or grounded citation verification.\n\n## Why Default LLM Output Fails\n- **Dense-only blindness on exact tokens:** Pure cosine vector queries (`ORDER BY embedding <=> $1 LIMIT 5`) miss exact error codes (`ECONNRESET`), SKU numbers, API flag names, legal section IDs, and proper nouns that lexical full-text search hits immediately.\n- **Orphaned fixed-character chunks:** Naive `text.slice(0, 1000)` splitters sever markdown tables and strip section headings, producing orphaned paragraphs like *\"It defaults to 30 seconds\"* with zero clue *what* \"It\" refers to.\n- **Silent HNSW recall collapse under `WHERE` filters:** In `pgvector`, a restrictive `WHERE tenant_id = $1` filter applied against a default `hnsw.ef_search = 40` graph scan without `hnsw.iterative_scan` can return fewer than `k` rows even when matching documents exist.\n- **Raw score addition bug:** Summing unnormalized cosine similarity (`0.78`) and `ts_rank_cd` (`0.04` to `12.5`) directly corrupts ranking because the two distributions sit on incompatible, non-linear scales — **Reciprocal Rank Fusion (`k = 60`)** fuses ranks cleanly without fragile score calibration.\n\n## Production Patterns\n\n### 1. PostgreSQL Schema, HNSW Index & Single-Roundtrip Hybrid RRF (`k = 60`) SQL\n```sql\nCREATE EXTENSION IF NOT EXISTS vector;\n\nCREATE TABLE IF NOT EXISTS rag_chunks (\n  chunk_id        TEXT PRIMARY KEY,\n  tenant_id       UUID NOT NULL,\n  doc_id          TEXT NOT NULL,\n  section_path    TEXT NOT NULL,\n  content         TEXT NOT NULL,\n  content_sha256  TEXT NOT NULL,\n  embedding       vector(1536) NOT NULL,\n  search_tsv      tsvector GENERATED ALWAYS AS (\n    setweight(to_tsvector('simple', coalesce(section_path, '')), 'A') ||\n    setweight(to_tsvector('english', coalesce(content, '')), 'B')\n  ) STORED,\n  created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),\n  UNIQUE (tenant_id, content_sha256)\n);\n\nCREATE INDEX IF NOT EXISTS idx_rag_chunks_tenant ON rag_chunks (tenant_id);\nCREATE INDEX IF NOT EXISTS idx_rag_chunks_tsv ON rag_chunks USING gin (search_tsv);\nCREATE INDEX IF NOT EXISTS idx_rag_chunks_hnsw\n  ON rag_chunks USING hnsw (embedding vector_cosine_ops)\n  WITH (m = 16, ef_construction = 64);\n\n-- Run inside a transaction before querying so filtered HNSW scans never starve recall (pgvector 0.8+):\n-- SET LOCAL hnsw.ef_search = 80;\n-- SET LOCAL hnsw.iterative_scan = 'relaxed_order';\n\nWITH dense_hits AS (\n  SELECT chunk_id, ROW_NUMBER() OVER (ORDER BY embedding <=> $2::vector) AS dense_rank\n  FROM rag_chunks WHERE tenant_id = $1::uuid\n  ORDER BY embedding <=> $2::vector LIMIT 60\n),\nlexical_hits AS (\n  SELECT chunk_id,\n         ROW_NUMBER() OVER (ORDER BY ts_rank_cd(search_tsv, websearch_to_tsquery('english', $3), 32) DESC) AS lex_rank\n  FROM rag_chunks\n  WHERE tenant_id = $1::uuid AND search_tsv @@ websearch_to_tsquery('english', $3)\n  ORDER BY ts_rank_cd(search_tsv, websearch_to_tsquery('english', $3), 32) DESC LIMIT 60\n),\nrrf_fused AS (\n  SELECT COALESCE(d.chunk_id, l.chunk_id) AS chunk_id, d.dense_rank, l.lex_rank,\n         (COALESCE(1.0 / (60 + d.dense_rank), 0.0) + COALESCE(1.0 / (60 + l.lex_rank), 0.0)) AS rrf_score\n  FROM dense_hits d FULL OUTER JOIN lexical_hits l ON d.chunk_id = l.chunk_id\n)\nSELECT c.chunk_id, c.doc_id, c.section_path, c.content, f.dense_rank, f.lex_rank, f.rrf_score\nFROM rrf_fused f JOIN rag_chunks c ON c.chunk_id = f.chunk_id\nORDER BY f.rrf_score DESC LIMIT 40;\n```\n\n### 2. Breadcrumb-Contextualized Chunker, Cross-Encoder Rerank & Citation Verifier\nPrepend the document title and active Markdown heading breadcrumb onto every chunk before embedding and indexing, rerank the top `40` RRF candidates down to `top 8` with a Cross-Encoder, and verify every `[chunk_id]` cited in the final answer exists in the retrieved set.\n\n```typescript\nimport crypto from \"node:crypto\";\n\nexport interface PreparedChunk {\n  chunkId: string;\n  sectionPath: string;\n  contextualizedText: string;\n  contentSha256: string;\n}\n\nexport function chunkMarkdownWithBreadcrumbs(\n  docId: string,\n  docTitle: string,\n  markdown: string,\n  maxChars = 1800,\n  overlapChars = 260,\n): PreparedChunk[] {\n  const headings: string[] = [docTitle];\n  const blocks = markdown.split(/\\n{2,}/);\n  const chunks: PreparedChunk[] = [];\n  let buffer = \"\";\n\n  const flush = () => {\n    const body = buffer.trim();\n    if (!body) return;\n    const sectionPath = headings.filter(Boolean).join(\" > \");\n    const contextualizedText = `[Source: ${sectionPath}]\\n${body}`;\n    const contentSha256 = crypto.createHash(\"sha256\").update(contextualizedText).digest(\"hex\");\n    chunks.push({\n      chunkId: `${docId}:${contentSha256.slice(0, 12)}`,\n      sectionPath,\n      contextualizedText,\n      contentSha256,\n    });\n  };\n\n  for (const rawBlock of blocks) {\n    const hMatch = rawBlock.match(/^(#{1,3})\\s+(.+)$/);\n    if (hMatch) {\n      flush();\n      buffer = \"\";\n      const depth = hMatch[1].length;\n      headings.splice(depth, headings.length - depth, hMatch[2].trim());\n      continue;\n    }\n    if (buffer.length + rawBlock.length + 2 > maxChars && buffer.length > 0) {\n      flush();\n      buffer = buffer.slice(Math.max(0, buffer.length - overlapChars)) + \"\\n\\n\" + rawBlock;\n    } else {\n      buffer = buffer ? `${buffer}\\n\\n${rawBlock}` : rawBlock;\n    }\n  }\n  flush();\n  return chunks;\n}\n\nexport function verifyGroundedCitations(answerText: string, allowedChunkIds: ReadonlySet<string>) {\n  const matches = [...answerText.matchAll(/\\[([a-zA-Z0-9_:-]{4,64})\\]/g)].map((m) => m[1]);\n  const hallucinatedIds = matches.filter((id) => !allowedChunkIds.has(id));\n  return {\n    isGrounded: hallucinatedIds.length === 0 && matches.length > 0,\n    citedIds: [...new Set(matches)],\n    hallucinatedIds,\n  };\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER** add or average raw cosine similarity scores directly with `ts_rank` / BM25 scores — fuse ranked lists via Reciprocal Rank Fusion (`1 / (60 + rank)`) before Cross-Encoder reranking.\n2. **NEVER** create an HNSW index with mismatched operator classes (e.g., `vector_l2_ops` index queried with `<=>` cosine distance causes PostgreSQL to fall back silently to a full sequential scan!).\n3. **NEVER** filter `tenant_id` or ACL permissions *after* vector/lexical retrieval in application code; always enforce `WHERE tenant_id = $1` inside both SQL CTE legs with `hnsw.iterative_scan` enabled.\n4. **NEVER** embed naked body paragraphs stripped of their parent document title and section heading hierarchy.\n5. **NEVER** ship citations to end users without checking that every cited `[chunk_id]` resolves to the current query's authorized candidate set.\n\n## Verification Gate\n- Run `EXPLAIN (ANALYZE, BUFFERS)` on the Hybrid RRF SQL query and confirm both `Index Scan using idx_rag_chunks_hnsw` and `Bitmap Index Scan on idx_rag_chunks_tsv` execute (`0` `Seq Scan` on tables `> 10k` rows).\n- Benchmark exact-token queries (error codes, version strings, IDs) against pure dense search and confirm `Recall@10` lifts on exact lexical matches.\n- Pass a synthetic LLM answer containing a fabricated `[doc_999:deadbeef1234]` citation into `verifyGroundedCitations()` and assert `isGrounded === false`.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

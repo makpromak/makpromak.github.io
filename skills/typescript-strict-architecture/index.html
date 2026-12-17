@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Strict TypeScript 5.7+ System Architecture — Claude Code, Cursor &amp; Codex Skill (typescript-strict-architecture) | Makary Pro</title>
+  <meta name="description" content="Use when designing or refactoring TypeScript 5.7+ codebases. Enforces noUncheckedIndexedAccess, exactOptionalPropertyTypes, verbatimModuleSyntax, exhaustive discriminated unions, zero-cost branded IDs, satisfies configs, and unknown boundary parsing.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/typescript-strict-architecture/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/typescript-strict-architecture/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Strict TypeScript 5.7+ System Architecture — Production AI Agent Skill">
+  <meta property="og:description" content="Use when designing or refactoring TypeScript 5.7+ codebases. Enforces noUncheckedIndexedAccess, exactOptionalPropertyTypes, verbatimModuleSyntax, exhaustive discriminated unions, zero-cost branded IDs, satisfies configs, and unknown boundary parsing.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/typescript-strict-architecture/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/typescript-strict-architecture/#skill","name":"Strict TypeScript 5.7+ System Architecture (typescript-strict-architecture)","description":"Use when designing or refactoring TypeScript 5.7+ codebases. Enforces noUncheckedIndexedAccess, exactOptionalPropertyTypes, verbatimModuleSyntax, exhaustive discriminated unions, zero-cost branded IDs, satisfies configs, and unknown boundary parsing.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/typescript-strict-architecture/","license":"https://opensource.org/licenses/MIT","keywords":"typescript, strict-typing, branded-types, discriminated-unions, type-safety, architecture","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"Strict TypeScript, Python uv, CLIs, Monorepos & OSS SEO","item":"https://makpromak.github.io/?cat=10-architecture-dx-oss"},{"@type":"ListItem","position":3,"name":"Strict TypeScript 5.7+ System Architecture","item":"https://makpromak.github.io/skills/typescript-strict-architecture/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">10-architecture-dx-oss · v1.0.0 · ~1650 tokens</div>
+      <h1 id="strict-typescript-5-7-system-architecture">Strict TypeScript 5.7+ System Architecture</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<p>Activate this skill when scaffolding <code>tsconfig.json</code>, modeling domain entities and state machines, typing API/database boundaries, or eliminating runtime <code>TypeError: Cannot read properties of undefined</code> bugs in TypeScript 5.7+ applications and libraries.</p>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ol>
+<li><strong>Incomplete <code>&quot;strict&quot;: true</code> leaves array/record holes open:</strong> <code>&quot;strict&quot;: true</code> alone still types <code>items[99]</code> and <code>dict[arbitraryKey]</code> as <code>T</code> rather than <code>T | undefined</code>, causing production crashes on empty arrays and missing dictionary lookups.</li>
+<li><strong>Bag-of-optionals permits impossible states:</strong> Modeling state as <code>{ loading?: boolean; data?: User; error?: string }</code> allows <code>{ loading: true, data: user, error: &quot;boom&quot; }</code> simultaneously and forces defensive non-null assertions (<code>data!</code>) downstream.</li>
+<li><strong>Primitive obsession swaps IDs silently:</strong> Typing <code>userId: string</code> and <code>orgId: string</code> lets callers pass <code>(orgId, userId)</code> in reversed order without a single compiler diagnostic.</li>
+<li><strong>Type-assertion lies at I/O boundaries:</strong> Writing <code>const payload = (await res.json()) as WebhookEvent</code> bypasses runtime validation, letting malformed external JSON detonate deep inside business logic.</li>
+</ol>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-hardened-typescript-5-7-tsconfig-json-baseline">1. Hardened TypeScript 5.7+ <code>tsconfig.json</code> Baseline</h3>
+<p>Turn on every soundness flag that closes unchecked indexing, optional-vs-undefined ambiguity, and ambiguous type/value import elision.</p>
+<div class="code-card"><div class="code-head"><span>json</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-json">{
+  &quot;compilerOptions&quot;: {
+    &quot;target&quot;: &quot;ES2023&quot;,
+    &quot;module&quot;: &quot;NodeNext&quot;,
+    &quot;moduleResolution&quot;: &quot;NodeNext&quot;,
+    &quot;strict&quot;: true,
+    &quot;noUncheckedIndexedAccess&quot;: true,
+    &quot;exactOptionalPropertyTypes&quot;: true,
+    &quot;verbatimModuleSyntax&quot;: true,
+    &quot;noImplicitOverride&quot;: true,
+    &quot;noFallthroughCasesInSwitch&quot;: true,
+    &quot;noPropertyAccessFromIndexSignature&quot;: true,
+    &quot;forceConsistentCasingInFileNames&quot;: true,
+    &quot;moduleDetection&quot;: &quot;force&quot;,
+    &quot;isolatedModules&quot;: true,
+    &quot;skipLibCheck&quot;: true
+  }
+}</code></pre></div>
+<h3 id="2-zero-cost-branded-ids-exhaustive-discriminated-unions-satisfies-boundary-parsing">2. Zero-Cost Branded IDs, Exhaustive Discriminated Unions, <code>satisfies</code> &amp; Boundary Parsing</h3>
+<p>Encode domain invariants directly into types with zero runtime allocation overhead, preserve literal config inference via <code>satisfies</code>, and narrow <code>unknown</code> inputs at system edges before minting branded domain values.</p>
+<div class="code-card"><div class="code-head"><span>ts</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-ts">declare const __brand: unique symbol;
+export type Brand&lt;T, B extends string&gt; = T &amp; { readonly [__brand]: B };
+
+export type UserId = Brand&lt;string, 'UserId'&gt;;
+export type OrgId = Brand&lt;string, 'OrgId'&gt;;
+
+export function parseUserId(raw: unknown): UserId {
+  if (typeof raw !== 'string' || !/^usr_[a-zA-Z0-9]{12,32}$/.test(raw)) {
+    throw new TypeError(`Invalid UserId format: ${String(raw)}`);
+  }
+  return raw as UserId;
+}
+
+// Impossible states are unrepresentable; switch blocks enforce compile-time exhaustiveness
+export type BillingState =
+  | { readonly kind: 'trial'; readonly endsAtIso: string }
+  | { readonly kind: 'active'; readonly plan: 'pro' | 'team'; readonly seats: number }
+  | { readonly kind: 'past_due'; readonly retryCount: number; readonly invoiceUrl: string };
+
+export function assertNever(unhandled: never): never {
+  throw new Error(`Unhandled discriminated union member: ${JSON.stringify(unhandled)}`);
+}
+
+export function describeBillingBanner(state: BillingState): string {
+  switch (state.kind) {
+    case 'trial':
+      return `Trial ends ${state.endsAtIso}`;
+    case 'active':
+      return `${state.plan.toUpperCase()} (${state.seats} seats)`;
+    case 'past_due':
+      return `Payment retry #${state.retryCount}: ${state.invoiceUrl}`;
+    default:
+      return assertNever(state);
+  }
+}
+
+// `satisfies` validates shape WITHOUT widening literal keys or numeric constants
+export interface RoutePolicy {
+  readonly auth: 'public' | 'session' | 'admin';
+  readonly rateLimitPerMin: number;
+}
+
+export const ROUTE_POLICIES = {
+  '/api/health': { auth: 'public', rateLimitPerMin: 300 },
+  '/api/billing/portal': { auth: 'session', rateLimitPerMin: 20 },
+  '/api/admin/audit': { auth: 'admin', rateLimitPerMin: 30 },
+} as const satisfies Record&lt;string, RoutePolicy&gt;;
+
+export type RegisteredRoute = keyof typeof ROUTE_POLICIES;</code></pre></div>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ul>
+<li><strong>NEVER</strong> use <code>any</code>, <code>@ts-ignore</code>, or non-null postfix <code>!</code> assertions in production application modules (if suppression is unavoidable on a vendor bug, use <code>@ts-expect-error</code> with an inline root-cause explanation so the compiler alerts when fixed).</li>
+<li><strong>NEVER</strong> cast unvalidated external inputs (<code>req.body</code>, <code>res.json()</code>, <code>JSON.parse()</code>, <code>process.env</code>, <code>localStorage</code>, raw SQL rows) with <code>as MyType</code>; accept <code>unknown</code> and parse through a runtime validator (Zod, Valibot, or explicit type guard).</li>
+<li><strong>NEVER</strong> annotate constant maps as <code>const R: Record&lt;string, Spec&gt; = { ... }</code> when downstream callers need exact key unions — use <code>as const satisfies Record&lt;string, Spec&gt;</code>.</li>
+<li><strong>NEVER</strong> mix runtime and type-only imports under <code>verbatimModuleSyntax</code>; explicitly mark erased imports with <code>import type { Foo }</code> or <code>import { type Foo }</code>.</li>
+<li><strong>NEVER</strong> catch errors as untyped <code>catch (err: any)</code>; narrow <code>err instanceof Error</code> from default <code>unknown</code>.</li>
+</ul>
+<h2 id="verification-gate">Verification Gate</h2>
+<ol>
+<li>Run <code>tsc --noEmit</code> with <code>strict</code>, <code>noUncheckedIndexedAccess</code>, <code>exactOptionalPropertyTypes</code>, and <code>verbatimModuleSyntax</code> enabled and confirm <code>0</code> diagnostics.</li>
+<li>Grep changed <code>.ts</code>/<code>.tsx</code> files to confirm zero occurrences of <code>: any</code>, <code>as any</code>, <code>@ts-ignore</code>, or unvalidated <code>.json() as </code>.</li>
+<li>Add a temporary variant to any core discriminated union and verify <code>tsc --noEmit</code> immediately flags every unhandled <code>switch</code> statement via <code>assertNever</code>.</li>
+</ol>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/typescript-strict-architecture/SKILL.md">/skills/typescript-strict-architecture/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/10-architecture-dx-oss/typescript-strict-architecture/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">typescript</span><span class="tag">strict-typing</span><span class="tag">branded-types</span><span class="tag">discriminated-unions</span><span class="tag">type-safety</span><span class="tag">architecture</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/*.ts</span><span class="tag">**/*.tsx</span><span class="tag">**/tsconfig*.json</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in DX &amp; Architecture</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/monorepo-turborepo-pnpm/">Scalable TypeScript Monorepos with `pnpm` &amp; Turborepo</a></li><li style="margin-bottom:6px;"><a href="/skills/open-source-github-seo-launch/">Engineering Open-Source Repositories for GitHub Search, SEO &amp; AI GEO</a></li><li style="margin-bottom:6px;"><a href="/skills/python-uv-ruff-modern-stack/">Modern Python 3.12+ Engineering with `uv`, `ruff` &amp; Strict Typing</a></li><li style="margin-bottom:6px;"><a href="/skills/zero-dep-cli-tool-design/">Zero-Dependency, Sub-50ms Developer CLI Design</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- typescript-strict-architecture","rawSkill":"---\nname: \"typescript-strict-architecture\"\ndescription: \"Use when designing or refactoring TypeScript 5.7+ codebases. Enforces noUncheckedIndexedAccess, exactOptionalPropertyTypes, verbatimModuleSyntax, exhaustive discriminated unions, zero-cost branded IDs, satisfies configs, and unknown boundary parsing.\"\nversion: \"1.0.0\"\ncategory: \"10-architecture-dx-oss\"\ntags: [\"typescript\", \"strict-typing\", \"branded-types\", \"discriminated-unions\", \"type-safety\", \"architecture\"]\nglobs: [\"**/*.ts\", \"**/*.tsx\", \"**/tsconfig*.json\"]\n---\n\n# Strict TypeScript 5.7+ System Architecture\n\n## When to Activate\nActivate this skill when scaffolding `tsconfig.json`, modeling domain entities and state machines, typing API/database boundaries, or eliminating runtime `TypeError: Cannot read properties of undefined` bugs in TypeScript 5.7+ applications and libraries.\n\n## Why Default LLM Output Fails\n1. **Incomplete `\"strict\": true` leaves array/record holes open:** `\"strict\": true` alone still types `items[99]` and `dict[arbitraryKey]` as `T` rather than `T | undefined`, causing production crashes on empty arrays and missing dictionary lookups.\n2. **Bag-of-optionals permits impossible states:** Modeling state as `{ loading?: boolean; data?: User; error?: string }` allows `{ loading: true, data: user, error: \"boom\" }` simultaneously and forces defensive non-null assertions (`data!`) downstream.\n3. **Primitive obsession swaps IDs silently:** Typing `userId: string` and `orgId: string` lets callers pass `(orgId, userId)` in reversed order without a single compiler diagnostic.\n4. **Type-assertion lies at I/O boundaries:** Writing `const payload = (await res.json()) as WebhookEvent` bypasses runtime validation, letting malformed external JSON detonate deep inside business logic.\n\n## Production Patterns\n\n### 1. Hardened TypeScript 5.7+ `tsconfig.json` Baseline\nTurn on every soundness flag that closes unchecked indexing, optional-vs-undefined ambiguity, and ambiguous type/value import elision.\n\n```json\n{\n  \"compilerOptions\": {\n    \"target\": \"ES2023\",\n    \"module\": \"NodeNext\",\n    \"moduleResolution\": \"NodeNext\",\n    \"strict\": true,\n    \"noUncheckedIndexedAccess\": true,\n    \"exactOptionalPropertyTypes\": true,\n    \"verbatimModuleSyntax\": true,\n    \"noImplicitOverride\": true,\n    \"noFallthroughCasesInSwitch\": true,\n    \"noPropertyAccessFromIndexSignature\": true,\n    \"forceConsistentCasingInFileNames\": true,\n    \"moduleDetection\": \"force\",\n    \"isolatedModules\": true,\n    \"skipLibCheck\": true\n  }\n}\n```\n\n### 2. Zero-Cost Branded IDs, Exhaustive Discriminated Unions, `satisfies` & Boundary Parsing\nEncode domain invariants directly into types with zero runtime allocation overhead, preserve literal config inference via `satisfies`, and narrow `unknown` inputs at system edges before minting branded domain values.\n\n```ts\ndeclare const __brand: unique symbol;\nexport type Brand<T, B extends string> = T & { readonly [__brand]: B };\n\nexport type UserId = Brand<string, 'UserId'>;\nexport type OrgId = Brand<string, 'OrgId'>;\n\nexport function parseUserId(raw: unknown): UserId {\n  if (typeof raw !== 'string' || !/^usr_[a-zA-Z0-9]{12,32}$/.test(raw)) {\n    throw new TypeError(`Invalid UserId format: ${String(raw)}`);\n  }\n  return raw as UserId;\n}\n\n// Impossible states are unrepresentable; switch blocks enforce compile-time exhaustiveness\nexport type BillingState =\n  | { readonly kind: 'trial'; readonly endsAtIso: string }\n  | { readonly kind: 'active'; readonly plan: 'pro' | 'team'; readonly seats: number }\n  | { readonly kind: 'past_due'; readonly retryCount: number; readonly invoiceUrl: string };\n\nexport function assertNever(unhandled: never): never {\n  throw new Error(`Unhandled discriminated union member: ${JSON.stringify(unhandled)}`);\n}\n\nexport function describeBillingBanner(state: BillingState): string {\n  switch (state.kind) {\n    case 'trial':\n      return `Trial ends ${state.endsAtIso}`;\n    case 'active':\n      return `${state.plan.toUpperCase()} (${state.seats} seats)`;\n    case 'past_due':\n      return `Payment retry #${state.retryCount}: ${state.invoiceUrl}`;\n    default:\n      return assertNever(state);\n  }\n}\n\n// `satisfies` validates shape WITHOUT widening literal keys or numeric constants\nexport interface RoutePolicy {\n  readonly auth: 'public' | 'session' | 'admin';\n  readonly rateLimitPerMin: number;\n}\n\nexport const ROUTE_POLICIES = {\n  '/api/health': { auth: 'public', rateLimitPerMin: 300 },\n  '/api/billing/portal': { auth: 'session', rateLimitPerMin: 20 },\n  '/api/admin/audit': { auth: 'admin', rateLimitPerMin: 30 },\n} as const satisfies Record<string, RoutePolicy>;\n\nexport type RegisteredRoute = keyof typeof ROUTE_POLICIES;\n```\n\n## Hard Rules (NEVER)\n- **NEVER** use `any`, `@ts-ignore`, or non-null postfix `!` assertions in production application modules (if suppression is unavoidable on a vendor bug, use `@ts-expect-error` with an inline root-cause explanation so the compiler alerts when fixed).\n- **NEVER** cast unvalidated external inputs (`req.body`, `res.json()`, `JSON.parse()`, `process.env`, `localStorage`, raw SQL rows) with `as MyType`; accept `unknown` and parse through a runtime validator (Zod, Valibot, or explicit type guard).\n- **NEVER** annotate constant maps as `const R: Record<string, Spec> = { ... }` when downstream callers need exact key unions — use `as const satisfies Record<string, Spec>`.\n- **NEVER** mix runtime and type-only imports under `verbatimModuleSyntax`; explicitly mark erased imports with `import type { Foo }` or `import { type Foo }`.\n- **NEVER** catch errors as untyped `catch (err: any)`; narrow `err instanceof Error` from default `unknown`.\n\n## Verification Gate\n1. Run `tsc --noEmit` with `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, and `verbatimModuleSyntax` enabled and confirm `0` diagnostics.\n2. Grep changed `.ts`/`.tsx` files to confirm zero occurrences of `: any`, `as any`, `@ts-ignore`, or unvalidated `.json() as `.\n3. Add a temporary variant to any core discriminated union and verify `tsc --noEmit` immediately flags every unhandled `switch` statement via `assertNever`.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Use when designing or refactoring TypeScript 5.7+ codebases. Enforces noUncheckedIndexedAccess, exactOptionalPropertyTypes, verbatimModuleSyntax, exhaustive discriminated unions, zero-cost branded IDs, satisfies configs, and unknown boundary parsing.\"\nglobs: **/*.ts, **/*.tsx, **/tsconfig*.json\nalwaysApply: false\n---\n\n# Strict TypeScript 5.7+ System Architecture\n\n## When to Activate\nActivate this skill when scaffolding `tsconfig.json`, modeling domain entities and state machines, typing API/database boundaries, or eliminating runtime `TypeError: Cannot read properties of undefined` bugs in TypeScript 5.7+ applications and libraries.\n\n## Why Default LLM Output Fails\n1. **Incomplete `\"strict\": true` leaves array/record holes open:** `\"strict\": true` alone still types `items[99]` and `dict[arbitraryKey]` as `T` rather than `T | undefined`, causing production crashes on empty arrays and missing dictionary lookups.\n2. **Bag-of-optionals permits impossible states:** Modeling state as `{ loading?: boolean; data?: User; error?: string }` allows `{ loading: true, data: user, error: \"boom\" }` simultaneously and forces defensive non-null assertions (`data!`) downstream.\n3. **Primitive obsession swaps IDs silently:** Typing `userId: string` and `orgId: string` lets callers pass `(orgId, userId)` in reversed order without a single compiler diagnostic.\n4. **Type-assertion lies at I/O boundaries:** Writing `const payload = (await res.json()) as WebhookEvent` bypasses runtime validation, letting malformed external JSON detonate deep inside business logic.\n\n## Production Patterns\n\n### 1. Hardened TypeScript 5.7+ `tsconfig.json` Baseline\nTurn on every soundness flag that closes unchecked indexing, optional-vs-undefined ambiguity, and ambiguous type/value import elision.\n\n```json\n{\n  \"compilerOptions\": {\n    \"target\": \"ES2023\",\n    \"module\": \"NodeNext\",\n    \"moduleResolution\": \"NodeNext\",\n    \"strict\": true,\n    \"noUncheckedIndexedAccess\": true,\n    \"exactOptionalPropertyTypes\": true,\n    \"verbatimModuleSyntax\": true,\n    \"noImplicitOverride\": true,\n    \"noFallthroughCasesInSwitch\": true,\n    \"noPropertyAccessFromIndexSignature\": true,\n    \"forceConsistentCasingInFileNames\": true,\n    \"moduleDetection\": \"force\",\n    \"isolatedModules\": true,\n    \"skipLibCheck\": true\n  }\n}\n```\n\n### 2. Zero-Cost Branded IDs, Exhaustive Discriminated Unions, `satisfies` & Boundary Parsing\nEncode domain invariants directly into types with zero runtime allocation overhead, preserve literal config inference via `satisfies`, and narrow `unknown` inputs at system edges before minting branded domain values.\n\n```ts\ndeclare const __brand: unique symbol;\nexport type Brand<T, B extends string> = T & { readonly [__brand]: B };\n\nexport type UserId = Brand<string, 'UserId'>;\nexport type OrgId = Brand<string, 'OrgId'>;\n\nexport function parseUserId(raw: unknown): UserId {\n  if (typeof raw !== 'string' || !/^usr_[a-zA-Z0-9]{12,32}$/.test(raw)) {\n    throw new TypeError(`Invalid UserId format: ${String(raw)}`);\n  }\n  return raw as UserId;\n}\n\n// Impossible states are unrepresentable; switch blocks enforce compile-time exhaustiveness\nexport type BillingState =\n  | { readonly kind: 'trial'; readonly endsAtIso: string }\n  | { readonly kind: 'active'; readonly plan: 'pro' | 'team'; readonly seats: number }\n  | { readonly kind: 'past_due'; readonly retryCount: number; readonly invoiceUrl: string };\n\nexport function assertNever(unhandled: never): never {\n  throw new Error(`Unhandled discriminated union member: ${JSON.stringify(unhandled)}`);\n}\n\nexport function describeBillingBanner(state: BillingState): string {\n  switch (state.kind) {\n    case 'trial':\n      return `Trial ends ${state.endsAtIso}`;\n    case 'active':\n      return `${state.plan.toUpperCase()} (${state.seats} seats)`;\n    case 'past_due':\n      return `Payment retry #${state.retryCount}: ${state.invoiceUrl}`;\n    default:\n      return assertNever(state);\n  }\n}\n\n// `satisfies` validates shape WITHOUT widening literal keys or numeric constants\nexport interface RoutePolicy {\n  readonly auth: 'public' | 'session' | 'admin';\n  readonly rateLimitPerMin: number;\n}\n\nexport const ROUTE_POLICIES = {\n  '/api/health': { auth: 'public', rateLimitPerMin: 300 },\n  '/api/billing/portal': { auth: 'session', rateLimitPerMin: 20 },\n  '/api/admin/audit': { auth: 'admin', rateLimitPerMin: 30 },\n} as const satisfies Record<string, RoutePolicy>;\n\nexport type RegisteredRoute = keyof typeof ROUTE_POLICIES;\n```\n\n## Hard Rules (NEVER)\n- **NEVER** use `any`, `@ts-ignore`, or non-null postfix `!` assertions in production application modules (if suppression is unavoidable on a vendor bug, use `@ts-expect-error` with an inline root-cause explanation so the compiler alerts when fixed).\n- **NEVER** cast unvalidated external inputs (`req.body`, `res.json()`, `JSON.parse()`, `process.env`, `localStorage`, raw SQL rows) with `as MyType`; accept `unknown` and parse through a runtime validator (Zod, Valibot, or explicit type guard).\n- **NEVER** annotate constant maps as `const R: Record<string, Spec> = { ... }` when downstream callers need exact key unions — use `as const satisfies Record<string, Spec>`.\n- **NEVER** mix runtime and type-only imports under `verbatimModuleSyntax`; explicitly mark erased imports with `import type { Foo }` or `import { type Foo }`.\n- **NEVER** catch errors as untyped `catch (err: any)`; narrow `err instanceof Error` from default `unknown`.\n\n## Verification Gate\n1. Run `tsc --noEmit` with `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, and `verbatimModuleSyntax` enabled and confirm `0` diagnostics.\n2. Grep changed `.ts`/`.tsx` files to confirm zero occurrences of `: any`, `as any`, `@ts-ignore`, or unvalidated `.json() as `.\n3. Add a temporary variant to any core discriminated union and verify `tsc --noEmit` immediately flags every unhandled `switch` statement via `assertNever`.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

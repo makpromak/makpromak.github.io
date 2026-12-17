@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resilient AI Streaming Chat UI &amp; Tool-Call State — Claude Code, Cursor &amp; Codex Skill (ai-streaming-chat-ui) | Makary Pro</title>
+  <meta name="description" content="Ship resilient SSE and Vercel AI SDK streaming chat UIs with smart scroll-lock release on user scroll-up, AbortController cancellation cleanup, typed tool-call states, and jittered Retry-After backoff.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/ai-streaming-chat-ui/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/ai-streaming-chat-ui/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Resilient AI Streaming Chat UI &amp; Tool-Call State — Production AI Agent Skill">
+  <meta property="og:description" content="Ship resilient SSE and Vercel AI SDK streaming chat UIs with smart scroll-lock release on user scroll-up, AbortController cancellation cleanup, typed tool-call states, and jittered Retry-After backoff.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/ai-streaming-chat-ui/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/ai-streaming-chat-ui/#skill","name":"Resilient AI Streaming Chat UI & Tool-Call State (ai-streaming-chat-ui)","description":"Ship resilient SSE and Vercel AI SDK streaming chat UIs with smart scroll-lock release on user scroll-up, AbortController cancellation cleanup, typed tool-call states, and jittered Retry-After backoff.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/ai-streaming-chat-ui/","license":"https://opensource.org/licenses/MIT","keywords":"streaming-ui, sse, vercel-ai-sdk, react-chat, abort-controller, tool-ui","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"RAG, Hybrid Search, Streaming & Telegram Mini Apps","item":"https://makpromak.github.io/?cat=02-rag-voice-telegram"},{"@type":"ListItem","position":3,"name":"Resilient AI Streaming Chat UI & Tool-Call State","item":"https://makpromak.github.io/skills/ai-streaming-chat-ui/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">02-rag-voice-telegram · v1.0.0 · ~2501 tokens</div>
+      <h1 id="resilient-ai-streaming-chat-ui-tool-call-state">Resilient AI Streaming Chat UI &amp; Tool-Call State</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<p>Activate this skill when building or fixing streaming LLM chat interfaces, Server-Sent Events (SSE) / NDJSON token readers, Vercel AI SDK <code>useChat</code> custom workflows, progressive tool-invocation cards, or cancelable streaming UX in React and TypeScript.</p>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ul>
+<li><strong>Hostile scroll-jacking:</strong> Naive <code>useEffect(() =&gt; bottomRef.scrollIntoView(), [messages])</code> violently yanks the viewport to the bottom on every 20ms token delta while the user is trying to scroll up and read earlier code.</li>
+<li><strong>Zombie SSE streams &amp; memory leaks:</strong> Switching conversations, unmounting components, or clicking &quot;Stop&quot; without aborting an active <code>AbortController</code> leaves background <code>ReadableStream</code> loops mutating stale state and burning tokens.</li>
+<li><strong>Unstable React message keys:</strong> Generating inline <code>id: Math.random()</code> or array-index keys causes React to remount code blocks and copy buttons on every streamed chunk, destroying text selection.</li>
+<li><strong>Broken tool-call transitions &amp; blind retries:</strong> Rendering raw partial tool JSON crashes <code>JSON.parse()</code>, while retrying a mid-stream disconnect from byte <code>0</code> without server idempotency duplicates messages or triggers <code>429</code> retry storms.</li>
+</ul>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-lifecycle-safe-sse-stream-hook-with-abortcontroller-retry-after-backoff">1. Lifecycle-Safe SSE Stream Hook with <code>AbortController</code> &amp; <code>Retry-After</code> Backoff</h3>
+<div class="code-card"><div class="code-head"><span>typescript</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-typescript">import { useCallback, useEffect, useRef, useState } from &quot;react&quot;;
+
+export type ToolInvocationState =
+  | { callId: string; toolName: string; phase: &quot;streaming-args&quot;; partialJson: string }
+  | { callId: string; toolName: string; phase: &quot;executing&quot;; args: unknown }
+  | { callId: string; toolName: string; phase: &quot;done&quot;; args: unknown; result: unknown }
+  | { callId: string; toolName: string; phase: &quot;error&quot;; errorText: string };
+
+export interface ChatTurnMessage {
+  id: string; role: &quot;user&quot; | &quot;assistant&quot;; text: string;
+  status: &quot;streaming&quot; | &quot;complete&quot; | &quot;stopped&quot; | &quot;error&quot;;
+  tools: Record&lt;string, ToolInvocationState&gt;;
+}
+
+async function fetchWithRateLimitBackoff(url: string, init: RequestInit, maxRetries = 3): Promise&lt;Response&gt; {
+  for (let attempt = 0; attempt &lt;= maxRetries; attempt++) {
+    const res = await fetch(url, init);
+    if ((res.status !== 429 &amp;&amp; res.status !== 503) || attempt === maxRetries) return res;
+    const retryHeader = Number(res.headers.get(&quot;Retry-After&quot;));
+    const baseMs = Number.isFinite(retryHeader) &amp;&amp; retryHeader &gt; 0 ? retryHeader * 1000 : Math.min(8_000, 500 * 2 ** attempt);
+    await new Promise((resolve, reject) =&gt; {
+      const timer = setTimeout(resolve, baseMs + Math.floor(Math.random() * 250));
+      init.signal?.addEventListener(&quot;abort&quot;, () =&gt; {
+        clearTimeout(timer);
+        reject(new DOMException(&quot;Aborted during backoff&quot;, &quot;AbortError&quot;));
+      }, { once: true });
+    });
+  }
+  throw new Error(&quot;Exhausted rate-limit retries&quot;);
+}
+
+export function useResilientChatStream(endpoint: string) {
+  const [messages, setMessages] = useState&lt;ChatTurnMessage[]&gt;([]);
+  const [isStreaming, setIsStreaming] = useState(false);
+  const abortRef = useRef&lt;AbortController | null&gt;(null);
+  const stopStream = useCallback(() =&gt; { abortRef.current?.abort(); abortRef.current = null; }, []);
+
+  useEffect(() =&gt; () =&gt; abortRef.current?.abort(), []); // Clean unmount abort
+
+  const sendMessage = useCallback(async (prompt: string) =&gt; {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const [userMsgId, assistantMsgId] = [crypto.randomUUID(), crypto.randomUUID()];
+
+    setMessages((prev) =&gt; [
+      ...prev,
+      { id: userMsgId, role: &quot;user&quot;, text: prompt, status: &quot;complete&quot;, tools: {} },
+      { id: assistantMsgId, role: &quot;assistant&quot;, text: &quot;&quot;, status: &quot;streaming&quot;, tools: {} },
+    ]);
+    setIsStreaming(true);
+    const patchAssistant = (fn: (m: ChatTurnMessage) =&gt; ChatTurnMessage) =&gt;
+      setMessages((prev) =&gt; prev.map((m) =&gt; (m.id === assistantMsgId ? fn(m) : m)));
+
+    try {
+      const res = await fetchWithRateLimitBackoff(endpoint, {
+        method: &quot;POST&quot;,
+        headers: { &quot;Content-Type&quot;: &quot;application/json&quot;, &quot;Idempotency-Key&quot;: userMsgId },
+        body: JSON.stringify({ messageId: userMsgId, prompt }),
+        signal: controller.signal,
+      });
+      if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
+
+      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+      let lineBuf = &quot;&quot;;
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        const lines = (lineBuf + value).split(&quot;\n&quot;);
+        lineBuf = lines.pop() ?? &quot;&quot;;
+
+        for (const raw of lines) {
+          if (!raw.startsWith(&quot;data: &quot;)) continue;
+          const payload = raw.slice(6).trim();
+          if (!payload || payload === &quot;[DONE]&quot;) continue;
+          const evt = JSON.parse(payload);
+          patchAssistant((m) =&gt; {
+            if (evt.type === &quot;text-delta&quot;) return { ...m, text: m.text + evt.delta };
+            if (evt.type === &quot;tool-executing&quot;) return { ...m, tools: { ...m.tools, [evt.callId]: { callId: evt.callId, toolName: evt.toolName, phase: &quot;executing&quot;, args: evt.args } } };
+            if (evt.type === &quot;tool-result&quot;) return { ...m, tools: { ...m.tools, [evt.callId]: { callId: evt.callId, toolName: evt.toolName, phase: &quot;done&quot;, args: evt.args, result: evt.result } } };
+            if (evt.type === &quot;tool-error&quot;) return { ...m, tools: { ...m.tools, [evt.callId]: { callId: evt.callId, toolName: evt.toolName, phase: &quot;error&quot;, errorText: evt.error } } };
+            return m;
+          });
+        }
+      }
+      patchAssistant((m) =&gt; ({ ...m, status: &quot;complete&quot; }));
+    } catch (err) {
+      const isAbort = err instanceof DOMException &amp;&amp; err.name === &quot;AbortError&quot;;
+      patchAssistant((m) =&gt; ({ ...m, status: isAbort ? &quot;stopped&quot; : &quot;error&quot; }));
+    } finally {
+      if (abortRef.current === controller) { abortRef.current = null; setIsStreaming(false); }
+    }
+  }, [endpoint]);
+
+  return { messages, isStreaming, sendMessage, stopStream };
+}</code></pre></div>
+<h3 id="2-raf-coalesced-smart-scroll-lock-releases-immediately-when-user-scrolls-up">2. rAF-Coalesced Smart Scroll Lock (Releases Immediately When User Scrolls Up)</h3>
+<div class="code-card"><div class="code-head"><span>tsx</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-tsx">import { useCallback, useEffect, useRef, useState } from &quot;react&quot;;
+
+export function useSmartStreamScroll(streamContentDependency: unknown) {
+  const containerRef = useRef&lt;HTMLDivElement | null&gt;(null);
+  const isPinnedRef = useRef(true);
+  const rafRef = useRef&lt;number | null&gt;(null);
+  const [showJumpPill, setShowJumpPill] = useState(false);
+
+  const handleScroll = useCallback(() =&gt; {
+    const el = containerRef.current;
+    if (!el) return;
+    const pinned = el.scrollHeight - el.scrollTop - el.clientHeight &lt;= 48;
+    isPinnedRef.current = pinned;
+    setShowJumpPill(!pinned);
+  }, []);
+
+  const jumpToBottom = useCallback(() =&gt; {
+    if (!containerRef.current) return;
+    isPinnedRef.current = true;
+    setShowJumpPill(false);
+    containerRef.current.scrollTo({ top: containerRef.current.scrollHeight, behavior: &quot;smooth&quot; });
+  }, []);
+
+  useEffect(() =&gt; {
+    if (!isPinnedRef.current || rafRef.current !== null) return;
+    rafRef.current = requestAnimationFrame(() =&gt; {
+      rafRef.current = null;
+      if (containerRef.current &amp;&amp; isPinnedRef.current) containerRef.current.scrollTop = containerRef.current.scrollHeight;
+    });
+  }, [streamContentDependency]);
+
+  useEffect(() =&gt; () =&gt; { if (rafRef.current !== null) cancelAnimationFrame(rafRef.current); }, []);
+
+  return { containerRef, handleScroll, showJumpPill, jumpToBottom };
+}</code></pre></div>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ol>
+<li><strong>NEVER</strong> force <code>scrollIntoView()</code> on every streamed token without checking <code>distanceFromBottom &lt;= 48</code> — immediately detach auto-scroll when the user scrolls upward.</li>
+<li><strong>NEVER</strong> wipe already-streamed assistant tokens when <code>AbortController.abort()</code> fires; transition the message status cleanly to <code>&quot;stopped&quot;</code>.</li>
+<li><strong>NEVER</strong> use array indices or regenerated random keys for message items or streamed markdown blocks; mint stable <code>crypto.randomUUID()</code> IDs once before the <code>fetch</code> starts.</li>
+<li><strong>NEVER</strong> call <code>JSON.parse()</code> on partial tool-call argument chunks without guarding incomplete frames or keeping a distinct <code>&quot;streaming-args&quot;</code> state.</li>
+<li><strong>NEVER</strong> hammer <code>429</code>/<code>503</code> endpoints in tight loops without honoring <code>Retry-After</code> headers plus random jitter (<code>0-250ms</code>) and abort-signal cancellation during sleep.</li>
+</ol>
+<h2 id="verification-gate">Verification Gate</h2>
+<ul>
+<li>Start a 500-token stream, scroll upward <code>120px</code> mid-generation, and verify <code>scrollTop</code> remains stationary while the &quot;Jump to latest&quot; indicator appears.</li>
+<li>Click &quot;Stop&quot; mid-stream (and test route navigation unmount) in Chrome DevTools Network tab: confirm the active HTTP stream terminates immediately and partial assistant text remains visible.</li>
+<li>Simulate a <code>429</code> response with <code>Retry-After: 1</code> and a <code>tool-error</code> SSE frame, confirming clean exponential recovery and non-crashing tool error cards.</li>
+</ul>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/ai-streaming-chat-ui/SKILL.md">/skills/ai-streaming-chat-ui/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/02-rag-voice-telegram/ai-streaming-chat-ui/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">streaming-ui</span><span class="tag">sse</span><span class="tag">vercel-ai-sdk</span><span class="tag">react-chat</span><span class="tag">abort-controller</span><span class="tag">tool-ui</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/chat/**/*.tsx</span><span class="tag">**/chat/**/*.ts</span><span class="tag">**/components/**/*stream*.tsx</span><span class="tag">**/hooks/**/*chat*.ts</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in RAG, Voice &amp; TG</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/hybrid-rag-pgvector/">Hybrid pgvector + BM25 RRF Retrieval &amp; Reranking</a></li><li style="margin-bottom:6px;"><a href="/skills/llm-evals-regression-gate/">CI-Gated LLM Evaluation &amp; Regression Harness</a></li><li style="margin-bottom:6px;"><a href="/skills/realtime-voice-webrtc-agent/">Sub-500ms WebRTC &amp; WebSocket Realtime Voice Agents</a></li><li style="margin-bottom:6px;"><a href="/skills/telegram-mini-app-serverless/">Telegram Mini Apps &amp; Idempotent Serverless Bots</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- ai-streaming-chat-ui","rawSkill":"---\nname: \"ai-streaming-chat-ui\"\ndescription: \"Ship resilient SSE and Vercel AI SDK streaming chat UIs with smart scroll-lock release on user scroll-up, AbortController cancellation cleanup, typed tool-call states, and jittered Retry-After backoff.\"\nversion: \"1.0.0\"\ncategory: \"02-rag-voice-telegram\"\ntags: [\"streaming-ui\", \"sse\", \"vercel-ai-sdk\", \"react-chat\", \"abort-controller\", \"tool-ui\"]\nglobs: [\"**/chat/**/*.tsx\", \"**/chat/**/*.ts\", \"**/components/**/*stream*.tsx\", \"**/hooks/**/*chat*.ts\"]\n---\n\n# Resilient AI Streaming Chat UI & Tool-Call State\n\n## When to Activate\nActivate this skill when building or fixing streaming LLM chat interfaces, Server-Sent Events (SSE) / NDJSON token readers, Vercel AI SDK `useChat` custom workflows, progressive tool-invocation cards, or cancelable streaming UX in React and TypeScript.\n\n## Why Default LLM Output Fails\n- **Hostile scroll-jacking:** Naive `useEffect(() => bottomRef.scrollIntoView(), [messages])` violently yanks the viewport to the bottom on every 20ms token delta while the user is trying to scroll up and read earlier code.\n- **Zombie SSE streams & memory leaks:** Switching conversations, unmounting components, or clicking \"Stop\" without aborting an active `AbortController` leaves background `ReadableStream` loops mutating stale state and burning tokens.\n- **Unstable React message keys:** Generating inline `id: Math.random()` or array-index keys causes React to remount code blocks and copy buttons on every streamed chunk, destroying text selection.\n- **Broken tool-call transitions & blind retries:** Rendering raw partial tool JSON crashes `JSON.parse()`, while retrying a mid-stream disconnect from byte `0` without server idempotency duplicates messages or triggers `429` retry storms.\n\n## Production Patterns\n\n### 1. Lifecycle-Safe SSE Stream Hook with `AbortController` & `Retry-After` Backoff\n```typescript\nimport { useCallback, useEffect, useRef, useState } from \"react\";\n\nexport type ToolInvocationState =\n  | { callId: string; toolName: string; phase: \"streaming-args\"; partialJson: string }\n  | { callId: string; toolName: string; phase: \"executing\"; args: unknown }\n  | { callId: string; toolName: string; phase: \"done\"; args: unknown; result: unknown }\n  | { callId: string; toolName: string; phase: \"error\"; errorText: string };\n\nexport interface ChatTurnMessage {\n  id: string; role: \"user\" | \"assistant\"; text: string;\n  status: \"streaming\" | \"complete\" | \"stopped\" | \"error\";\n  tools: Record<string, ToolInvocationState>;\n}\n\nasync function fetchWithRateLimitBackoff(url: string, init: RequestInit, maxRetries = 3): Promise<Response> {\n  for (let attempt = 0; attempt <= maxRetries; attempt++) {\n    const res = await fetch(url, init);\n    if ((res.status !== 429 && res.status !== 503) || attempt === maxRetries) return res;\n    const retryHeader = Number(res.headers.get(\"Retry-After\"));\n    const baseMs = Number.isFinite(retryHeader) && retryHeader > 0 ? retryHeader * 1000 : Math.min(8_000, 500 * 2 ** attempt);\n    await new Promise((resolve, reject) => {\n      const timer = setTimeout(resolve, baseMs + Math.floor(Math.random() * 250));\n      init.signal?.addEventListener(\"abort\", () => {\n        clearTimeout(timer);\n        reject(new DOMException(\"Aborted during backoff\", \"AbortError\"));\n      }, { once: true });\n    });\n  }\n  throw new Error(\"Exhausted rate-limit retries\");\n}\n\nexport function useResilientChatStream(endpoint: string) {\n  const [messages, setMessages] = useState<ChatTurnMessage[]>([]);\n  const [isStreaming, setIsStreaming] = useState(false);\n  const abortRef = useRef<AbortController | null>(null);\n  const stopStream = useCallback(() => { abortRef.current?.abort(); abortRef.current = null; }, []);\n\n  useEffect(() => () => abortRef.current?.abort(), []); // Clean unmount abort\n\n  const sendMessage = useCallback(async (prompt: string) => {\n    abortRef.current?.abort();\n    const controller = new AbortController();\n    abortRef.current = controller;\n    const [userMsgId, assistantMsgId] = [crypto.randomUUID(), crypto.randomUUID()];\n\n    setMessages((prev) => [\n      ...prev,\n      { id: userMsgId, role: \"user\", text: prompt, status: \"complete\", tools: {} },\n      { id: assistantMsgId, role: \"assistant\", text: \"\", status: \"streaming\", tools: {} },\n    ]);\n    setIsStreaming(true);\n    const patchAssistant = (fn: (m: ChatTurnMessage) => ChatTurnMessage) =>\n      setMessages((prev) => prev.map((m) => (m.id === assistantMsgId ? fn(m) : m)));\n\n    try {\n      const res = await fetchWithRateLimitBackoff(endpoint, {\n        method: \"POST\",\n        headers: { \"Content-Type\": \"application/json\", \"Idempotency-Key\": userMsgId },\n        body: JSON.stringify({ messageId: userMsgId, prompt }),\n        signal: controller.signal,\n      });\n      if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);\n\n      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();\n      let lineBuf = \"\";\n      while (true) {\n        const { value, done } = await reader.read();\n        if (done) break;\n        const lines = (lineBuf + value).split(\"\\n\");\n        lineBuf = lines.pop() ?? \"\";\n\n        for (const raw of lines) {\n          if (!raw.startsWith(\"data: \")) continue;\n          const payload = raw.slice(6).trim();\n          if (!payload || payload === \"[DONE]\") continue;\n          const evt = JSON.parse(payload);\n          patchAssistant((m) => {\n            if (evt.type === \"text-delta\") return { ...m, text: m.text + evt.delta };\n            if (evt.type === \"tool-executing\") return { ...m, tools: { ...m.tools, [evt.callId]: { callId: evt.callId, toolName: evt.toolName, phase: \"executing\", args: evt.args } } };\n            if (evt.type === \"tool-result\") return { ...m, tools: { ...m.tools, [evt.callId]: { callId: evt.callId, toolName: evt.toolName, phase: \"done\", args: evt.args, result: evt.result } } };\n            if (evt.type === \"tool-error\") return { ...m, tools: { ...m.tools, [evt.callId]: { callId: evt.callId, toolName: evt.toolName, phase: \"error\", errorText: evt.error } } };\n            return m;\n          });\n        }\n      }\n      patchAssistant((m) => ({ ...m, status: \"complete\" }));\n    } catch (err) {\n      const isAbort = err instanceof DOMException && err.name === \"AbortError\";\n      patchAssistant((m) => ({ ...m, status: isAbort ? \"stopped\" : \"error\" }));\n    } finally {\n      if (abortRef.current === controller) { abortRef.current = null; setIsStreaming(false); }\n    }\n  }, [endpoint]);\n\n  return { messages, isStreaming, sendMessage, stopStream };\n}\n```\n\n### 2. rAF-Coalesced Smart Scroll Lock (Releases Immediately When User Scrolls Up)\n```tsx\nimport { useCallback, useEffect, useRef, useState } from \"react\";\n\nexport function useSmartStreamScroll(streamContentDependency: unknown) {\n  const containerRef = useRef<HTMLDivElement | null>(null);\n  const isPinnedRef = useRef(true);\n  const rafRef = useRef<number | null>(null);\n  const [showJumpPill, setShowJumpPill] = useState(false);\n\n  const handleScroll = useCallback(() => {\n    const el = containerRef.current;\n    if (!el) return;\n    const pinned = el.scrollHeight - el.scrollTop - el.clientHeight <= 48;\n    isPinnedRef.current = pinned;\n    setShowJumpPill(!pinned);\n  }, []);\n\n  const jumpToBottom = useCallback(() => {\n    if (!containerRef.current) return;\n    isPinnedRef.current = true;\n    setShowJumpPill(false);\n    containerRef.current.scrollTo({ top: containerRef.current.scrollHeight, behavior: \"smooth\" });\n  }, []);\n\n  useEffect(() => {\n    if (!isPinnedRef.current || rafRef.current !== null) return;\n    rafRef.current = requestAnimationFrame(() => {\n      rafRef.current = null;\n      if (containerRef.current && isPinnedRef.current) containerRef.current.scrollTop = containerRef.current.scrollHeight;\n    });\n  }, [streamContentDependency]);\n\n  useEffect(() => () => { if (rafRef.current !== null) cancelAnimationFrame(rafRef.current); }, []);\n\n  return { containerRef, handleScroll, showJumpPill, jumpToBottom };\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER** force `scrollIntoView()` on every streamed token without checking `distanceFromBottom <= 48` — immediately detach auto-scroll when the user scrolls upward.\n2. **NEVER** wipe already-streamed assistant tokens when `AbortController.abort()` fires; transition the message status cleanly to `\"stopped\"`.\n3. **NEVER** use array indices or regenerated random keys for message items or streamed markdown blocks; mint stable `crypto.randomUUID()` IDs once before the `fetch` starts.\n4. **NEVER** call `JSON.parse()` on partial tool-call argument chunks without guarding incomplete frames or keeping a distinct `\"streaming-args\"` state.\n5. **NEVER** hammer `429`/`503` endpoints in tight loops without honoring `Retry-After` headers plus random jitter (`0-250ms`) and abort-signal cancellation during sleep.\n\n## Verification Gate\n- Start a 500-token stream, scroll upward `120px` mid-generation, and verify `scrollTop` remains stationary while the \"Jump to latest\" indicator appears.\n- Click \"Stop\" mid-stream (and test route navigation unmount) in Chrome DevTools Network tab: confirm the active HTTP stream terminates immediately and partial assistant text remains visible.\n- Simulate a `429` response with `Retry-After: 1` and a `tool-error` SSE frame, confirming clean exponential recovery and non-crashing tool error cards.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Ship resilient SSE and Vercel AI SDK streaming chat UIs with smart scroll-lock release on user scroll-up, AbortController cancellation cleanup, typed tool-call states, and jittered Retry-After backoff.\"\nglobs: **/chat/**/*.tsx, **/chat/**/*.ts, **/components/**/*stream*.tsx, **/hooks/**/*chat*.ts\nalwaysApply: false\n---\n\n# Resilient AI Streaming Chat UI & Tool-Call State\n\n## When to Activate\nActivate this skill when building or fixing streaming LLM chat interfaces, Server-Sent Events (SSE) / NDJSON token readers, Vercel AI SDK `useChat` custom workflows, progressive tool-invocation cards, or cancelable streaming UX in React and TypeScript.\n\n## Why Default LLM Output Fails\n- **Hostile scroll-jacking:** Naive `useEffect(() => bottomRef.scrollIntoView(), [messages])` violently yanks the viewport to the bottom on every 20ms token delta while the user is trying to scroll up and read earlier code.\n- **Zombie SSE streams & memory leaks:** Switching conversations, unmounting components, or clicking \"Stop\" without aborting an active `AbortController` leaves background `ReadableStream` loops mutating stale state and burning tokens.\n- **Unstable React message keys:** Generating inline `id: Math.random()` or array-index keys causes React to remount code blocks and copy buttons on every streamed chunk, destroying text selection.\n- **Broken tool-call transitions & blind retries:** Rendering raw partial tool JSON crashes `JSON.parse()`, while retrying a mid-stream disconnect from byte `0` without server idempotency duplicates messages or triggers `429` retry storms.\n\n## Production Patterns\n\n### 1. Lifecycle-Safe SSE Stream Hook with `AbortController` & `Retry-After` Backoff\n```typescript\nimport { useCallback, useEffect, useRef, useState } from \"react\";\n\nexport type ToolInvocationState =\n  | { callId: string; toolName: string; phase: \"streaming-args\"; partialJson: string }\n  | { callId: string; toolName: string; phase: \"executing\"; args: unknown }\n  | { callId: string; toolName: string; phase: \"done\"; args: unknown; result: unknown }\n  | { callId: string; toolName: string; phase: \"error\"; errorText: string };\n\nexport interface ChatTurnMessage {\n  id: string; role: \"user\" | \"assistant\"; text: string;\n  status: \"streaming\" | \"complete\" | \"stopped\" | \"error\";\n  tools: Record<string, ToolInvocationState>;\n}\n\nasync function fetchWithRateLimitBackoff(url: string, init: RequestInit, maxRetries = 3): Promise<Response> {\n  for (let attempt = 0; attempt <= maxRetries; attempt++) {\n    const res = await fetch(url, init);\n    if ((res.status !== 429 && res.status !== 503) || attempt === maxRetries) return res;\n    const retryHeader = Number(res.headers.get(\"Retry-After\"));\n    const baseMs = Number.isFinite(retryHeader) && retryHeader > 0 ? retryHeader * 1000 : Math.min(8_000, 500 * 2 ** attempt);\n    await new Promise((resolve, reject) => {\n      const timer = setTimeout(resolve, baseMs + Math.floor(Math.random() * 250));\n      init.signal?.addEventListener(\"abort\", () => {\n        clearTimeout(timer);\n        reject(new DOMException(\"Aborted during backoff\", \"AbortError\"));\n      }, { once: true });\n    });\n  }\n  throw new Error(\"Exhausted rate-limit retries\");\n}\n\nexport function useResilientChatStream(endpoint: string) {\n  const [messages, setMessages] = useState<ChatTurnMessage[]>([]);\n  const [isStreaming, setIsStreaming] = useState(false);\n  const abortRef = useRef<AbortController | null>(null);\n  const stopStream = useCallback(() => { abortRef.current?.abort(); abortRef.current = null; }, []);\n\n  useEffect(() => () => abortRef.current?.abort(), []); // Clean unmount abort\n\n  const sendMessage = useCallback(async (prompt: string) => {\n    abortRef.current?.abort();\n    const controller = new AbortController();\n    abortRef.current = controller;\n    const [userMsgId, assistantMsgId] = [crypto.randomUUID(), crypto.randomUUID()];\n\n    setMessages((prev) => [\n      ...prev,\n      { id: userMsgId, role: \"user\", text: prompt, status: \"complete\", tools: {} },\n      { id: assistantMsgId, role: \"assistant\", text: \"\", status: \"streaming\", tools: {} },\n    ]);\n    setIsStreaming(true);\n    const patchAssistant = (fn: (m: ChatTurnMessage) => ChatTurnMessage) =>\n      setMessages((prev) => prev.map((m) => (m.id === assistantMsgId ? fn(m) : m)));\n\n    try {\n      const res = await fetchWithRateLimitBackoff(endpoint, {\n        method: \"POST\",\n        headers: { \"Content-Type\": \"application/json\", \"Idempotency-Key\": userMsgId },\n        body: JSON.stringify({ messageId: userMsgId, prompt }),\n        signal: controller.signal,\n      });\n      if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);\n\n      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();\n      let lineBuf = \"\";\n      while (true) {\n        const { value, done } = await reader.read();\n        if (done) break;\n        const lines = (lineBuf + value).split(\"\\n\");\n        lineBuf = lines.pop() ?? \"\";\n\n        for (const raw of lines) {\n          if (!raw.startsWith(\"data: \")) continue;\n          const payload = raw.slice(6).trim();\n          if (!payload || payload === \"[DONE]\") continue;\n          const evt = JSON.parse(payload);\n          patchAssistant((m) => {\n            if (evt.type === \"text-delta\") return { ...m, text: m.text + evt.delta };\n            if (evt.type === \"tool-executing\") return { ...m, tools: { ...m.tools, [evt.callId]: { callId: evt.callId, toolName: evt.toolName, phase: \"executing\", args: evt.args } } };\n            if (evt.type === \"tool-result\") return { ...m, tools: { ...m.tools, [evt.callId]: { callId: evt.callId, toolName: evt.toolName, phase: \"done\", args: evt.args, result: evt.result } } };\n            if (evt.type === \"tool-error\") return { ...m, tools: { ...m.tools, [evt.callId]: { callId: evt.callId, toolName: evt.toolName, phase: \"error\", errorText: evt.error } } };\n            return m;\n          });\n        }\n      }\n      patchAssistant((m) => ({ ...m, status: \"complete\" }));\n    } catch (err) {\n      const isAbort = err instanceof DOMException && err.name === \"AbortError\";\n      patchAssistant((m) => ({ ...m, status: isAbort ? \"stopped\" : \"error\" }));\n    } finally {\n      if (abortRef.current === controller) { abortRef.current = null; setIsStreaming(false); }\n    }\n  }, [endpoint]);\n\n  return { messages, isStreaming, sendMessage, stopStream };\n}\n```\n\n### 2. rAF-Coalesced Smart Scroll Lock (Releases Immediately When User Scrolls Up)\n```tsx\nimport { useCallback, useEffect, useRef, useState } from \"react\";\n\nexport function useSmartStreamScroll(streamContentDependency: unknown) {\n  const containerRef = useRef<HTMLDivElement | null>(null);\n  const isPinnedRef = useRef(true);\n  const rafRef = useRef<number | null>(null);\n  const [showJumpPill, setShowJumpPill] = useState(false);\n\n  const handleScroll = useCallback(() => {\n    const el = containerRef.current;\n    if (!el) return;\n    const pinned = el.scrollHeight - el.scrollTop - el.clientHeight <= 48;\n    isPinnedRef.current = pinned;\n    setShowJumpPill(!pinned);\n  }, []);\n\n  const jumpToBottom = useCallback(() => {\n    if (!containerRef.current) return;\n    isPinnedRef.current = true;\n    setShowJumpPill(false);\n    containerRef.current.scrollTo({ top: containerRef.current.scrollHeight, behavior: \"smooth\" });\n  }, []);\n\n  useEffect(() => {\n    if (!isPinnedRef.current || rafRef.current !== null) return;\n    rafRef.current = requestAnimationFrame(() => {\n      rafRef.current = null;\n      if (containerRef.current && isPinnedRef.current) containerRef.current.scrollTop = containerRef.current.scrollHeight;\n    });\n  }, [streamContentDependency]);\n\n  useEffect(() => () => { if (rafRef.current !== null) cancelAnimationFrame(rafRef.current); }, []);\n\n  return { containerRef, handleScroll, showJumpPill, jumpToBottom };\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER** force `scrollIntoView()` on every streamed token without checking `distanceFromBottom <= 48` — immediately detach auto-scroll when the user scrolls upward.\n2. **NEVER** wipe already-streamed assistant tokens when `AbortController.abort()` fires; transition the message status cleanly to `\"stopped\"`.\n3. **NEVER** use array indices or regenerated random keys for message items or streamed markdown blocks; mint stable `crypto.randomUUID()` IDs once before the `fetch` starts.\n4. **NEVER** call `JSON.parse()` on partial tool-call argument chunks without guarding incomplete frames or keeping a distinct `\"streaming-args\"` state.\n5. **NEVER** hammer `429`/`503` endpoints in tight loops without honoring `Retry-After` headers plus random jitter (`0-250ms`) and abort-signal cancellation during sleep.\n\n## Verification Gate\n- Start a 500-token stream, scroll upward `120px` mid-generation, and verify `scrollTop` remains stationary while the \"Jump to latest\" indicator appears.\n- Click \"Stop\" mid-stream (and test route navigation unmount) in Chrome DevTools Network tab: confirm the active HTTP stream terminates immediately and partial assistant text remains visible.\n- Simulate a `429` response with `Retry-After: 1` and a `tool-error` SSE frame, confirming clean exponential recovery and non-crashing tool error cards.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

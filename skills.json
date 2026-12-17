@@ -1,0 +1,1755 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "@makpromak/agent-skills",
+  "title": "Makary Pro — 50 Production AI Coding Agent Skills Registry",
+  "updatedAt": "2026-12-17",
+  "homepage": "https://makpromak.github.io",
+  "repository": "https://github.com/makpromak/agent-skills",
+  "llmsTxt": "https://makpromak.github.io/llms.txt",
+  "llmsFullTxt": "https://makpromak.github.io/llms-full.txt",
+  "installScript": "https://makpromak.github.io/install.sh",
+  "totalSkills": 50,
+  "totalCategories": 10,
+  "totalPacks": 8,
+  "categories": [
+    {
+      "id": "01-ai-agents-mcp",
+      "title": "AI Agents, MCP & Multi-Agent Orchestration",
+      "short": "Agents & MCP",
+      "summary": "MCP servers, CLAUDE.md/AGENTS.md architecture, 5-agent debate routing, 10-point blind QA, and strict JSON structured outputs."
+    },
+    {
+      "id": "02-rag-voice-telegram",
+      "title": "RAG, Hybrid Search, Streaming & Telegram Mini Apps",
+      "short": "RAG, Voice & TG",
+      "summary": "pgvector + BM25 hybrid RRF retrieval, resilient AI chat streaming, CI LLM evals, Telegram Mini Apps & serverless bots, and low-latency WebRTC voice."
+    },
+    {
+      "id": "03-frontend-react-nextjs",
+      "title": "Next.js 15, React 19, Design Systems & Motion",
+      "short": "Frontend & UI",
+      "summary": "Next.js 15 App Router zero-waterfall rules, React 19 composition, Tailwind v4 OKLCH tokens, anti-slop editorial UI, and 60fps micro-interactions."
+    },
+    {
+      "id": "04-seo-geo-growth",
+      "title": "GEO (AI Search), Technical SEO & Conversion",
+      "short": "GEO & SEO",
+      "summary": "llms.txt & AI search optimization for ChatGPT/Perplexity, lossless JSON-LD @graph schemas, Core Web Vitals (LCP/INP), dynamic OG cards, and SaaS landing craft."
+    },
+    {
+      "id": "05-backend-api-data",
+      "title": "Postgres, Supabase RLS, FastAPI, ORMs & Queues",
+      "short": "Backend & Data",
+      "summary": "Zero-downtime Postgres indexing, Supabase RLS initPlan speedups, async FastAPI v2, Prisma/Drizzle N+1 elimination, and idempotent BullMQ workers."
+    },
+    {
+      "id": "06-security-auth-payments",
+      "title": "Agent Security, Passkeys/OAuth, Stripe & OWASP",
+      "short": "Security & Billing",
+      "summary": "SKILL.md/MCP injection auditing, Passkeys & session auth, idempotent Stripe webhooks, SSRF-safe rate-limited APIs, and secret supply-chain hygiene."
+    },
+    {
+      "id": "07-testing-qa-debugging",
+      "title": "Playwright E2E, Vitest, WCAG A11y & Profiling",
+      "short": "Testing & Debug",
+      "summary": "Flake-free Playwright tests, Zod/OpenAPI contract suites, WCAG 2.2 AA keyboard audits, 4-phase root-cause debugging, and V8 memory/CPU profiling."
+    },
+    {
+      "id": "08-devops-cloud-containers",
+      "title": "Docker, GitHub Actions, Cloudflare, VPS & OTel",
+      "short": "DevOps & Edge",
+      "summary": "Distroless multi-stage Dockerfiles, SHA-pinned GitHub Actions security, Cloudflare Workers/D1/R2, zero-downtime Caddy VPS, and OpenTelemetry tracing."
+    },
+    {
+      "id": "09-media-video-graphics",
+      "title": "Remotion 4, FFmpeg GPU, Three.js, SVG & CDP",
+      "short": "Video & Graphics",
+      "summary": "Zero-flash Remotion 4 programmatic video, Apple Silicon VideoToolbox + -14 LUFS audio, 60fps Three.js/R3F, precision SVG/Canvas charts, and Chrome CDP harvesting."
+    },
+    {
+      "id": "10-architecture-dx-oss",
+      "title": "Strict TypeScript, Python uv, CLIs, Monorepos & OSS SEO",
+      "short": "DX & Architecture",
+      "summary": "TypeScript 5.7+ branded types, modern Python uv/ruff, beloved zero-dep Node CLIs, pnpm + Turborepo graphs, and high-ranking GitHub OSS launches."
+    }
+  ],
+  "packs": {
+    "saas-nextjs-supabase": {
+      "title": "Next.js 15 + Supabase + Stripe SaaS Pack",
+      "description": "Complete full-stack SaaS guardrail set: App Router, Tailwind v4, anti-slop UI, Supabase RLS, Stripe webhooks, and Playwright E2E.",
+      "skills": [
+        "nextjs-15-app-router",
+        "react-19-composition-perf",
+        "tailwind-v4-design-tokens",
+        "anti-slop-editorial-ui",
+        "supabase-rls-auth-architect",
+        "stripe-webhooks-idempotent-billing",
+        "oauth2-passkeys-session-auth",
+        "playwright-e2e-flake-free"
+      ]
+    },
+    "ai-agent-mcp": {
+      "title": "AI Agent, MCP & Multi-Agent Builder Pack",
+      "description": "Everything needed to architect MCP servers, multi-agent workflows, structured LLM pipelines, blind QA, and injection defenses.",
+      "skills": [
+        "mcp-server-architect",
+        "claude-code-workflow-architect",
+        "multi-agent-debate-orchestrator",
+        "blind-10-point-qa-auditor",
+        "prompt-structured-outputs",
+        "llm-evals-regression-gate",
+        "ai-agent-mcp-security-audit"
+      ]
+    },
+    "seo-geo-growth": {
+      "title": "2026 GEO (AI Search) + Technical SEO Pack",
+      "description": "Rank in ChatGPT Search, Perplexity, Google AI Overviews, and classic search with llms.txt, JSON-LD @graph, sub-1.8s LCP, and dynamic OG cards.",
+      "skills": [
+        "geo-llms-txt-ai-search",
+        "technical-seo-jsonld-schema",
+        "core-web-vitals-lcp-inp",
+        "og-social-cards-metadata",
+        "high-converting-saas-landing",
+        "wcag-a11y-keyboard-audit"
+      ]
+    },
+    "python-fastapi-rag": {
+      "title": "Python uv + FastAPI + Hybrid pgvector RAG Pack",
+      "description": "High-throughput Python AI backend stack: uv/ruff packaging, async FastAPI, Postgres + pgvector hybrid RRF, BullMQ/Redis workers, and evals.",
+      "skills": [
+        "python-uv-ruff-modern-stack",
+        "fastapi-async-production",
+        "hybrid-rag-pgvector",
+        "postgres-schema-indexing",
+        "prompt-structured-outputs",
+        "llm-evals-regression-gate",
+        "docker-multistage-hardening"
+      ]
+    },
+    "devsecops-hardening": {
+      "title": "DevSecOps & Production Hardening Pack",
+      "description": "Lock down coding agents, CI/CD pipelines, Docker images, API endpoints, secrets, and self-hosted Linux servers.",
+      "skills": [
+        "ai-agent-mcp-security-audit",
+        "owasp-api-rate-limiting",
+        "secrets-env-supply-chain",
+        "docker-multistage-hardening",
+        "github-actions-cicd-security",
+        "vps-caddy-systemd-zero-downtime",
+        "opentelemetry-structured-observability"
+      ]
+    },
+    "programmatic-video": {
+      "title": "Programmatic Video, Motion & Media Factory Pack",
+      "description": "Automated 1080p/4K video, motion graphics, Chrome CDP visual harvesting, Three.js shaders, and EBU R128 audio mastering.",
+      "skills": [
+        "remotion-programmatic-video",
+        "ffmpeg-videotoolbox-audio-lufs",
+        "headless-chrome-cdp-extraction",
+        "purposeful-ui-motion",
+        "threejs-r3f-shader-perf",
+        "svg-canvas-dataviz-engineering"
+      ]
+    },
+    "telegram-edge-bots": {
+      "title": "Telegram Mini Apps & Edge Serverless Pack",
+      "description": "Ship verified Telegram Mini Apps, Stars/Payments webhooks, Cloudflare Workers/D1 backends, and voice/streaming bots.",
+      "skills": [
+        "telegram-mini-app-serverless",
+        "cloudflare-workers-edge-stack",
+        "ai-streaming-chat-ui",
+        "realtime-voice-webrtc-agent",
+        "owasp-api-rate-limiting"
+      ]
+    },
+    "dx-oss-maintainer": {
+      "title": "Open-Source Maintainer & Strict DX Pack",
+      "description": "Build fast zero-dep CLIs, strict TypeScript monorepos, contract tests, and rank #1 in GitHub Search & GEO.",
+      "skills": [
+        "typescript-strict-architecture",
+        "zero-dep-cli-tool-design",
+        "monorepo-turborepo-pnpm",
+        "vitest-contract-testing",
+        "root-cause-systematic-debugger",
+        "open-source-github-seo-launch"
+      ]
+    }
+  },
+  "ecosystem": [
+    {
+      "name": "agent-skills",
+      "url": "https://github.com/makpromak/agent-skills",
+      "badge": "50 Skills + CLI + MCP",
+      "desc": "50 senior-grade production AI coding agent skills, auto-stack recommender CLI, multi-agent compiler (.claude, .agents, .cursor/.mdc, Copilot) & on-demand MCP skill router."
+    },
+    {
+      "name": "agent-doctor",
+      "url": "https://github.com/makpromak/agent-doctor",
+      "badge": "Security CLI + SARIF + MCP",
+      "desc": "Zero-dependency security & runtime health doctor for Claude Code, Cursor, Codex, Antigravity & Telegram Dictator. Catches leaked .env keys, MCP rug-pulls, skill prompt injections & Docker CVE-2026-136998."
+    },
+    {
+      "name": "remotion-agent-factory",
+      "url": "https://github.com/makpromak/remotion-agent-factory",
+      "badge": "JSON-to-Video Engine",
+      "desc": "Open-source Remotion 4 motion graphics core: zero-flash E12 seam validator, Chrome CDP DOM-locked callouts, smart KPI odometer & Apple Silicon VideoToolbox auto-turbo."
+    },
+    {
+      "name": "telegram-ai-agent-starter",
+      "url": "https://github.com/makpromak/telegram-ai-agent-starter",
+      "badge": "Dictator + Serverless",
+      "desc": "Telegram Dictator macOS preflight verifier, MCP configs, custom plugins & $0 Telegram Serverless (tgcloud) + Mini App starter kit."
+    },
+    {
+      "name": "claude-5-agent-debate-team",
+      "url": "https://github.com/makpromak/claude-5-agent-debate-team",
+      "badge": "5 Parallel Subagents",
+      "desc": "5-Agent Debate Team in pure Markdown (Scout, Advocate, Skeptic, Risk Veto, Synthesizer) with structured JSON ballots and 60%+ token savings."
+    },
+    {
+      "name": "ai-dev-security-kit",
+      "url": "https://github.com/makpromak/ai-dev-security-kit",
+      "badge": "CVE-2026-136998 Kit",
+      "desc": "Runnable Docker Sandboxes CVE-2026-136998 scanner, portable multi-model skills & AppSec pre-launch audit checklist."
+    },
+    {
+      "name": "claude-code-pro-stack",
+      "url": "https://github.com/makpromak/claude-code-pro-stack",
+      "badge": "Figma MCP + Plugins",
+      "desc": "1-command Claude Code Pro Stack: Top 5 free plugins, official Figma Remote MCP 4-step workflow & 2026 agent stack matrix."
+    },
+    {
+      "name": "claude-code-3-skills",
+      "url": "https://github.com/makpromak/claude-code-3-skills",
+      "badge": "Core 3 Starter",
+      "desc": "Focused starter pack: Market Research Analyst, Anti-Slop Frontend UI & 10-Point Blind QA visual gate."
+    }
+  ],
+  "skills": [
+    {
+      "slug": "blind-10-point-qa-auditor",
+      "title": "Blind 10-Point Quality Gate & Author-Auditor Separation",
+      "category": "01-ai-agents-mcp",
+      "categoryTitle": "AI Agents, MCP & Multi-Agent Orchestration",
+      "version": "1.0.0",
+      "description": "Eliminate LLM self-grading bias with clean-context Author-vs-Auditor separation and a binary 10-gate Quality Gate rubric covering spec compliance, API accuracy, security, edge cases, and regressions.",
+      "tags": [
+        "blind-qa",
+        "quality-gate",
+        "code-review",
+        "subagent-audit",
+        "verification",
+        "anti-hallucination"
+      ],
+      "globs": [
+        "**/qa/**/*.ts",
+        "**/audit/**/*.ts",
+        ".agents/skills/**/*qa*/**",
+        ".claude/agents/**"
+      ],
+      "lines": 151,
+      "bytes": 8182,
+      "estTokens": 2153,
+      "sha256": "7d63ca17ac032a16e64f83a858b0ba1ac820459f33e12ee561cb6cabfed9bc9d",
+      "pageUrl": "https://makpromak.github.io/skills/blind-10-point-qa-auditor/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/blind-10-point-qa-auditor/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/01-ai-agents-mcp/blind-10-point-qa-auditor/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- blind-10-point-qa-auditor"
+    },
+    {
+      "slug": "claude-code-workflow-architect",
+      "title": "Agentic Repository & CLAUDE.md Workflow Architecture",
+      "category": "01-ai-agents-mcp",
+      "categoryTitle": "AI Agents, MCP & Multi-Agent Orchestration",
+      "version": "1.0.0",
+      "description": "Design lean CLAUDE.md and AGENTS.md repositories under 16KB using progressive context disclosure, git worktree isolation for parallel coding agents, and deterministic PreToolUse/PostToolUse verification hooks.",
+      "tags": [
+        "claude-code",
+        "agents-md",
+        "git-worktree",
+        "context-engineering",
+        "hooks",
+        "agent-dx"
+      ],
+      "globs": [
+        "CLAUDE.md",
+        "AGENTS.md",
+        ".claude/**/*",
+        ".agents/**/*",
+        "docs/00-index.md"
+      ],
+      "lines": 141,
+      "bytes": 7591,
+      "estTokens": 1998,
+      "sha256": "916551243e45f74cab55e002020d5aa2974d129b4966ef36d50b2285385c5b7d",
+      "pageUrl": "https://makpromak.github.io/skills/claude-code-workflow-architect/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/claude-code-workflow-architect/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/01-ai-agents-mcp/claude-code-workflow-architect/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- claude-code-workflow-architect"
+    },
+    {
+      "slug": "mcp-server-architect",
+      "title": "Production MCP Server Architecture (TypeScript & Python)",
+      "category": "01-ai-agents-mcp",
+      "categoryTitle": "AI Agents, MCP & Multi-Agent Orchestration",
+      "version": "1.0.0",
+      "description": "Architect production TypeScript and Python Model Context Protocol (MCP) servers over stdio and Streamable HTTP with strict Zod/Pydantic bounds, stdout purity, pagination caps, and recoverable isError tool responses.",
+      "tags": [
+        "mcp",
+        "model-context-protocol",
+        "json-rpc",
+        "typescript",
+        "fastmcp",
+        "tool-calling"
+      ],
+      "globs": [
+        "**/*mcp*/**/*.ts",
+        "**/*mcp*/**/*.py",
+        "**/mcp*.ts",
+        "**/mcp*.py"
+      ],
+      "lines": 164,
+      "bytes": 9379,
+      "estTokens": 2468,
+      "sha256": "8cf63496f63fa2007d68873a28c3b3b05ec58f40e8767133889f52518030ea51",
+      "pageUrl": "https://makpromak.github.io/skills/mcp-server-architect/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/mcp-server-architect/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/01-ai-agents-mcp/mcp-server-architect/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- mcp-server-architect"
+    },
+    {
+      "slug": "multi-agent-debate-orchestrator",
+      "title": "5-Role Multi-Agent Debate & Model-Routed Orchestration",
+      "category": "01-ai-agents-mcp",
+      "categoryTitle": "AI Agents, MCP & Multi-Agent Orchestration",
+      "version": "1.0.0",
+      "description": "Orchestrate 5-role parallel AI agent debates (Scout, Advocate, Skeptic, Security Veto, Synthesizer) with asymmetric model routing for 60%+ token savings, strict JSON ballots, and hard risk vetoes.",
+      "tags": [
+        "multi-agent",
+        "orchestration",
+        "agent-debate",
+        "model-routing",
+        "subagents",
+        "architecture-review"
+      ],
+      "globs": [
+        "**/agents/**/*.ts",
+        "**/orchestrator/**/*.ts",
+        "**/workflows/**/*.ts",
+        "**/agents/**/*.py"
+      ],
+      "lines": 164,
+      "bytes": 9278,
+      "estTokens": 2442,
+      "sha256": "3abdbc3197ef1dd672fe8a1dbcc4d3bc7640aedd1567940389948e5e4b36c121",
+      "pageUrl": "https://makpromak.github.io/skills/multi-agent-debate-orchestrator/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/multi-agent-debate-orchestrator/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/01-ai-agents-mcp/multi-agent-debate-orchestrator/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- multi-agent-debate-orchestrator"
+    },
+    {
+      "slug": "prompt-structured-outputs",
+      "title": "Deterministic Structured Outputs & Prompt-Caching Engineering",
+      "category": "01-ai-agents-mcp",
+      "categoryTitle": "AI Agents, MCP & Multi-Agent Orchestration",
+      "version": "1.0.0",
+      "description": "Engineer deterministic LLM API pipelines using strict JSON Schema structured outputs, static-first prompt caching layouts for 80%+ KV cache hits, truncation guards, and bounded Zod repair loops.",
+      "tags": [
+        "structured-outputs",
+        "json-schema",
+        "prompt-caching",
+        "zod",
+        "llm-api",
+        "deterministic-ai"
+      ],
+      "globs": [
+        "**/prompts/**/*.ts",
+        "**/llm/**/*.ts",
+        "**/ai/**/*.ts",
+        "**/prompts/**/*.py",
+        "**/llm/**/*.py"
+      ],
+      "lines": 167,
+      "bytes": 8965,
+      "estTokens": 2359,
+      "sha256": "b3f3ddfde141b88c6ee676e26c445ecfc6592599e192cb1f3164591543a40bfc",
+      "pageUrl": "https://makpromak.github.io/skills/prompt-structured-outputs/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/prompt-structured-outputs/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/01-ai-agents-mcp/prompt-structured-outputs/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- prompt-structured-outputs"
+    },
+    {
+      "slug": "ai-streaming-chat-ui",
+      "title": "Resilient AI Streaming Chat UI & Tool-Call State",
+      "category": "02-rag-voice-telegram",
+      "categoryTitle": "RAG, Hybrid Search, Streaming & Telegram Mini Apps",
+      "version": "1.0.0",
+      "description": "Ship resilient SSE and Vercel AI SDK streaming chat UIs with smart scroll-lock release on user scroll-up, AbortController cancellation cleanup, typed tool-call states, and jittered Retry-After backoff.",
+      "tags": [
+        "streaming-ui",
+        "sse",
+        "vercel-ai-sdk",
+        "react-chat",
+        "abort-controller",
+        "tool-ui"
+      ],
+      "globs": [
+        "**/chat/**/*.tsx",
+        "**/chat/**/*.ts",
+        "**/components/**/*stream*.tsx",
+        "**/hooks/**/*chat*.ts"
+      ],
+      "lines": 175,
+      "bytes": 9505,
+      "estTokens": 2501,
+      "sha256": "f6e8ccabc38914affd4b09db514609ba77403e4a252f443ac33b9790b4ba55f7",
+      "pageUrl": "https://makpromak.github.io/skills/ai-streaming-chat-ui/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/ai-streaming-chat-ui/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/02-rag-voice-telegram/ai-streaming-chat-ui/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- ai-streaming-chat-ui"
+    },
+    {
+      "slug": "hybrid-rag-pgvector",
+      "title": "Hybrid pgvector + BM25 RRF Retrieval & Reranking",
+      "category": "02-rag-voice-telegram",
+      "categoryTitle": "RAG, Hybrid Search, Streaming & Telegram Mini Apps",
+      "version": "1.0.0",
+      "description": "Build production PostgreSQL hybrid RAG combining pgvector HNSW cosine search and BM25/tsvector lexical retrieval via SQL Reciprocal Rank Fusion (RRF k=60), breadcrumb chunking, reranking, and citations.",
+      "tags": [
+        "rag",
+        "pgvector",
+        "hybrid-search",
+        "rrf",
+        "postgresql",
+        "reranking"
+      ],
+      "globs": [
+        "**/rag/**/*.ts",
+        "**/rag/**/*.py",
+        "**/retrieval/**/*",
+        "**/*.sql"
+      ],
+      "lines": 158,
+      "bytes": 8010,
+      "estTokens": 2108,
+      "sha256": "dafb9b57e68c9212863c7154e4e7004e739e81e860f0a4ed8e5ebb6ad0c52acb",
+      "pageUrl": "https://makpromak.github.io/skills/hybrid-rag-pgvector/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/hybrid-rag-pgvector/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/02-rag-voice-telegram/hybrid-rag-pgvector/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- hybrid-rag-pgvector"
+    },
+    {
+      "slug": "llm-evals-regression-gate",
+      "title": "CI-Gated LLM Evaluation & Regression Harness",
+      "category": "02-rag-voice-telegram",
+      "categoryTitle": "RAG, Hybrid Search, Streaming & Telegram Mini Apps",
+      "version": "1.0.0",
+      "description": "Gate CI/CD pull requests with a two-tier LLM evaluation harness combining deterministic schema/tool/citation assertions, position-debiased binary LLM-as-Judge rubrics, golden datasets, and cost budgets.",
+      "tags": [
+        "llm-evals",
+        "ci-cd",
+        "llm-as-judge",
+        "regression-testing",
+        "ai-quality",
+        "benchmarking"
+      ],
+      "globs": [
+        "**/evals/**/*.ts",
+        "**/evals/**/*.py",
+        "**/evals/**/*.jsonl",
+        ".github/workflows/*eval*.yml"
+      ],
+      "lines": 166,
+      "bytes": 8507,
+      "estTokens": 2239,
+      "sha256": "de498fe6da395a0ca1a0683505745e5df1b1c9e42cfb72b5997d4b021fc61a4d",
+      "pageUrl": "https://makpromak.github.io/skills/llm-evals-regression-gate/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/llm-evals-regression-gate/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/02-rag-voice-telegram/llm-evals-regression-gate/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- llm-evals-regression-gate"
+    },
+    {
+      "slug": "realtime-voice-webrtc-agent",
+      "title": "Sub-500ms WebRTC & WebSocket Realtime Voice Agents",
+      "category": "02-rag-voice-telegram",
+      "categoryTitle": "RAG, Hybrid Search, Streaming & Telegram Mini Apps",
+      "version": "1.0.0",
+      "description": "Architect sub-500ms WebRTC and WebSocket voice AI agents with AudioWorklet PCM ring buffers, debounced VAD barge-in interruption, instant TTS buffer flushing, turn state machines, and transcript sync.",
+      "tags": [
+        "voice-ai",
+        "webrtc",
+        "audioworklet",
+        "vad-barge-in",
+        "realtime-audio",
+        "pcm-streaming"
+      ],
+      "globs": [
+        "**/voice/**/*.ts",
+        "**/audio/**/*.ts",
+        "**/realtime/**/*.ts",
+        "**/*worklet*.js",
+        "**/*worklet*.ts"
+      ],
+      "lines": 171,
+      "bytes": 9166,
+      "estTokens": 2412,
+      "sha256": "dbddaae36555c819eef8dcad223eda49b2b5fad309b70eb3fa8868dc44fa11c0",
+      "pageUrl": "https://makpromak.github.io/skills/realtime-voice-webrtc-agent/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/realtime-voice-webrtc-agent/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/02-rag-voice-telegram/realtime-voice-webrtc-agent/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- realtime-voice-webrtc-agent"
+    },
+    {
+      "slug": "telegram-mini-app-serverless",
+      "title": "Telegram Mini Apps & Idempotent Serverless Bots",
+      "category": "02-rag-voice-telegram",
+      "categoryTitle": "RAG, Hybrid Search, Streaming & Telegram Mini Apps",
+      "version": "1.0.0",
+      "description": "Build secure Telegram Mini Apps and idempotent serverless bots with server-side WebAppData HMAC-SHA256 initData validation, auth_date freshness, update_id deduplication, sub-2s ACKs, and Stars ledgers.",
+      "tags": [
+        "telegram-mini-app",
+        "tma",
+        "telegram-bot",
+        "serverless-webhooks",
+        "hmac-sha256",
+        "telegram-stars"
+      ],
+      "globs": [
+        "**/telegram/**/*.ts",
+        "**/tma/**/*.tsx",
+        "**/tma/**/*.ts",
+        "**/bot/**/*.ts",
+        "**/bot/**/*.py"
+      ],
+      "lines": 168,
+      "bytes": 9434,
+      "estTokens": 2483,
+      "sha256": "97fb27e1872a8ad5777f9c3751ed5f132c95fab5dc3c65ba2643a4089dfcbdc1",
+      "pageUrl": "https://makpromak.github.io/skills/telegram-mini-app-serverless/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/telegram-mini-app-serverless/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/02-rag-voice-telegram/telegram-mini-app-serverless/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- telegram-mini-app-serverless"
+    },
+    {
+      "slug": "anti-slop-editorial-ui",
+      "title": "Anti-Slop Editorial UI Craft",
+      "category": "03-frontend-react-nextjs",
+      "categoryTitle": "Next.js 15, React 19, Design Systems & Motion",
+      "version": "1.0.0",
+      "description": "Eliminate generic AI-generated frontend cliches by enforcing editorial typography pairing, asymmetric layout rhythm, tabular-nums data precision, hairline structural grids, and complete 4-state UI coverage (loading, empty, error, populated).",
+      "tags": [
+        "ui-design",
+        "editorial-ui",
+        "anti-slop",
+        "typography",
+        "empty-states",
+        "frontend-craft",
+        "ux"
+      ],
+      "globs": [
+        "**/*.tsx",
+        "**/*.jsx",
+        "**/*.css"
+      ],
+      "lines": 168,
+      "bytes": 9464,
+      "estTokens": 2491,
+      "sha256": "75324ea9ad51869b48c0aebe21392fb9bc606f92d60cc8d666f2d27a89c05f21",
+      "pageUrl": "https://makpromak.github.io/skills/anti-slop-editorial-ui/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/anti-slop-editorial-ui/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/03-frontend-react-nextjs/anti-slop-editorial-ui/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- anti-slop-editorial-ui"
+    },
+    {
+      "slug": "nextjs-15-app-router",
+      "title": "Next.js 15 App Router Architecture",
+      "category": "03-frontend-react-nextjs",
+      "categoryTitle": "Next.js 15, React 19, Design Systems & Motion",
+      "version": "1.0.0",
+      "description": "Architect zero-waterfall Next.js 15 and React 19 App Router apps with awaited async request APIs, parallel Suspense streaming, Zod-typed Server Actions, surgical cache tags, and strict client-leaf isolation.",
+      "tags": [
+        "nextjs-15",
+        "app-router",
+        "react-19",
+        "server-components",
+        "server-actions",
+        "caching",
+        "suspense"
+      ],
+      "globs": [
+        "app/**/*.tsx",
+        "app/**/*.ts",
+        "src/app/**/*.tsx",
+        "src/app/**/*.ts",
+        "next.config.*"
+      ],
+      "lines": 167,
+      "bytes": 8659,
+      "estTokens": 2279,
+      "sha256": "74cd243b4a9483e82473a648aff620dae485deee5bc66ef2dcc6a279e1dbf35c",
+      "pageUrl": "https://makpromak.github.io/skills/nextjs-15-app-router/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/nextjs-15-app-router/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/03-frontend-react-nextjs/nextjs-15-app-router/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- nextjs-15-app-router"
+    },
+    {
+      "slug": "purposeful-ui-motion",
+      "title": "Purposeful 60fps UI Motion & Micro-Interactions",
+      "category": "03-frontend-react-nextjs",
+      "categoryTitle": "Next.js 15, React 19, Design Systems & Motion",
+      "version": "1.0.0",
+      "description": "Build 60fps/120fps purposeful UI micro-interactions animating only compositor transform, opacity, or non-zero clip-path reveals, with fast exits (120-160ms), responsive entrances (180-240ms), tactile feedback, and strict prefers-reduced-motion support.",
+      "tags": [
+        "ui-motion",
+        "animation",
+        "micro-interactions",
+        "60fps",
+        "css-transitions",
+        "framer-motion",
+        "accessibility"
+      ],
+      "globs": [
+        "**/*.tsx",
+        "**/*.css",
+        "src/components/**/*.ts"
+      ],
+      "lines": 163,
+      "bytes": 8051,
+      "estTokens": 2119,
+      "sha256": "0f2a7632542c4c06134b22ad225926b912ff6ffafd8185884dfde28ed6eb9f73",
+      "pageUrl": "https://makpromak.github.io/skills/purposeful-ui-motion/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/purposeful-ui-motion/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/03-frontend-react-nextjs/purposeful-ui-motion/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- purposeful-ui-motion"
+    },
+    {
+      "slug": "react-19-composition-perf",
+      "title": "React 19 Composition & Rendering Performance",
+      "category": "03-frontend-react-nextjs",
+      "categoryTitle": "Next.js 15, React 19, Design Systems & Motion",
+      "version": "1.0.0",
+      "description": "Refactor React 19 components for scale and zero wasted renders using compound context slots, native ref props without forwardRef, useActionState, useOptimistic, direct imports without barrel files, and effect-free derived state.",
+      "tags": [
+        "react-19",
+        "composition",
+        "performance",
+        "compound-components",
+        "useoptimistic",
+        "bundle-size"
+      ],
+      "globs": [
+        "**/*.tsx",
+        "src/components/**/*.ts",
+        "src/hooks/**/*.ts"
+      ],
+      "lines": 173,
+      "bytes": 8530,
+      "estTokens": 2245,
+      "sha256": "b6c48d6421c9983c1109f3ea73d07d3f1978c40768960aa083800e75ebb5c9f8",
+      "pageUrl": "https://makpromak.github.io/skills/react-19-composition-perf/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/react-19-composition-perf/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/03-frontend-react-nextjs/react-19-composition-perf/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- react-19-composition-perf"
+    },
+    {
+      "slug": "tailwind-v4-design-tokens",
+      "title": "Tailwind CSS v4 & OKLCH Design Tokens",
+      "category": "03-frontend-react-nextjs",
+      "categoryTitle": "Next.js 15, React 19, Design Systems & Motion",
+      "version": "1.0.0",
+      "description": "Configure Tailwind CSS v4 CSS-first design systems using @import tailwindcss, @theme inline blocks, perceptual OKLCH semantic surface/ink/border tokens, dark-mode elevation hierarchy, fluid clamp typography, and accessible focus-visible rings.",
+      "tags": [
+        "tailwind-v4",
+        "design-tokens",
+        "oklch",
+        "css-variables",
+        "dark-mode",
+        "typography",
+        "design-system"
+      ],
+      "globs": [
+        "**/*.css",
+        "**/*.tsx",
+        "postcss.config.*",
+        "vite.config.*"
+      ],
+      "lines": 171,
+      "bytes": 8574,
+      "estTokens": 2256,
+      "sha256": "9e9603534cb63b40cb32914124b89d9363ca1700a2253d076e10dce3ed498fd8",
+      "pageUrl": "https://makpromak.github.io/skills/tailwind-v4-design-tokens/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/tailwind-v4-design-tokens/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/03-frontend-react-nextjs/tailwind-v4-design-tokens/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- tailwind-v4-design-tokens"
+    },
+    {
+      "slug": "core-web-vitals-lcp-inp",
+      "title": "Core Web Vitals Engineering (`LCP < 1.8s`, `INP < 100ms`, `CLS < 0.02`)",
+      "category": "04-seo-geo-growth",
+      "categoryTitle": "GEO (AI Search), Technical SEO & Conversion",
+      "version": "1.0.0",
+      "description": "Engineer sub-1.8s LCP, sub-100ms INP, and under-0.02 CLS by prioritizing eager high-fetchpriority hero media, metric-matched swap web fonts, scheduler.yield() long-task chunking, aspect-ratio layout reservation, and off-critical-path analytics.",
+      "tags": [
+        "core-web-vitals",
+        "lcp",
+        "inp",
+        "cls",
+        "web-performance",
+        "fonts",
+        "lighthouse"
+      ],
+      "globs": [
+        "app/**/*.tsx",
+        "src/**/*.tsx",
+        "**/*.css",
+        "next.config.*"
+      ],
+      "lines": 133,
+      "bytes": 7257,
+      "estTokens": 1910,
+      "sha256": "56fe6014e4a30b430b6b2a5d8b89a0e05641308038fb358b12f62bd40af6917c",
+      "pageUrl": "https://makpromak.github.io/skills/core-web-vitals-lcp-inp/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/core-web-vitals-lcp-inp/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/04-seo-geo-growth/core-web-vitals-lcp-inp/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- core-web-vitals-lcp-inp"
+    },
+    {
+      "slug": "geo-llms-txt-ai-search",
+      "title": "Generative Engine Optimization (GEO) & `llms.txt` Architecture",
+      "category": "04-seo-geo-growth",
+      "categoryTitle": "GEO (AI Search), Technical SEO & Conversion",
+      "version": "1.0.0",
+      "description": "Optimize sites and docs for 2026 Generative Engine Optimization (GEO) across ChatGPT Search, Perplexity, Claude, and Google AI Overviews using llms.txt, llms-full.txt, Accept text/markdown negotiation, AI crawler robots.txt, and verifiable fact tables.",
+      "tags": [
+        "geo",
+        "llms-txt",
+        "ai-search",
+        "perplexity",
+        "chatgpt-search",
+        "markdown-negotiation",
+        "robots-txt"
+      ],
+      "globs": [
+        "public/llms*.txt",
+        "app/**/llms*/route.ts",
+        "app/robots.ts",
+        "middleware.ts",
+        "**/*.mdx"
+      ],
+      "lines": 148,
+      "bytes": 8538,
+      "estTokens": 2247,
+      "sha256": "46b4c09c6d686f8409b27d34aad8a90755fd42456a97a89586ecfb0afa792c14",
+      "pageUrl": "https://makpromak.github.io/skills/geo-llms-txt-ai-search/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/geo-llms-txt-ai-search/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/04-seo-geo-growth/geo-llms-txt-ai-search/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- geo-llms-txt-ai-search"
+    },
+    {
+      "slug": "high-converting-saas-landing",
+      "title": "High-Converting SaaS & Developer Tool Landing Page Engineering",
+      "category": "04-seo-geo-growth",
+      "categoryTitle": "GEO (AI Search), Technical SEO & Conversion",
+      "version": "1.0.0",
+      "description": "Build high-converting developer tool and B2B SaaS landing pages with above-the-fold working proof, copyable 1-line CLI/SDK snippets, specific quantified claims, objection-killing comparison matrices, and zero-CLS keyboard-accessible CTAs.",
+      "tags": [
+        "saas-landing",
+        "conversion-rate",
+        "devtool-marketing",
+        "copywriting",
+        "comparison-table",
+        "cta-ux"
+      ],
+      "globs": [
+        "app/(marketing)/**/*.tsx",
+        "src/components/marketing/**/*.tsx",
+        "app/page.tsx"
+      ],
+      "lines": 174,
+      "bytes": 10011,
+      "estTokens": 2634,
+      "sha256": "3adbc3c6a26cb1366d665970859fe9b08831c238bd4dff56512d55733dab8bcc",
+      "pageUrl": "https://makpromak.github.io/skills/high-converting-saas-landing/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/high-converting-saas-landing/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/04-seo-geo-growth/high-converting-saas-landing/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- high-converting-saas-landing"
+    },
+    {
+      "slug": "og-social-cards-metadata",
+      "title": "High-CTR OpenGraph & Dynamic Social Cards (`1200x630`)",
+      "category": "04-seo-geo-growth",
+      "categoryTitle": "GEO (AI Search), Technical SEO & Conversion",
+      "version": "1.0.0",
+      "description": "Ship high-CTR 1200x630 OpenGraph and X summary_large_image unfurls across Telegram, Slack, Discord, LinkedIn, and iMessage using absolute HTTPS image URLs, fast cached Edge ImageResponse Satori cards, and bot user-agent verification.",
+      "tags": [
+        "opengraph",
+        "social-cards",
+        "twitter-cards",
+        "satori",
+        "imageresponse",
+        "seo-metadata",
+        "telegram-preview"
+      ],
+      "globs": [
+        "app/**/opengraph-image.*",
+        "app/api/og/**/route.tsx",
+        "app/**/layout.tsx",
+        "app/**/page.tsx"
+      ],
+      "lines": 159,
+      "bytes": 7803,
+      "estTokens": 2053,
+      "sha256": "6f2991e8244423c011a067912c5e8b0bd29cceec43249cbbabb900d21c174468",
+      "pageUrl": "https://makpromak.github.io/skills/og-social-cards-metadata/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/og-social-cards-metadata/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/04-seo-geo-growth/og-social-cards-metadata/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- og-social-cards-metadata"
+    },
+    {
+      "slug": "technical-seo-jsonld-schema",
+      "title": "Technical SEO & Unified `@graph` JSON-LD Schema",
+      "category": "04-seo-geo-growth",
+      "categoryTitle": "GEO (AI Search), Technical SEO & Conversion",
+      "version": "1.0.0",
+      "description": "Implement lossless technical SEO with unified @graph JSON-LD structured data, stable @id entity cross-references, XSS-safe SSR serialization, self-referencing canonicals, bidirectional x-default hreflang, and truthful XML sitemap lastmod hygiene.",
+      "tags": [
+        "technical-seo",
+        "json-ld",
+        "schema-org",
+        "structured-data",
+        "canonical",
+        "sitemap",
+        "hreflang"
+      ],
+      "globs": [
+        "app/**/page.tsx",
+        "app/**/layout.tsx",
+        "app/sitemap.ts",
+        "src/lib/seo/**/*.ts"
+      ],
+      "lines": 168,
+      "bytes": 7962,
+      "estTokens": 2095,
+      "sha256": "2af3fc714a63bea0cb05c89a54bcebe23c18c528335b67e726a16945637c19f4",
+      "pageUrl": "https://makpromak.github.io/skills/technical-seo-jsonld-schema/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/technical-seo-jsonld-schema/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/04-seo-geo-growth/technical-seo-jsonld-schema/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- technical-seo-jsonld-schema"
+    },
+    {
+      "slug": "fastapi-async-production",
+      "title": "Production FastAPI & Pydantic v2 Async Architecture",
+      "category": "05-backend-api-data",
+      "categoryTitle": "Postgres, Supabase RLS, FastAPI, ORMs & Queues",
+      "version": "1.0.0",
+      "description": "Build high-concurrency FastAPI and Pydantic v2 backends without event-loop stalls, connection leaks, or loose payload parsing. Use when writing async Python APIs, managing httpx/asyncpg pools via lifespan, or standardizing RFC 9457 errors.",
+      "tags": [
+        "fastapi",
+        "python",
+        "pydantic-v2",
+        "asyncio",
+        "asyncpg",
+        "httpx",
+        "rfc9457"
+      ],
+      "globs": [
+        "**/*.py",
+        "**/pyproject.toml"
+      ],
+      "lines": 168,
+      "bytes": 8447,
+      "estTokens": 2223,
+      "sha256": "d3820c9bfb218c2dc7bf15b61efa6f1779ba6c635e989d2607ce3cf047de5f5f",
+      "pageUrl": "https://makpromak.github.io/skills/fastapi-async-production/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/fastapi-async-production/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/05-backend-api-data/fastapi-async-production/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- fastapi-async-production"
+    },
+    {
+      "slug": "postgres-schema-indexing",
+      "title": "PostgreSQL 16/17 Schema, Indexing & Zero-Downtime Migrations",
+      "category": "05-backend-api-data",
+      "categoryTitle": "Postgres, Supabase RLS, FastAPI, ORMs & Queues",
+      "version": "1.0.0",
+      "description": "Design high-throughput PostgreSQL 16/17 schemas, composite B-Tree/GIN/partial/covering indexes, and zero-downtime migrations. Use when writing SQL schemas, tuning slow queries, indexing foreign keys, or preventing table locks.",
+      "tags": [
+        "postgresql",
+        "sql",
+        "indexing",
+        "migrations",
+        "query-tuning",
+        "database-architecture",
+        "zero-downtime"
+      ],
+      "globs": [
+        "**/*.sql",
+        "**/migrations/**",
+        "**/schema.prisma",
+        "**/drizzle/**/*.ts",
+        "**/alembic/**/*.py"
+      ],
+      "lines": 121,
+      "bytes": 7270,
+      "estTokens": 1913,
+      "sha256": "03dd4e3f7f0a3581f4446dbfb2c6f59a1f30a9d11ed0391ba299de6eaedb5854",
+      "pageUrl": "https://makpromak.github.io/skills/postgres-schema-indexing/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/postgres-schema-indexing/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/05-backend-api-data/postgres-schema-indexing/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- postgres-schema-indexing"
+    },
+    {
+      "slug": "prisma-drizzle-query-tuning",
+      "title": "Prisma & Drizzle ORM Query Tuning & Connection Pooling",
+      "category": "05-backend-api-data",
+      "categoryTitle": "Postgres, Supabase RLS, FastAPI, ORMs & Queues",
+      "version": "1.0.0",
+      "description": "Eliminate N+1 loops, wide SELECT * hydration, slow OFFSET pagination, transaction lock contention, and serverless pool exhaustion in Prisma and Drizzle ORM. Use when writing TypeScript database queries or scaling pooled Postgres.",
+      "tags": [
+        "prisma",
+        "drizzle-orm",
+        "typescript",
+        "postgresql",
+        "query-optimization",
+        "pgbouncer",
+        "pagination"
+      ],
+      "globs": [
+        "**/schema.prisma",
+        "**/drizzle/**/*.ts",
+        "**/db/**/*.ts",
+        "**/repositories/**/*.ts",
+        "**/*.ts"
+      ],
+      "lines": 137,
+      "bytes": 7388,
+      "estTokens": 1944,
+      "sha256": "4c65f363fc9fb185c892bbc36f5de2b016121ebd5cbc655e1f99e4cacbdf2792",
+      "pageUrl": "https://makpromak.github.io/skills/prisma-drizzle-query-tuning/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/prisma-drizzle-query-tuning/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/05-backend-api-data/prisma-drizzle-query-tuning/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- prisma-drizzle-query-tuning"
+    },
+    {
+      "slug": "redis-bullmq-idempotent-workers",
+      "title": "Redis & BullMQ Idempotent Background Workers",
+      "category": "05-backend-api-data",
+      "categoryTitle": "Postgres, Supabase RLS, FastAPI, ORMs & Queues",
+      "version": "1.0.0",
+      "description": "Engineer crash-safe, at-least-once background job queues with Redis, BullMQ, and Celery. Use when processing async webhooks, emails, billing tasks, distributed locks, exponential backoff retries, or graceful container shutdowns.",
+      "tags": [
+        "redis",
+        "bullmq",
+        "queues",
+        "idempotency",
+        "distributed-locks",
+        "background-workers",
+        "reliability"
+      ],
+      "globs": [
+        "**/workers/**/*.ts",
+        "**/queues/**/*.ts",
+        "**/jobs/**/*.ts",
+        "**/tasks/**/*.py"
+      ],
+      "lines": 166,
+      "bytes": 8031,
+      "estTokens": 2113,
+      "sha256": "307e9420a82b6e34ff22edffbe75cb170ed08b779d639305a46fd2a9d42271f6",
+      "pageUrl": "https://makpromak.github.io/skills/redis-bullmq-idempotent-workers/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/redis-bullmq-idempotent-workers/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/05-backend-api-data/redis-bullmq-idempotent-workers/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- redis-bullmq-idempotent-workers"
+    },
+    {
+      "slug": "supabase-rls-auth-architect",
+      "title": "Supabase RLS Performance & SSR Auth Architecture",
+      "category": "05-backend-api-data",
+      "categoryTitle": "Postgres, Supabase RLS, FastAPI, ORMs & Queues",
+      "version": "1.0.0",
+      "description": "Architect high-performance Supabase Row-Level Security (RLS) policies, hardened SECURITY DEFINER helpers, and SSR cookie authentication. Use when configuring Supabase tables, fixing slow RLS policies, or wiring Next.js SSR auth.",
+      "tags": [
+        "supabase",
+        "rls",
+        "postgresql",
+        "authentication",
+        "multi-tenant",
+        "ssr",
+        "nextjs"
+      ],
+      "globs": [
+        "**/supabase/**/*.sql",
+        "**/migrations/**/*.sql",
+        "**/lib/supabase/**/*.ts",
+        "**/middleware.ts",
+        "**/proxy.ts"
+      ],
+      "lines": 156,
+      "bytes": 8113,
+      "estTokens": 2135,
+      "sha256": "c6f3673f64880dde353c19aa557f92a26096275ecb9944492c8924b341464cdf",
+      "pageUrl": "https://makpromak.github.io/skills/supabase-rls-auth-architect/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/supabase-rls-auth-architect/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/05-backend-api-data/supabase-rls-auth-architect/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- supabase-rls-auth-architect"
+    },
+    {
+      "slug": "ai-agent-mcp-security-audit",
+      "title": "AI Coding Agent & MCP Stack Security Audit",
+      "category": "06-security-auth-payments",
+      "categoryTitle": "Agent Security, Passkeys/OAuth, Stripe & OWASP",
+      "version": "1.0.0",
+      "description": "Audit AI coding agents, SKILL.md/CLAUDE.md/.mdc rule files, and MCP server configs against hidden Unicode prompt injection, unpinned npx packages, overly broad filesystem roots, Docker Sandbox proxy leaks, and CI SARIF violations.",
+      "tags": [
+        "ai-security",
+        "mcp",
+        "prompt-injection",
+        "supply-chain",
+        "sarif",
+        "coding-agents",
+        "devsecops"
+      ],
+      "globs": [
+        "**/SKILL.md",
+        "**/CLAUDE.md",
+        "**/AGENTS.md",
+        "**/.cursor/rules/*.mdc",
+        "**/mcp*.json",
+        "**/.mcp.json"
+      ],
+      "lines": 120,
+      "bytes": 7039,
+      "estTokens": 1852,
+      "sha256": "c78f907b8af7a47693691270e4d459d2971a582a1e2e649e57ae42d863fce24d",
+      "pageUrl": "https://makpromak.github.io/skills/ai-agent-mcp-security-audit/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/ai-agent-mcp-security-audit/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/06-security-auth-payments/ai-agent-mcp-security-audit/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- ai-agent-mcp-security-audit"
+    },
+    {
+      "slug": "oauth2-passkeys-session-auth",
+      "title": "OAuth 2.1 PKCE, WebAuthn Passkeys & Hardened Session Auth",
+      "category": "06-security-auth-payments",
+      "categoryTitle": "Agent Security, Passkeys/OAuth, Stripe & OWASP",
+      "version": "1.0.0",
+      "description": "Implement production WebAuthn Passkeys, OAuth 2.1 PKCE flows, opaque HttpOnly database/Redis sessions, refresh-token family rotation, and Origin CSRF checks with Better Auth or Auth.js. Use when building login, sessions, or token refresh.",
+      "tags": [
+        "authentication",
+        "oauth2",
+        "pkce",
+        "passkeys",
+        "webauthn",
+        "sessions",
+        "csrf"
+      ],
+      "globs": [
+        "**/auth/**/*.ts",
+        "**/api/auth/**/*.ts",
+        "**/middleware.ts",
+        "**/session*.ts"
+      ],
+      "lines": 140,
+      "bytes": 7609,
+      "estTokens": 2002,
+      "sha256": "b50b46cb90753cceeb3381d39f80ea3f32481ce7aff422dedb7c7123bf2b4c83",
+      "pageUrl": "https://makpromak.github.io/skills/oauth2-passkeys-session-auth/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/oauth2-passkeys-session-auth/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/06-security-auth-payments/oauth2-passkeys-session-auth/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- oauth2-passkeys-session-auth"
+    },
+    {
+      "slug": "owasp-api-rate-limiting",
+      "title": "OWASP API Hardening, Rate Limiting & SSRF Defense",
+      "category": "06-security-auth-payments",
+      "categoryTitle": "Agent Security, Passkeys/OAuth, Stripe & OWASP",
+      "version": "1.0.0",
+      "description": "Harden public HTTP APIs against abuse, SSRF, DNS rebinding, mass assignment, and permissive CORS. Use when adding Redis sliding-window rate limits, fetching user-supplied URLs, validating DTOs, or setting CSP nonces.",
+      "tags": [
+        "owasp",
+        "rate-limiting",
+        "ssrf",
+        "api-security",
+        "cors",
+        "csp",
+        "redis"
+      ],
+      "globs": [
+        "**/api/**/*.ts",
+        "**/middleware.ts",
+        "**/security/**/*.ts",
+        "**/routes/**/*.py"
+      ],
+      "lines": 162,
+      "bytes": 8162,
+      "estTokens": 2148,
+      "sha256": "1d8e2d5595cbd11f91e92dcd5f7b89c27ee5204465bed7064b998290a193c793",
+      "pageUrl": "https://makpromak.github.io/skills/owasp-api-rate-limiting/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/owasp-api-rate-limiting/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/06-security-auth-payments/owasp-api-rate-limiting/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- owasp-api-rate-limiting"
+    },
+    {
+      "slug": "secrets-env-supply-chain",
+      "title": "Zero-Leak Secrets, Env Validation & Supply-Chain Hardening",
+      "category": "06-security-auth-payments",
+      "categoryTitle": "Agent Security, Passkeys/OAuth, Stripe & OWASP",
+      "version": "1.0.0",
+      "description": "Eliminate secret leaks, misconfigured environment variables, static CI cloud keys, and npm/PyPI supply-chain attacks. Use when wiring Zod/Pydantic startup env validation, separating client/server env modules, configuring OIDC, or locking dependencies.",
+      "tags": [
+        "secrets",
+        "environment-variables",
+        "supply-chain",
+        "oidc",
+        "zod",
+        "ci-security",
+        "devsecops"
+      ],
+      "globs": [
+        "**/env.ts",
+        "**/config.py",
+        "**/.gitignore",
+        "**/.github/workflows/*.yml",
+        "**/package.json"
+      ],
+      "lines": 125,
+      "bytes": 7148,
+      "estTokens": 1881,
+      "sha256": "90d8b3848b4c6bc01605f25b037be50cbd9b6d9b839a5bed6d95acfe48f4ebd3",
+      "pageUrl": "https://makpromak.github.io/skills/secrets-env-supply-chain/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/secrets-env-supply-chain/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/06-security-auth-payments/secrets-env-supply-chain/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- secrets-env-supply-chain"
+    },
+    {
+      "slug": "stripe-webhooks-idempotent-billing",
+      "title": "Stripe Webhooks & Idempotent Subscription Billing",
+      "category": "06-security-auth-payments",
+      "categoryTitle": "Agent Security, Passkeys/OAuth, Stripe & OWASP",
+      "version": "1.0.0",
+      "description": "Build bulletproof Stripe Checkout, Subscriptions, and webhook consumers with raw-body signature verification, atomic event_id deduplication, out-of-order state reconciliation, and server-side price entitlements.",
+      "tags": [
+        "stripe",
+        "webhooks",
+        "billing",
+        "subscriptions",
+        "idempotency",
+        "payments",
+        "saas"
+      ],
+      "globs": [
+        "**/webhooks/stripe/**/*.ts",
+        "**/billing/**/*.ts",
+        "**/stripe/**/*.ts",
+        "**/payments/**/*.py"
+      ],
+      "lines": 169,
+      "bytes": 9358,
+      "estTokens": 2463,
+      "sha256": "764d5664df7c756a5c756e2c8373249fa61821d774db92498de2a10b2c892a91",
+      "pageUrl": "https://makpromak.github.io/skills/stripe-webhooks-idempotent-billing/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/stripe-webhooks-idempotent-billing/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/06-security-auth-payments/stripe-webhooks-idempotent-billing/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- stripe-webhooks-idempotent-billing"
+    },
+    {
+      "slug": "memory-leak-cpu-profiler",
+      "title": "Node.js & Browser Memory Leak and CPU Profiler",
+      "category": "07-testing-qa-debugging",
+      "categoryTitle": "Playwright E2E, Vitest, WCAG A11y & Profiling",
+      "version": "1.0.0",
+      "description": "Diagnose Node.js and browser memory leaks and CPU event-loop stalls using 3-snapshot heap diffs, listener and cache lifecycle audits, detached DOM inspection, and V8 --cpu-prof flamegraph analysis.",
+      "tags": [
+        "memory-leak",
+        "profiling",
+        "nodejs",
+        "v8-heap",
+        "flamegraph",
+        "performance"
+      ],
+      "globs": [
+        "**/*.ts",
+        "**/*.tsx",
+        "**/*.js",
+        "**/*.mjs"
+      ],
+      "lines": 149,
+      "bytes": 8755,
+      "estTokens": 2304,
+      "sha256": "c54523a8290738966842a9da3afa2cf5b920ca48a2339a3ee6502564635310b3",
+      "pageUrl": "https://makpromak.github.io/skills/memory-leak-cpu-profiler/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/memory-leak-cpu-profiler/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/07-testing-qa-debugging/memory-leak-cpu-profiler/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- memory-leak-cpu-profiler"
+    },
+    {
+      "slug": "playwright-e2e-flake-free",
+      "title": "Flake-Free Playwright E2E Engineering",
+      "category": "07-testing-qa-debugging",
+      "categoryTitle": "Playwright E2E, Vitest, WCAG A11y & Profiling",
+      "version": "1.0.0",
+      "description": "Write zero-flake Playwright E2E tests using accessible role/label locators, web-first auto-retrying assertions, shared storageState auth projects, per-worker data isolation, and CI trace artifacts.",
+      "tags": [
+        "playwright",
+        "e2e-testing",
+        "flaky-tests",
+        "qa-automation",
+        "typescript",
+        "ci-cd"
+      ],
+      "globs": [
+        "playwright.config.ts",
+        "playwright.config.mjs",
+        "e2e/**/*.ts",
+        "tests/**/*.spec.ts"
+      ],
+      "lines": 157,
+      "bytes": 7913,
+      "estTokens": 2082,
+      "sha256": "6f3775443607f061fd6a81e1aff252bcdffe0debebebf13baa9192a27bb77589",
+      "pageUrl": "https://makpromak.github.io/skills/playwright-e2e-flake-free/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/playwright-e2e-flake-free/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/07-testing-qa-debugging/playwright-e2e-flake-free/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- playwright-e2e-flake-free"
+    },
+    {
+      "slug": "root-cause-systematic-debugger",
+      "title": "4-Phase Systematic Root-Cause Debugger",
+      "category": "07-testing-qa-debugging",
+      "categoryTitle": "Playwright E2E, Vitest, WCAG A11y & Profiling",
+      "version": "1.0.0",
+      "description": "Execute a strict 4-phase scientific debugging protocol: deterministic reproduction, data-flow and git-bisect fault isolation, single-hypothesis verification, and test-first root-cause fixes without shotgun patching.",
+      "tags": [
+        "debugging",
+        "root-cause-analysis",
+        "git-bisect",
+        "regression-testing",
+        "incident-response",
+        "reliability"
+      ],
+      "globs": [
+        "**/*.ts",
+        "**/*.tsx",
+        "**/*.js",
+        "**/*.py",
+        "**/*.go",
+        "**/*.rs"
+      ],
+      "lines": 124,
+      "bytes": 7536,
+      "estTokens": 1983,
+      "sha256": "e43119a013758207a2a7171a534a0d81aee1009438fb3683ab29f4775530cb1f",
+      "pageUrl": "https://makpromak.github.io/skills/root-cause-systematic-debugger/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/root-cause-systematic-debugger/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/07-testing-qa-debugging/root-cause-systematic-debugger/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- root-cause-systematic-debugger"
+    },
+    {
+      "slug": "vitest-contract-testing",
+      "title": "Vitest & API Contract Testing Architecture",
+      "category": "07-testing-qa-debugging",
+      "categoryTitle": "Playwright E2E, Vitest, WCAG A11y & Profiling",
+      "version": "1.0.0",
+      "description": "Build high-signal Vitest and pytest unit and API contract suites with shared Zod/OpenAPI boundary schemas, transactional Postgres rollback fixtures, deterministic fake timers, and error-branch coverage.",
+      "tags": [
+        "vitest",
+        "contract-testing",
+        "zod",
+        "openapi",
+        "pytest",
+        "unit-testing"
+      ],
+      "globs": [
+        "vitest.config.ts",
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "tests/**/*.py"
+      ],
+      "lines": 151,
+      "bytes": 8077,
+      "estTokens": 2126,
+      "sha256": "a61f35595731d2df351827806fc63248aec3e46bc5474982ffa7e4542cb807b8",
+      "pageUrl": "https://makpromak.github.io/skills/vitest-contract-testing/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/vitest-contract-testing/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/07-testing-qa-debugging/vitest-contract-testing/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- vitest-contract-testing"
+    },
+    {
+      "slug": "wcag-a11y-keyboard-audit",
+      "title": "WCAG 2.2 AA Accessibility & Keyboard Engineering",
+      "category": "07-testing-qa-debugging",
+      "categoryTitle": "Playwright E2E, Vitest, WCAG A11y & Profiling",
+      "version": "1.0.0",
+      "description": "Enforce WCAG 2.2 AA accessibility across web UIs: semantic controls, modal focus trapping and restoration, roving tabindex widgets, polite aria-live announcements, contrast/target sizing, and axe-core CI gates.",
+      "tags": [
+        "accessibility",
+        "wcag-2-2",
+        "a11y",
+        "aria",
+        "keyboard-navigation",
+        "axe-core"
+      ],
+      "globs": [
+        "**/*.tsx",
+        "**/*.jsx",
+        "**/*.vue",
+        "**/*.svelte",
+        "**/*.css",
+        "e2e/**/*.spec.ts"
+      ],
+      "lines": 170,
+      "bytes": 8972,
+      "estTokens": 2361,
+      "sha256": "d92d06ec3846d6a9f780c3c532db3303718a3caa40e50e8dbb03c10c41941bf9",
+      "pageUrl": "https://makpromak.github.io/skills/wcag-a11y-keyboard-audit/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/wcag-a11y-keyboard-audit/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/07-testing-qa-debugging/wcag-a11y-keyboard-audit/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- wcag-a11y-keyboard-audit"
+    },
+    {
+      "slug": "cloudflare-workers-edge-stack",
+      "title": "Cloudflare Workers, D1, KV, R2 & Durable Objects",
+      "category": "08-devops-cloud-containers",
+      "categoryTitle": "Docker, GitHub Actions, Cloudflare, VPS & OTel",
+      "version": "1.0.0",
+      "description": "Architect resilient Cloudflare Workers, D1, KV, R2, and Durable Objects: stream bodies under the 128MB isolate limit, offload telemetry via ctx.waitUntil, ban mutable module globals, batch D1 queries, and coordinate state.",
+      "tags": [
+        "cloudflare-workers",
+        "edge-computing",
+        "d1-sqlite",
+        "durable-objects",
+        "r2-storage",
+        "serverless"
+      ],
+      "globs": [
+        "wrangler.toml",
+        "wrangler.jsonc",
+        "src/index.ts",
+        "workers/**/*.ts",
+        "functions/**/*.ts"
+      ],
+      "lines": 147,
+      "bytes": 8627,
+      "estTokens": 2270,
+      "sha256": "36ea20ba0271f6b31e9cc06c3a5a2cd4aa85dd3b3a2f478aa2ad21c9cbc5a7b0",
+      "pageUrl": "https://makpromak.github.io/skills/cloudflare-workers-edge-stack/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/cloudflare-workers-edge-stack/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/08-devops-cloud-containers/cloudflare-workers-edge-stack/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- cloudflare-workers-edge-stack"
+    },
+    {
+      "slug": "docker-multistage-hardening",
+      "title": "Hardened Multi-Stage Dockerfiles",
+      "category": "08-devops-cloud-containers",
+      "categoryTitle": "Docker, GitHub Actions, Cloudflare, VPS & OTel",
+      "version": "1.0.0",
+      "description": "Author hardened multi-stage Dockerfiles with BuildKit dependency cache mounts, slim or distroless runtime images under 80MB, non-root UID 10001 execution, tini + exec-form SIGTERM handling, and strict .dockerignore.",
+      "tags": [
+        "docker",
+        "containers",
+        "devsecops",
+        "buildkit",
+        "distroless",
+        "kubernetes"
+      ],
+      "globs": [
+        "**/Dockerfile",
+        "**/Dockerfile.*",
+        "**/.dockerignore",
+        "**/docker-compose*.yml"
+      ],
+      "lines": 141,
+      "bytes": 7491,
+      "estTokens": 1971,
+      "sha256": "47fd90940afbabcde2b4a9fa4211a241c9258a435de95cf7c896dcbaf33db630",
+      "pageUrl": "https://makpromak.github.io/skills/docker-multistage-hardening/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/docker-multistage-hardening/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/08-devops-cloud-containers/docker-multistage-hardening/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- docker-multistage-hardening"
+    },
+    {
+      "slug": "github-actions-cicd-security",
+      "title": "Hardened & Fast GitHub Actions CI/CD",
+      "category": "08-devops-cloud-containers",
+      "categoryTitle": "Docker, GitHub Actions, Cloudflare, VPS & OTel",
+      "version": "1.0.0",
+      "description": "Harden and accelerate GitHub Actions CI/CD pipelines with 40-char SHA action pinning, least-privilege permissions, env-bound untrusted input against RCE injection, safe PR triggers, concurrency cancellation, and OIDC.",
+      "tags": [
+        "github-actions",
+        "ci-cd",
+        "supply-chain-security",
+        "devsecops",
+        "oidc",
+        "automation"
+      ],
+      "globs": [
+        ".github/workflows/*.yml",
+        ".github/workflows/*.yaml",
+        ".github/actions/**/*.yml"
+      ],
+      "lines": 147,
+      "bytes": 7274,
+      "estTokens": 1914,
+      "sha256": "1451b33c696bcd01f51cb3c7df20d3bed6eb1ceddd8d11bf6f2fb1354c9e20e2",
+      "pageUrl": "https://makpromak.github.io/skills/github-actions-cicd-security/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/github-actions-cicd-security/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/08-devops-cloud-containers/github-actions-cicd-security/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- github-actions-cicd-security"
+    },
+    {
+      "slug": "opentelemetry-structured-observability",
+      "title": "OpenTelemetry & Structured Observability",
+      "category": "08-devops-cloud-containers",
+      "categoryTitle": "Docker, GitHub Actions, Cloudflare, VPS & OTel",
+      "version": "1.0.0",
+      "description": "Instrument production services with OpenTelemetry traces, W3C traceparent context propagation across HTTP and queues, PII-redacted JSON logs correlated by trace_id, bounded-cardinality metrics, and SLO burn-rate alerts.",
+      "tags": [
+        "opentelemetry",
+        "observability",
+        "structured-logging",
+        "prometheus",
+        "distributed-tracing",
+        "sre"
+      ],
+      "globs": [
+        "**/instrumentation.ts",
+        "**/telemetry.ts",
+        "**/logger.ts",
+        "**/otel*.yml",
+        "**/*.ts"
+      ],
+      "lines": 168,
+      "bytes": 8779,
+      "estTokens": 2310,
+      "sha256": "7fde1924c11659a9858a0d3c7512022024f08a10e7af6c58d6d26f684c491bed",
+      "pageUrl": "https://makpromak.github.io/skills/opentelemetry-structured-observability/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/opentelemetry-structured-observability/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/08-devops-cloud-containers/opentelemetry-structured-observability/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- opentelemetry-structured-observability"
+    },
+    {
+      "slug": "vps-caddy-systemd-zero-downtime",
+      "title": "Zero-Downtime Linux VPS: Caddy 2, Systemd & Atomic Releases",
+      "category": "08-devops-cloud-containers",
+      "categoryTitle": "Docker, GitHub Actions, Cloudflare, VPS & OTel",
+      "version": "1.0.0",
+      "description": "Deploy zero-downtime self-hosted Linux services on $5-$20 VPS instances using Caddy 2 automatic HTTPS and active health checks, hardened systemd units, atomic symlink releases, UFW/SSH lockdown, and verified Restic backups.",
+      "tags": [
+        "vps",
+        "caddy",
+        "systemd",
+        "linux-hardening",
+        "zero-downtime",
+        "backups"
+      ],
+      "globs": [
+        "**/Caddyfile",
+        "**/*.service",
+        "deploy/**/*.sh",
+        "ops/**/*.sh",
+        "infra/**/*.sh"
+      ],
+      "lines": 163,
+      "bytes": 7769,
+      "estTokens": 2044,
+      "sha256": "56a104408cda18332aa78075b4d4dc79cacda5edfec363ca83d884502d2d5140",
+      "pageUrl": "https://makpromak.github.io/skills/vps-caddy-systemd-zero-downtime/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/vps-caddy-systemd-zero-downtime/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/08-devops-cloud-containers/vps-caddy-systemd-zero-downtime/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- vps-caddy-systemd-zero-downtime"
+    },
+    {
+      "slug": "ffmpeg-videotoolbox-audio-lufs",
+      "title": "Hardware-Accelerated FFmpeg & EBU R128 Audio Mastering",
+      "category": "09-media-video-graphics",
+      "categoryTitle": "Remotion 4, FFmpeg GPU, Three.js, SVG & CDP",
+      "version": "1.0.0",
+      "description": "Use when encoding video, mastering audio, or orchestrating FFmpeg and Remotion renders on Apple Silicon. Enforces h264_videotoolbox hardware flags, live CPU/GPU concurrency scaling, 2-pass linear -14 LUFS loudnorm, and 40ms qsin micro-fades.",
+      "tags": [
+        "ffmpeg",
+        "videotoolbox",
+        "apple-silicon",
+        "ebu-r128",
+        "lufs",
+        "audio-mastering"
+      ],
+      "globs": [
+        "**/*.sh",
+        "**/*.mjs",
+        "**/*.ts",
+        "**/*.py"
+      ],
+      "lines": 131,
+      "bytes": 7336,
+      "estTokens": 1931,
+      "sha256": "5e0ef2e51c2e8e28bed25dee8b3d0dfee2c045666b7e8a5390e5dcb3b3178fc4",
+      "pageUrl": "https://makpromak.github.io/skills/ffmpeg-videotoolbox-audio-lufs/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/ffmpeg-videotoolbox-audio-lufs/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/09-media-video-graphics/ffmpeg-videotoolbox-audio-lufs/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- ffmpeg-videotoolbox-audio-lufs"
+    },
+    {
+      "slug": "headless-chrome-cdp-extraction",
+      "title": "Pixel-Accurate Headless Chrome & CDP Visual Harvesting",
+      "category": "09-media-video-graphics",
+      "categoryTitle": "Remotion 4, FFmpeg GPU, Three.js, SVG & CDP",
+      "version": "1.0.0",
+      "description": "Use when capturing pixel-accurate headless Chrome or Playwright CDP screenshots, DOM bounding boxes, or structured web data. Enforces zoomed media box projection, font/network readiness gates, non-destructive banner hiding, and polite concurrency.",
+      "tags": [
+        "playwright",
+        "chrome-cdp",
+        "headless-browser",
+        "visual-harvesting",
+        "bounding-box",
+        "web-extraction"
+      ],
+      "globs": [
+        "**/*.ts",
+        "**/*.mjs",
+        "**/*.js"
+      ],
+      "lines": 168,
+      "bytes": 7784,
+      "estTokens": 2048,
+      "sha256": "c7337e3b03cdc667096ae94fe463909ade7fc7b22a96f12b74a7320e85aa4cb4",
+      "pageUrl": "https://makpromak.github.io/skills/headless-chrome-cdp-extraction/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/headless-chrome-cdp-extraction/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/09-media-video-graphics/headless-chrome-cdp-extraction/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- headless-chrome-cdp-extraction"
+    },
+    {
+      "slug": "remotion-programmatic-video",
+      "title": "Remotion 4 Programmatic Video Engineering",
+      "category": "09-media-video-graphics",
+      "categoryTitle": "Remotion 4, FFmpeg GPU, Three.js, SVG & CDP",
+      "version": "1.0.0",
+      "description": "Use when building or debugging Remotion 4 programmatic React videos. Enforces frame-deterministic spring/interpolate motion, zero-flash sequence cuts, safe frame-0 GPU clipPaths, smart KPI odometers, and seam-frame QA.",
+      "tags": [
+        "remotion",
+        "programmatic-video",
+        "react-video",
+        "motion-graphics",
+        "webgl",
+        "video-qa"
+      ],
+      "globs": [
+        "**/*.tsx",
+        "**/*.ts",
+        "**/remotion.config.*"
+      ],
+      "lines": 150,
+      "bytes": 7597,
+      "estTokens": 1999,
+      "sha256": "d2cd9b031e66c4a61bb1f40a6777cd762181883e9a714bdf9ed02aee9c9a6530",
+      "pageUrl": "https://makpromak.github.io/skills/remotion-programmatic-video/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/remotion-programmatic-video/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/09-media-video-graphics/remotion-programmatic-video/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- remotion-programmatic-video"
+    },
+    {
+      "slug": "svg-canvas-dataviz-engineering",
+      "title": "High-Precision SVG & HTML5 Canvas Data Visualization",
+      "category": "09-media-video-graphics",
+      "categoryTitle": "Remotion 4, FFmpeg GPU, Three.js, SVG & CDP",
+      "version": "1.0.0",
+      "description": "Use when building SVG or HTML5 Canvas charts, interactive dashboards, or animated infographics. Enforces HiDPI devicePixelRatio canvas scaling, ResizeObserver responsiveness, pathLength=1 choreography, tabular-nums axes, clamped tooltips, and WCAG fallbacks.",
+      "tags": [
+        "dataviz",
+        "svg",
+        "html5-canvas",
+        "charts",
+        "accessibility",
+        "hidpi"
+      ],
+      "globs": [
+        "**/*.tsx",
+        "**/*.ts",
+        "**/*.css"
+      ],
+      "lines": 170,
+      "bytes": 8021,
+      "estTokens": 2111,
+      "sha256": "4d230a38514a5992d4a89f90ec64fd4c332ba46919bed8d91c3beab2be97d538",
+      "pageUrl": "https://makpromak.github.io/skills/svg-canvas-dataviz-engineering/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/svg-canvas-dataviz-engineering/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/09-media-video-graphics/svg-canvas-dataviz-engineering/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- svg-canvas-dataviz-engineering"
+    },
+    {
+      "slug": "threejs-r3f-shader-perf",
+      "title": "Smooth 60fps Three.js, React Three Fiber & GLSL Shaders",
+      "category": "09-media-video-graphics",
+      "categoryTitle": "Remotion 4, FFmpeg GPU, Three.js, SVG & CDP",
+      "version": "1.0.0",
+      "description": "Use when building Three.js, React Three Fiber (@react-three/fiber), or custom GLSL shader scenes. Enforces zero-React-re-render useFrame mutations, InstancedMesh batching, DPR clamping, explicit VRAM disposal, and anti-aliased shaders.",
+      "tags": [
+        "threejs",
+        "react-three-fiber",
+        "webgl",
+        "glsl-shaders",
+        "60fps",
+        "gpu-performance"
+      ],
+      "globs": [
+        "**/*.tsx",
+        "**/*.ts",
+        "**/*.glsl",
+        "**/*.vert",
+        "**/*.frag"
+      ],
+      "lines": 170,
+      "bytes": 7507,
+      "estTokens": 1976,
+      "sha256": "e597382a55d6145e466a0ac991252a1945e5d8289a2e739612441ee16b42f906",
+      "pageUrl": "https://makpromak.github.io/skills/threejs-r3f-shader-perf/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/threejs-r3f-shader-perf/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/09-media-video-graphics/threejs-r3f-shader-perf/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- threejs-r3f-shader-perf"
+    },
+    {
+      "slug": "monorepo-turborepo-pnpm",
+      "title": "Scalable TypeScript Monorepos with `pnpm` & Turborepo",
+      "category": "10-architecture-dx-oss",
+      "categoryTitle": "Strict TypeScript, Python uv, CLIs, Monorepos & OSS SEO",
+      "version": "1.0.0",
+      "description": "Use when architecting or scaling TypeScript monorepos with pnpm workspaces and Turborepo. Enforces strict package.json exports boundaries, JIT vs compiled package patterns, env-safe turbo.json cache hashing, affected-only CI, and Changesets.",
+      "tags": [
+        "monorepo",
+        "turborepo",
+        "pnpm",
+        "workspaces",
+        "typescript",
+        "changesets"
+      ],
+      "globs": [
+        "**/pnpm-workspace.yaml",
+        "**/turbo.json",
+        "**/package.json"
+      ],
+      "lines": 123,
+      "bytes": 5931,
+      "estTokens": 1561,
+      "sha256": "4256e57ed2884e37bbd6da55dcfaf8987a16bfe0f3c5f956ebde996375dcea4f",
+      "pageUrl": "https://makpromak.github.io/skills/monorepo-turborepo-pnpm/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/monorepo-turborepo-pnpm/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/10-architecture-dx-oss/monorepo-turborepo-pnpm/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- monorepo-turborepo-pnpm"
+    },
+    {
+      "slug": "open-source-github-seo-launch",
+      "title": "Engineering Open-Source Repositories for GitHub Search, SEO & AI GEO",
+      "category": "10-architecture-dx-oss",
+      "categoryTitle": "Strict TypeScript, Python uv, CLIs, Monorepos & OSS SEO",
+      "version": "1.0.0",
+      "description": "Use when launching, documenting, or optimizing open-source GitHub repositories for GitHub Search, Google SEO, and AI-agent GEO discovery. Enforces keyword-frontloaded metadata, 20/20 GitHub topics, 60-second quickstarts, llms.txt, and clean releases.",
+      "tags": [
+        "open-source",
+        "github-seo",
+        "geo",
+        "developer-marketing",
+        "llms-txt",
+        "documentation"
+      ],
+      "globs": [
+        "**/README.md",
+        "**/llms.txt",
+        "**/CONTRIBUTING.md",
+        "**/SECURITY.md"
+      ],
+      "lines": 123,
+      "bytes": 7241,
+      "estTokens": 1906,
+      "sha256": "66fec6e229b7bc142aea920583dd168e84661026a8d738638a28490db90a68df",
+      "pageUrl": "https://makpromak.github.io/skills/open-source-github-seo-launch/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/open-source-github-seo-launch/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/10-architecture-dx-oss/open-source-github-seo-launch/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- open-source-github-seo-launch"
+    },
+    {
+      "slug": "python-uv-ruff-modern-stack",
+      "title": "Modern Python 3.12+ Engineering with `uv`, `ruff` & Strict Typing",
+      "category": "10-architecture-dx-oss",
+      "categoryTitle": "Strict TypeScript, Python uv, CLIs, Monorepos & OSS SEO",
+      "version": "1.0.0",
+      "description": "Use when creating, packaging, or modernizing Python 3.12+ services, scripts, or libraries. Enforces uv lockfiles, PEP 723 inline script dependencies, ruff lint/format rules, strict pyright/mypy typing, slots dataclasses, and safe pathlib I/O.",
+      "tags": [
+        "python",
+        "uv",
+        "ruff",
+        "pep-723",
+        "pyright",
+        "modern-python"
+      ],
+      "globs": [
+        "**/*.py",
+        "**/pyproject.toml",
+        "**/uv.lock"
+      ],
+      "lines": 147,
+      "bytes": 6353,
+      "estTokens": 1672,
+      "sha256": "2cd6c9c93b4c5c9767fe7d24e0e87c92c42b4be378836ef16f00e74c6a70b980",
+      "pageUrl": "https://makpromak.github.io/skills/python-uv-ruff-modern-stack/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/python-uv-ruff-modern-stack/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/10-architecture-dx-oss/python-uv-ruff-modern-stack/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- python-uv-ruff-modern-stack"
+    },
+    {
+      "slug": "typescript-strict-architecture",
+      "title": "Strict TypeScript 5.7+ System Architecture",
+      "category": "10-architecture-dx-oss",
+      "categoryTitle": "Strict TypeScript, Python uv, CLIs, Monorepos & OSS SEO",
+      "version": "1.0.0",
+      "description": "Use when designing or refactoring TypeScript 5.7+ codebases. Enforces noUncheckedIndexedAccess, exactOptionalPropertyTypes, verbatimModuleSyntax, exhaustive discriminated unions, zero-cost branded IDs, satisfies configs, and unknown boundary parsing.",
+      "tags": [
+        "typescript",
+        "strict-typing",
+        "branded-types",
+        "discriminated-unions",
+        "type-safety",
+        "architecture"
+      ],
+      "globs": [
+        "**/*.ts",
+        "**/*.tsx",
+        "**/tsconfig*.json"
+      ],
+      "lines": 115,
+      "bytes": 6270,
+      "estTokens": 1650,
+      "sha256": "f5c083d73da71a24877782b991c0d010ce62f3fdb1eee2b9dc7233cab3c95376",
+      "pageUrl": "https://makpromak.github.io/skills/typescript-strict-architecture/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/typescript-strict-architecture/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/10-architecture-dx-oss/typescript-strict-architecture/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- typescript-strict-architecture"
+    },
+    {
+      "slug": "zero-dep-cli-tool-design",
+      "title": "Zero-Dependency, Sub-50ms Developer CLI Design",
+      "category": "10-architecture-dx-oss",
+      "categoryTitle": "Strict TypeScript, Python uv, CLIs, Monorepos & OSS SEO",
+      "version": "1.0.0",
+      "description": "Use when building fast (<50ms cold start) Node.js 20+ developer CLI tools. Enforces zero runtime dependencies, native util.parseArgs, NO_COLOR/TTY discipline, stdout-only JSON/SARIF payloads, stderr logging, and semantic POSIX exit codes.",
+      "tags": [
+        "cli",
+        "nodejs",
+        "developer-experience",
+        "zero-dependency",
+        "sarif",
+        "posix"
+      ],
+      "globs": [
+        "**/bin/**/*",
+        "**/*.mjs",
+        "**/*.ts",
+        "**/package.json"
+      ],
+      "lines": 167,
+      "bytes": 7704,
+      "estTokens": 2027,
+      "sha256": "eced8ff2fffd49944e025628a43cce4f49bcdde59cf1c298b7597173a32810c1",
+      "pageUrl": "https://makpromak.github.io/skills/zero-dep-cli-tool-design/",
+      "rawSkillUrl": "https://makpromak.github.io/skills/zero-dep-cli-tool-design/SKILL.md",
+      "githubRawUrl": "https://raw.githubusercontent.com/makpromak/agent-skills/main/skills/10-architecture-dx-oss/zero-dep-cli-tool-design/SKILL.md",
+      "installCmd": "curl -fsSL https://makpromak.github.io/install.sh | bash -s -- zero-dep-cli-tool-design"
+    }
+  ]
+}

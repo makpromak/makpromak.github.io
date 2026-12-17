@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stripe Webhooks &amp; Idempotent Subscription Billing — Claude Code, Cursor &amp; Codex Skill (stripe-webhooks-idempotent-billing) | Makary Pro</title>
+  <meta name="description" content="Build bulletproof Stripe Checkout, Subscriptions, and webhook consumers with raw-body signature verification, atomic event_id deduplication, out-of-order state reconciliation, and server-side price entitlements.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/stripe-webhooks-idempotent-billing/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/stripe-webhooks-idempotent-billing/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Stripe Webhooks &amp; Idempotent Subscription Billing — Production AI Agent Skill">
+  <meta property="og:description" content="Build bulletproof Stripe Checkout, Subscriptions, and webhook consumers with raw-body signature verification, atomic event_id deduplication, out-of-order state reconciliation, and server-side price entitlements.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/stripe-webhooks-idempotent-billing/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/stripe-webhooks-idempotent-billing/#skill","name":"Stripe Webhooks & Idempotent Subscription Billing (stripe-webhooks-idempotent-billing)","description":"Build bulletproof Stripe Checkout, Subscriptions, and webhook consumers with raw-body signature verification, atomic event_id deduplication, out-of-order state reconciliation, and server-side price entitlements.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/stripe-webhooks-idempotent-billing/","license":"https://opensource.org/licenses/MIT","keywords":"stripe, webhooks, billing, subscriptions, idempotency, payments, saas","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"Agent Security, Passkeys/OAuth, Stripe & OWASP","item":"https://makpromak.github.io/?cat=06-security-auth-payments"},{"@type":"ListItem","position":3,"name":"Stripe Webhooks & Idempotent Subscription Billing","item":"https://makpromak.github.io/skills/stripe-webhooks-idempotent-billing/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">06-security-auth-payments · v1.0.0 · ~2463 tokens</div>
+      <h1 id="stripe-webhooks-idempotent-subscription-billing">Stripe Webhooks &amp; Idempotent Subscription Billing</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<ul>
+<li>Implementing Stripe Checkout, Customer Portal, Subscriptions, usage-based meters, or one-time payment flows.</li>
+<li>Writing <code>/api/webhooks/stripe</code> ingestion routes in Next.js App Router, Express, Fastify, Hono, or FastAPI.</li>
+<li>Fixing webhook <code>No signatures found matching the expected signature</code> bugs, duplicate entitlement grants, or out-of-order subscription race conditions.</li>
+</ul>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ul>
+<li><strong>Parsing JSON before signature verification:</strong> Calling <code>await req.json()</code> and re-serializing <code>JSON.stringify(body)</code> alters key whitespace and breaks <code>stripe.webhooks.constructEvent()</code>, causing 100% signature failure—or worse, tempting developers to skip signature checks.</li>
+<li><strong>No <code>event.id</code> deduplication table:</strong> Stripe retries webhook deliveries for up to 72 hours on timeouts or network blips. Without an atomic <code>processed_stripe_events(event_id PRIMARY KEY)</code> insert, retries double-credit tokens, send duplicate welcome emails, or corrupt ledgers.</li>
+<li><strong>Assuming webhooks arrive in chronological order:</strong> <code>customer.subscription.updated</code> or <code>invoice.paid</code> routinely arrives <strong>before</strong> <code>checkout.session.completed</code>, and delayed retries can deliver an older <code>past_due</code> snapshot after a newer <code>active</code> event.</li>
+<li><strong>Trusting client-supplied prices or creating duplicate customers:</strong> Accepting <code>priceId</code> or <code>amount</code> directly from browser requests—or letting Checkout auto-create orphan Stripe Customers instead of binding one canonical <code>stripe_customer_id</code> per workspace—breaks billing integrity.</li>
+</ul>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-raw-bytes-signature-verification-atomic-event-id-deduplication-canonical-state-sync">1. Raw-Bytes Signature Verification, Atomic <code>event.id</code> Deduplication &amp; Canonical State Sync</h3>
+<p>Read untouched <code>await req.text()</code> bytes, claim <code>event.id</code> atomically via <code>ON CONFLICT DO NOTHING</code>, and reconcile subscriptions by fetching the authoritative latest subscription snapshot directly from Stripe (<code>stripe.subscriptions.retrieve</code>) rather than trusting potentially out-of-order event snapshots.</p>
+<div class="code-card"><div class="code-head"><span>typescript</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-typescript">import Stripe from &quot;stripe&quot;;
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: &quot;2025-02-24.acacia&quot; });
+
+// Prerequisite DDL: CREATE TABLE processed_stripe_events (event_id text PRIMARY KEY, event_type text NOT NULL, processed_at timestamptz NOT NULL DEFAULT now());
+
+export async function handleStripeWebhook(
+  req: Request,
+  repo: {
+    tryClaimEvent: (eventId: string, eventType: string) =&gt; Promise&lt;boolean&gt;;
+    unclaimFailedEvent: (eventId: string) =&gt; Promise&lt;void&gt;;
+    upsertWorkspaceSubscription: (data: {
+      stripeCustomerId: string;
+      subscriptionId: string;
+      status: Stripe.Subscription.Status;
+      priceId: string;
+      currentPeriodEnd: Date;
+      cancelAtPeriodEnd: boolean;
+    }) =&gt; Promise&lt;void&gt;;
+  }
+): Promise&lt;Response&gt; {
+  const signature = req.headers.get(&quot;stripe-signature&quot;);
+  if (!signature) return new Response(&quot;Missing stripe-signature header&quot;, { status: 400 });
+
+  // CRITICAL: Must pass untouched raw request body text/Buffer, never parsed JSON
+  const rawBody = await req.text();
+  let event: Stripe.Event;
+  try {
+    event = stripe.webhooks.constructEvent(rawBody, signature, process.env.STRIPE_WEBHOOK_SECRET!);
+  } catch {
+    return new Response(&quot;Webhook signature verification failed&quot;, { status: 400 });
+  }
+
+  // Atomic idempotency gate: INSERT ... ON CONFLICT (event_id) DO NOTHING
+  const isFirstDelivery = await repo.tryClaimEvent(event.id, event.type);
+  if (!isFirstDelivery) {
+    return Response.json({ received: true, deduplicated: true }, { status: 200 });
+  }
+
+  try {
+    const subId = extractSubscriptionId(event);
+    if (subId) {
+      // Defeat out-of-order webhook races by pulling canonical live state from Stripe
+      const liveSub = await stripe.subscriptions.retrieve(subId);
+      const customerId = typeof liveSub.customer === &quot;string&quot; ? liveSub.customer : liveSub.customer.id;
+      const primaryItem = liveSub.items.data[0];
+
+      await repo.upsertWorkspaceSubscription({
+        stripeCustomerId: customerId,
+        subscriptionId: liveSub.id,
+        status: liveSub.status,
+        priceId: primaryItem?.price.id ?? &quot;unknown&quot;,
+        currentPeriodEnd: new Date(liveSub.current_period_end * 1000),
+        cancelAtPeriodEnd: liveSub.cancel_at_period_end,
+      });
+    }
+    return Response.json({ received: true }, { status: 200 });
+  } catch (err) {
+    // Release claim on transient failure so Stripe's exponential retry re-processes cleanly
+    await repo.unclaimFailedEvent(event.id);
+    console.error(JSON.stringify({ event: &quot;stripe_webhook_failed&quot;, eventId: event.id, type: event.type }));
+    return new Response(&quot;Transient processing error&quot;, { status: 500 });
+  }
+}
+
+function extractSubscriptionId(event: Stripe.Event): string | null {
+  switch (event.type) {
+    case &quot;checkout.session.completed&quot;: {
+      const session = event.data.object as Stripe.Checkout.Session;
+      return typeof session.subscription === &quot;string&quot; ? session.subscription : session.subscription?.id ?? null;
+    }
+    case &quot;customer.subscription.created&quot;:
+    case &quot;customer.subscription.updated&quot;:
+    case &quot;customer.subscription.deleted&quot;:
+      return (event.data.object as Stripe.Subscription).id;
+    case &quot;invoice.paid&quot;:
+    case &quot;invoice.payment_failed&quot;: {
+      const inv = event.data.object as Stripe.Invoice;
+      return typeof inv.subscription === &quot;string&quot; ? inv.subscription : inv.subscription?.id ?? null;
+    }
+    default:
+      return null;
+  }
+}</code></pre></div>
+<h3 id="2-server-side-plan-mapping-pre-bound-stripe-customer-id-checkout-creation">2. Server-Side Plan Mapping &amp; Pre-Bound <code>stripe_customer_id</code> Checkout Creation</h3>
+<p>Resolve plan names (<code>&quot;pro_monthly&quot;</code>, <code>&quot;team_annual&quot;</code>) against a strict server allowlist and bind one persistent <code>stripe_customer_id</code> per tenant before creating a Checkout Session.</p>
+<div class="code-card"><div class="code-head"><span>typescript</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-typescript">const SERVER_PLAN_TO_PRICE_ID: Record&lt;&quot;pro_monthly&quot; | &quot;team_annual&quot;, string&gt; = {
+  pro_monthly: process.env.STRIPE_PRICE_PRO_MONTHLY!,
+  team_annual: process.env.STRIPE_PRICE_TEAM_ANNUAL!,
+};
+
+export async function createTenantCheckoutSession(params: {
+  workspaceId: string;
+  ownerEmail: string;
+  existingStripeCustomerId: string | null;
+  planKey: &quot;pro_monthly&quot; | &quot;team_annual&quot;;
+  saveCustomerId: (workspaceId: string, customerId: string) =&gt; Promise&lt;void&gt;;
+}) {
+  const priceId = SERVER_PLAN_TO_PRICE_ID[params.planKey];
+  if (!priceId) throw new Error(&quot;Unsupported billing plan&quot;);
+
+  let customerId = params.existingStripeCustomerId;
+  if (!customerId) {
+    const customer = await stripe.customers.create(
+      { email: params.ownerEmail, metadata: { workspaceId: params.workspaceId } },
+      { idempotencyKey: `create-customer:${params.workspaceId}` }
+    );
+    customerId = customer.id;
+    await params.saveCustomerId(params.workspaceId, customerId);
+  }
+
+  return stripe.checkout.sessions.create({
+    customer: customerId,
+    mode: &quot;subscription&quot;,
+    line_items: [{ price: priceId, quantity: 1 }],
+    client_reference_id: params.workspaceId,
+    subscription_data: { metadata: { workspaceId: params.workspaceId } },
+    success_url: `${process.env.APP_BASE_URL}/settings/billing?checkout=success`,
+    cancel_url: `${process.env.APP_BASE_URL}/settings/billing?checkout=canceled`,
+  });
+}</code></pre></div>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ol>
+<li><strong>NEVER</strong> parse JSON body middleware ahead of <code>stripe.webhooks.constructEvent</code>; always verify <code>stripe-signature</code> against untouched raw bytes.</li>
+<li><strong>NEVER</strong> process a Stripe webhook without recording <code>event.id</code> in a persistent unique table (<code>ON CONFLICT DO NOTHING</code>) to guarantee idempotency across retries.</li>
+<li><strong>NEVER</strong> provision paid entitlements solely from the client-side <code>success_url</code> redirect without server-verified Stripe session/webhook state.</li>
+<li><strong>NEVER</strong> accept arbitrary <code>amount</code>, <code>currency</code>, or unvalidated <code>priceId</code> values from browser requests; map semantic plan keys to server-configured Stripe Price IDs.</li>
+<li><strong>NEVER</strong> omit <code>customer: customerId</code> when launching Checkout for an authenticated workspace; pre-create and persist one <code>stripe_customer_id</code> per workspace to prevent split billing records.</li>
+</ol>
+<h2 id="verification-gate">Verification Gate</h2>
+<ul>
+<li>Replay the exact same signed <code>checkout.session.completed</code> payload twice using <code>stripe trigger</code> or <code>stripe.webhooks.generateTestHeaderString</code>; verify the first returns <code>200</code> and updates the DB, and the second returns <code>200 { &quot;deduplicated&quot;: true }</code> with zero duplicate writes.</li>
+<li>Deliver <code>customer.subscription.updated</code> (<code>status: &quot;canceled&quot;</code>) followed by a delayed <code>customer.subscription.created</code> (<code>status: &quot;active&quot;</code>) in a test against a mocked <code>stripe.subscriptions.retrieve</code> returning <code>&quot;canceled&quot;</code>; confirm final DB status remains <code>&quot;canceled&quot;</code>.</li>
+<li>Confirm unsigned or tampered webhook bodies return <code>400</code> immediately before touching the database.</li>
+</ul>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/stripe-webhooks-idempotent-billing/SKILL.md">/skills/stripe-webhooks-idempotent-billing/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/06-security-auth-payments/stripe-webhooks-idempotent-billing/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">stripe</span><span class="tag">webhooks</span><span class="tag">billing</span><span class="tag">subscriptions</span><span class="tag">idempotency</span><span class="tag">payments</span><span class="tag">saas</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/webhooks/stripe/**/*.ts</span><span class="tag">**/billing/**/*.ts</span><span class="tag">**/stripe/**/*.ts</span><span class="tag">**/payments/**/*.py</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in Security &amp; Billing</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/ai-agent-mcp-security-audit/">AI Coding Agent &amp; MCP Stack Security Audit</a></li><li style="margin-bottom:6px;"><a href="/skills/oauth2-passkeys-session-auth/">OAuth 2.1 PKCE, WebAuthn Passkeys &amp; Hardened Session Auth</a></li><li style="margin-bottom:6px;"><a href="/skills/owasp-api-rate-limiting/">OWASP API Hardening, Rate Limiting &amp; SSRF Defense</a></li><li style="margin-bottom:6px;"><a href="/skills/secrets-env-supply-chain/">Zero-Leak Secrets, Env Validation &amp; Supply-Chain Hardening</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- stripe-webhooks-idempotent-billing","rawSkill":"---\nname: \"stripe-webhooks-idempotent-billing\"\ndescription: \"Build bulletproof Stripe Checkout, Subscriptions, and webhook consumers with raw-body signature verification, atomic event_id deduplication, out-of-order state reconciliation, and server-side price entitlements.\"\nversion: \"1.0.0\"\ncategory: \"06-security-auth-payments\"\ntags: [\"stripe\", \"webhooks\", \"billing\", \"subscriptions\", \"idempotency\", \"payments\", \"saas\"]\nglobs: [\"**/webhooks/stripe/**/*.ts\", \"**/billing/**/*.ts\", \"**/stripe/**/*.ts\", \"**/payments/**/*.py\"]\n---\n\n# Stripe Webhooks & Idempotent Subscription Billing\n\n## When to Activate\n- Implementing Stripe Checkout, Customer Portal, Subscriptions, usage-based meters, or one-time payment flows.\n- Writing `/api/webhooks/stripe` ingestion routes in Next.js App Router, Express, Fastify, Hono, or FastAPI.\n- Fixing webhook `No signatures found matching the expected signature` bugs, duplicate entitlement grants, or out-of-order subscription race conditions.\n\n## Why Default LLM Output Fails\n- **Parsing JSON before signature verification:** Calling `await req.json()` and re-serializing `JSON.stringify(body)` alters key whitespace and breaks `stripe.webhooks.constructEvent()`, causing 100% signature failure—or worse, tempting developers to skip signature checks.\n- **No `event.id` deduplication table:** Stripe retries webhook deliveries for up to 72 hours on timeouts or network blips. Without an atomic `processed_stripe_events(event_id PRIMARY KEY)` insert, retries double-credit tokens, send duplicate welcome emails, or corrupt ledgers.\n- **Assuming webhooks arrive in chronological order:** `customer.subscription.updated` or `invoice.paid` routinely arrives **before** `checkout.session.completed`, and delayed retries can deliver an older `past_due` snapshot after a newer `active` event.\n- **Trusting client-supplied prices or creating duplicate customers:** Accepting `priceId` or `amount` directly from browser requests—or letting Checkout auto-create orphan Stripe Customers instead of binding one canonical `stripe_customer_id` per workspace—breaks billing integrity.\n\n## Production Patterns\n\n### 1. Raw-Bytes Signature Verification, Atomic `event.id` Deduplication & Canonical State Sync\nRead untouched `await req.text()` bytes, claim `event.id` atomically via `ON CONFLICT DO NOTHING`, and reconcile subscriptions by fetching the authoritative latest subscription snapshot directly from Stripe (`stripe.subscriptions.retrieve`) rather than trusting potentially out-of-order event snapshots.\n\n```typescript\nimport Stripe from \"stripe\";\n\nconst stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: \"2025-02-24.acacia\" });\n\n// Prerequisite DDL: CREATE TABLE processed_stripe_events (event_id text PRIMARY KEY, event_type text NOT NULL, processed_at timestamptz NOT NULL DEFAULT now());\n\nexport async function handleStripeWebhook(\n  req: Request,\n  repo: {\n    tryClaimEvent: (eventId: string, eventType: string) => Promise<boolean>;\n    unclaimFailedEvent: (eventId: string) => Promise<void>;\n    upsertWorkspaceSubscription: (data: {\n      stripeCustomerId: string;\n      subscriptionId: string;\n      status: Stripe.Subscription.Status;\n      priceId: string;\n      currentPeriodEnd: Date;\n      cancelAtPeriodEnd: boolean;\n    }) => Promise<void>;\n  }\n): Promise<Response> {\n  const signature = req.headers.get(\"stripe-signature\");\n  if (!signature) return new Response(\"Missing stripe-signature header\", { status: 400 });\n\n  // CRITICAL: Must pass untouched raw request body text/Buffer, never parsed JSON\n  const rawBody = await req.text();\n  let event: Stripe.Event;\n  try {\n    event = stripe.webhooks.constructEvent(rawBody, signature, process.env.STRIPE_WEBHOOK_SECRET!);\n  } catch {\n    return new Response(\"Webhook signature verification failed\", { status: 400 });\n  }\n\n  // Atomic idempotency gate: INSERT ... ON CONFLICT (event_id) DO NOTHING\n  const isFirstDelivery = await repo.tryClaimEvent(event.id, event.type);\n  if (!isFirstDelivery) {\n    return Response.json({ received: true, deduplicated: true }, { status: 200 });\n  }\n\n  try {\n    const subId = extractSubscriptionId(event);\n    if (subId) {\n      // Defeat out-of-order webhook races by pulling canonical live state from Stripe\n      const liveSub = await stripe.subscriptions.retrieve(subId);\n      const customerId = typeof liveSub.customer === \"string\" ? liveSub.customer : liveSub.customer.id;\n      const primaryItem = liveSub.items.data[0];\n\n      await repo.upsertWorkspaceSubscription({\n        stripeCustomerId: customerId,\n        subscriptionId: liveSub.id,\n        status: liveSub.status,\n        priceId: primaryItem?.price.id ?? \"unknown\",\n        currentPeriodEnd: new Date(liveSub.current_period_end * 1000),\n        cancelAtPeriodEnd: liveSub.cancel_at_period_end,\n      });\n    }\n    return Response.json({ received: true }, { status: 200 });\n  } catch (err) {\n    // Release claim on transient failure so Stripe's exponential retry re-processes cleanly\n    await repo.unclaimFailedEvent(event.id);\n    console.error(JSON.stringify({ event: \"stripe_webhook_failed\", eventId: event.id, type: event.type }));\n    return new Response(\"Transient processing error\", { status: 500 });\n  }\n}\n\nfunction extractSubscriptionId(event: Stripe.Event): string | null {\n  switch (event.type) {\n    case \"checkout.session.completed\": {\n      const session = event.data.object as Stripe.Checkout.Session;\n      return typeof session.subscription === \"string\" ? session.subscription : session.subscription?.id ?? null;\n    }\n    case \"customer.subscription.created\":\n    case \"customer.subscription.updated\":\n    case \"customer.subscription.deleted\":\n      return (event.data.object as Stripe.Subscription).id;\n    case \"invoice.paid\":\n    case \"invoice.payment_failed\": {\n      const inv = event.data.object as Stripe.Invoice;\n      return typeof inv.subscription === \"string\" ? inv.subscription : inv.subscription?.id ?? null;\n    }\n    default:\n      return null;\n  }\n}\n```\n\n### 2. Server-Side Plan Mapping & Pre-Bound `stripe_customer_id` Checkout Creation\nResolve plan names (`\"pro_monthly\"`, `\"team_annual\"`) against a strict server allowlist and bind one persistent `stripe_customer_id` per tenant before creating a Checkout Session.\n\n```typescript\nconst SERVER_PLAN_TO_PRICE_ID: Record<\"pro_monthly\" | \"team_annual\", string> = {\n  pro_monthly: process.env.STRIPE_PRICE_PRO_MONTHLY!,\n  team_annual: process.env.STRIPE_PRICE_TEAM_ANNUAL!,\n};\n\nexport async function createTenantCheckoutSession(params: {\n  workspaceId: string;\n  ownerEmail: string;\n  existingStripeCustomerId: string | null;\n  planKey: \"pro_monthly\" | \"team_annual\";\n  saveCustomerId: (workspaceId: string, customerId: string) => Promise<void>;\n}) {\n  const priceId = SERVER_PLAN_TO_PRICE_ID[params.planKey];\n  if (!priceId) throw new Error(\"Unsupported billing plan\");\n\n  let customerId = params.existingStripeCustomerId;\n  if (!customerId) {\n    const customer = await stripe.customers.create(\n      { email: params.ownerEmail, metadata: { workspaceId: params.workspaceId } },\n      { idempotencyKey: `create-customer:${params.workspaceId}` }\n    );\n    customerId = customer.id;\n    await params.saveCustomerId(params.workspaceId, customerId);\n  }\n\n  return stripe.checkout.sessions.create({\n    customer: customerId,\n    mode: \"subscription\",\n    line_items: [{ price: priceId, quantity: 1 }],\n    client_reference_id: params.workspaceId,\n    subscription_data: { metadata: { workspaceId: params.workspaceId } },\n    success_url: `${process.env.APP_BASE_URL}/settings/billing?checkout=success`,\n    cancel_url: `${process.env.APP_BASE_URL}/settings/billing?checkout=canceled`,\n  });\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER** parse JSON body middleware ahead of `stripe.webhooks.constructEvent`; always verify `stripe-signature` against untouched raw bytes.\n2. **NEVER** process a Stripe webhook without recording `event.id` in a persistent unique table (`ON CONFLICT DO NOTHING`) to guarantee idempotency across retries.\n3. **NEVER** provision paid entitlements solely from the client-side `success_url` redirect without server-verified Stripe session/webhook state.\n4. **NEVER** accept arbitrary `amount`, `currency`, or unvalidated `priceId` values from browser requests; map semantic plan keys to server-configured Stripe Price IDs.\n5. **NEVER** omit `customer: customerId` when launching Checkout for an authenticated workspace; pre-create and persist one `stripe_customer_id` per workspace to prevent split billing records.\n\n## Verification Gate\n- Replay the exact same signed `checkout.session.completed` payload twice using `stripe trigger` or `stripe.webhooks.generateTestHeaderString`; verify the first returns `200` and updates the DB, and the second returns `200 { \"deduplicated\": true }` with zero duplicate writes.\n- Deliver `customer.subscription.updated` (`status: \"canceled\"`) followed by a delayed `customer.subscription.created` (`status: \"active\"`) in a test against a mocked `stripe.subscriptions.retrieve` returning `\"canceled\"`; confirm final DB status remains `\"canceled\"`.\n- Confirm unsigned or tampered webhook bodies return `400` immediately before touching the database.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Build bulletproof Stripe Checkout, Subscriptions, and webhook consumers with raw-body signature verification, atomic event_id deduplication, out-of-order state reconciliation, and server-side price entitlements.\"\nglobs: **/webhooks/stripe/**/*.ts, **/billing/**/*.ts, **/stripe/**/*.ts, **/payments/**/*.py\nalwaysApply: false\n---\n\n# Stripe Webhooks & Idempotent Subscription Billing\n\n## When to Activate\n- Implementing Stripe Checkout, Customer Portal, Subscriptions, usage-based meters, or one-time payment flows.\n- Writing `/api/webhooks/stripe` ingestion routes in Next.js App Router, Express, Fastify, Hono, or FastAPI.\n- Fixing webhook `No signatures found matching the expected signature` bugs, duplicate entitlement grants, or out-of-order subscription race conditions.\n\n## Why Default LLM Output Fails\n- **Parsing JSON before signature verification:** Calling `await req.json()` and re-serializing `JSON.stringify(body)` alters key whitespace and breaks `stripe.webhooks.constructEvent()`, causing 100% signature failure—or worse, tempting developers to skip signature checks.\n- **No `event.id` deduplication table:** Stripe retries webhook deliveries for up to 72 hours on timeouts or network blips. Without an atomic `processed_stripe_events(event_id PRIMARY KEY)` insert, retries double-credit tokens, send duplicate welcome emails, or corrupt ledgers.\n- **Assuming webhooks arrive in chronological order:** `customer.subscription.updated` or `invoice.paid` routinely arrives **before** `checkout.session.completed`, and delayed retries can deliver an older `past_due` snapshot after a newer `active` event.\n- **Trusting client-supplied prices or creating duplicate customers:** Accepting `priceId` or `amount` directly from browser requests—or letting Checkout auto-create orphan Stripe Customers instead of binding one canonical `stripe_customer_id` per workspace—breaks billing integrity.\n\n## Production Patterns\n\n### 1. Raw-Bytes Signature Verification, Atomic `event.id` Deduplication & Canonical State Sync\nRead untouched `await req.text()` bytes, claim `event.id` atomically via `ON CONFLICT DO NOTHING`, and reconcile subscriptions by fetching the authoritative latest subscription snapshot directly from Stripe (`stripe.subscriptions.retrieve`) rather than trusting potentially out-of-order event snapshots.\n\n```typescript\nimport Stripe from \"stripe\";\n\nconst stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: \"2025-02-24.acacia\" });\n\n// Prerequisite DDL: CREATE TABLE processed_stripe_events (event_id text PRIMARY KEY, event_type text NOT NULL, processed_at timestamptz NOT NULL DEFAULT now());\n\nexport async function handleStripeWebhook(\n  req: Request,\n  repo: {\n    tryClaimEvent: (eventId: string, eventType: string) => Promise<boolean>;\n    unclaimFailedEvent: (eventId: string) => Promise<void>;\n    upsertWorkspaceSubscription: (data: {\n      stripeCustomerId: string;\n      subscriptionId: string;\n      status: Stripe.Subscription.Status;\n      priceId: string;\n      currentPeriodEnd: Date;\n      cancelAtPeriodEnd: boolean;\n    }) => Promise<void>;\n  }\n): Promise<Response> {\n  const signature = req.headers.get(\"stripe-signature\");\n  if (!signature) return new Response(\"Missing stripe-signature header\", { status: 400 });\n\n  // CRITICAL: Must pass untouched raw request body text/Buffer, never parsed JSON\n  const rawBody = await req.text();\n  let event: Stripe.Event;\n  try {\n    event = stripe.webhooks.constructEvent(rawBody, signature, process.env.STRIPE_WEBHOOK_SECRET!);\n  } catch {\n    return new Response(\"Webhook signature verification failed\", { status: 400 });\n  }\n\n  // Atomic idempotency gate: INSERT ... ON CONFLICT (event_id) DO NOTHING\n  const isFirstDelivery = await repo.tryClaimEvent(event.id, event.type);\n  if (!isFirstDelivery) {\n    return Response.json({ received: true, deduplicated: true }, { status: 200 });\n  }\n\n  try {\n    const subId = extractSubscriptionId(event);\n    if (subId) {\n      // Defeat out-of-order webhook races by pulling canonical live state from Stripe\n      const liveSub = await stripe.subscriptions.retrieve(subId);\n      const customerId = typeof liveSub.customer === \"string\" ? liveSub.customer : liveSub.customer.id;\n      const primaryItem = liveSub.items.data[0];\n\n      await repo.upsertWorkspaceSubscription({\n        stripeCustomerId: customerId,\n        subscriptionId: liveSub.id,\n        status: liveSub.status,\n        priceId: primaryItem?.price.id ?? \"unknown\",\n        currentPeriodEnd: new Date(liveSub.current_period_end * 1000),\n        cancelAtPeriodEnd: liveSub.cancel_at_period_end,\n      });\n    }\n    return Response.json({ received: true }, { status: 200 });\n  } catch (err) {\n    // Release claim on transient failure so Stripe's exponential retry re-processes cleanly\n    await repo.unclaimFailedEvent(event.id);\n    console.error(JSON.stringify({ event: \"stripe_webhook_failed\", eventId: event.id, type: event.type }));\n    return new Response(\"Transient processing error\", { status: 500 });\n  }\n}\n\nfunction extractSubscriptionId(event: Stripe.Event): string | null {\n  switch (event.type) {\n    case \"checkout.session.completed\": {\n      const session = event.data.object as Stripe.Checkout.Session;\n      return typeof session.subscription === \"string\" ? session.subscription : session.subscription?.id ?? null;\n    }\n    case \"customer.subscription.created\":\n    case \"customer.subscription.updated\":\n    case \"customer.subscription.deleted\":\n      return (event.data.object as Stripe.Subscription).id;\n    case \"invoice.paid\":\n    case \"invoice.payment_failed\": {\n      const inv = event.data.object as Stripe.Invoice;\n      return typeof inv.subscription === \"string\" ? inv.subscription : inv.subscription?.id ?? null;\n    }\n    default:\n      return null;\n  }\n}\n```\n\n### 2. Server-Side Plan Mapping & Pre-Bound `stripe_customer_id` Checkout Creation\nResolve plan names (`\"pro_monthly\"`, `\"team_annual\"`) against a strict server allowlist and bind one persistent `stripe_customer_id` per tenant before creating a Checkout Session.\n\n```typescript\nconst SERVER_PLAN_TO_PRICE_ID: Record<\"pro_monthly\" | \"team_annual\", string> = {\n  pro_monthly: process.env.STRIPE_PRICE_PRO_MONTHLY!,\n  team_annual: process.env.STRIPE_PRICE_TEAM_ANNUAL!,\n};\n\nexport async function createTenantCheckoutSession(params: {\n  workspaceId: string;\n  ownerEmail: string;\n  existingStripeCustomerId: string | null;\n  planKey: \"pro_monthly\" | \"team_annual\";\n  saveCustomerId: (workspaceId: string, customerId: string) => Promise<void>;\n}) {\n  const priceId = SERVER_PLAN_TO_PRICE_ID[params.planKey];\n  if (!priceId) throw new Error(\"Unsupported billing plan\");\n\n  let customerId = params.existingStripeCustomerId;\n  if (!customerId) {\n    const customer = await stripe.customers.create(\n      { email: params.ownerEmail, metadata: { workspaceId: params.workspaceId } },\n      { idempotencyKey: `create-customer:${params.workspaceId}` }\n    );\n    customerId = customer.id;\n    await params.saveCustomerId(params.workspaceId, customerId);\n  }\n\n  return stripe.checkout.sessions.create({\n    customer: customerId,\n    mode: \"subscription\",\n    line_items: [{ price: priceId, quantity: 1 }],\n    client_reference_id: params.workspaceId,\n    subscription_data: { metadata: { workspaceId: params.workspaceId } },\n    success_url: `${process.env.APP_BASE_URL}/settings/billing?checkout=success`,\n    cancel_url: `${process.env.APP_BASE_URL}/settings/billing?checkout=canceled`,\n  });\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER** parse JSON body middleware ahead of `stripe.webhooks.constructEvent`; always verify `stripe-signature` against untouched raw bytes.\n2. **NEVER** process a Stripe webhook without recording `event.id` in a persistent unique table (`ON CONFLICT DO NOTHING`) to guarantee idempotency across retries.\n3. **NEVER** provision paid entitlements solely from the client-side `success_url` redirect without server-verified Stripe session/webhook state.\n4. **NEVER** accept arbitrary `amount`, `currency`, or unvalidated `priceId` values from browser requests; map semantic plan keys to server-configured Stripe Price IDs.\n5. **NEVER** omit `customer: customerId` when launching Checkout for an authenticated workspace; pre-create and persist one `stripe_customer_id` per workspace to prevent split billing records.\n\n## Verification Gate\n- Replay the exact same signed `checkout.session.completed` payload twice using `stripe trigger` or `stripe.webhooks.generateTestHeaderString`; verify the first returns `200` and updates the DB, and the second returns `200 { \"deduplicated\": true }` with zero duplicate writes.\n- Deliver `customer.subscription.updated` (`status: \"canceled\"`) followed by a delayed `customer.subscription.created` (`status: \"active\"`) in a test against a mocked `stripe.subscriptions.retrieve` returning `\"canceled\"`; confirm final DB status remains `\"canceled\"`.\n- Confirm unsigned or tampered webhook bodies return `400` immediately before touching the database.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smooth 60fps Three.js, React Three Fiber &amp; GLSL Shaders — Claude Code, Cursor &amp; Codex Skill (threejs-r3f-shader-perf) | Makary Pro</title>
+  <meta name="description" content="Use when building Three.js, React Three Fiber (@react-three/fiber), or custom GLSL shader scenes. Enforces zero-React-re-render useFrame mutations, InstancedMesh batching, DPR clamping, explicit VRAM disposal, and anti-aliased shaders.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/threejs-r3f-shader-perf/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/threejs-r3f-shader-perf/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Smooth 60fps Three.js, React Three Fiber &amp; GLSL Shaders — Production AI Agent Skill">
+  <meta property="og:description" content="Use when building Three.js, React Three Fiber (@react-three/fiber), or custom GLSL shader scenes. Enforces zero-React-re-render useFrame mutations, InstancedMesh batching, DPR clamping, explicit VRAM disposal, and anti-aliased shaders.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/threejs-r3f-shader-perf/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/threejs-r3f-shader-perf/#skill","name":"Smooth 60fps Three.js, React Three Fiber & GLSL Shaders (threejs-r3f-shader-perf)","description":"Use when building Three.js, React Three Fiber (@react-three/fiber), or custom GLSL shader scenes. Enforces zero-React-re-render useFrame mutations, InstancedMesh batching, DPR clamping, explicit VRAM disposal, and anti-aliased shaders.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/threejs-r3f-shader-perf/","license":"https://opensource.org/licenses/MIT","keywords":"threejs, react-three-fiber, webgl, glsl-shaders, 60fps, gpu-performance","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"Remotion 4, FFmpeg GPU, Three.js, SVG & CDP","item":"https://makpromak.github.io/?cat=09-media-video-graphics"},{"@type":"ListItem","position":3,"name":"Smooth 60fps Three.js, React Three Fiber & GLSL Shaders","item":"https://makpromak.github.io/skills/threejs-r3f-shader-perf/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">09-media-video-graphics · v1.0.0 · ~1976 tokens</div>
+      <h1 id="smooth-60fps-three-js-react-three-fiber-glsl-shaders">Smooth 60fps Three.js, React Three Fiber &amp; GLSL Shaders</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<p>Activate this skill when creating interactive 3D scenes, hero WebGL backgrounds, particle fields, 3D device showcases, or custom GLSL fragment/vertex shaders using <code>three</code>, <code>@react-three/fiber</code>, or <code>@react-three/drei</code>.</p>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ol>
+<li><strong>Calling React <code>setState</code> inside <code>useFrame</code>:</strong> LLMs store rotation, mouse coordinates, or elapsed time in <code>useState</code> and update it at 60–120Hz, forcing React component reconciliation every 8–16ms and tanking frame pacing.</li>
+<li><strong>Draw-call explosion from <code>.map(&lt;mesh&gt;)</code>:</strong> Rendering 1,500 individual <code>&lt;mesh&gt;</code> components issues 1,500 CPU-to-GPU WebGL draw calls per frame instead of a single batched <code>&lt;instancedMesh&gt;</code>.</li>
+<li><strong>Unclamped mobile Retina DPR melts fragment shaders:</strong> Leaving <code>dpr={window.devicePixelRatio}</code> renders at <code>3x</code>–<code>4x</code> on phones (9x–16x pixel fill cost), overheating mobile GPUs within seconds.</li>
+<li><strong>GC thrashing &amp; VRAM leaks:</strong> Allocating <code>new THREE.Vector3()</code> inside <code>useFrame</code> triggers garbage-collection pauses, while unmounting custom textures, render targets, or imperative geometries without <code>.dispose()</code> triggers <code>THREE.WebGLRenderer: Context Lost</code>.</li>
+</ol>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-zero-allocation-useframe-ref-mutation-instancedmesh-batching">1. Zero-Allocation <code>useFrame</code> Ref Mutation &amp; <code>InstancedMesh</code> Batching</h3>
+<p>Pre-allocate reusable math objects at module scope, clamp <code>&lt;Canvas dpr={[1, 2]}&gt;</code>, batch repeated geometry into <code>&lt;instancedMesh&gt;</code>, and mutate matrices/uniforms strictly via refs using frame-rate-independent <code>delta</code>.</p>
+<div class="code-card"><div class="code-head"><span>tsx</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-tsx">import React, { useEffect, useMemo, useRef } from 'react';
+import * as THREE from 'three';
+import { Canvas, useFrame } from '@react-three/fiber';
+
+const DUMMY = new THREE.Object3D();
+const COUNT = 2000;
+
+function ParticleField() {
+  const meshRef = useRef&lt;THREE.InstancedMesh&gt;(null);
+  const seeds = useMemo(
+    () =&gt;
+      Float32Array.from({ length: COUNT * 3 }, (_, i) =&gt;
+        ((Math.sin(i * 12.9898) * 43758.5453) % 1) * 14 - 7,
+      ),
+    [],
+  );
+
+  // Explicit VRAM cleanup for imperative GPU allocations on unmount
+  useEffect(() =&gt; {
+    const mesh = meshRef.current;
+    return () =&gt; {
+      mesh?.geometry.dispose();
+      if (Array.isArray(mesh?.material)) mesh.material.forEach((m) =&gt; m.dispose());
+      else mesh?.material.dispose();
+    };
+  }, []);
+
+  useFrame((state, delta) =&gt; {
+    const mesh = meshRef.current;
+    if (!mesh) return;
+    const t = state.clock.elapsedTime;
+
+    for (let i = 0; i &lt; COUNT; i++) {
+      const base = i * 3;
+      const x = seeds[base]!;
+      const y = seeds[base + 1]! + Math.sin(t * 0.8 + i * 0.13) * 0.35;
+      const z = seeds[base + 2]!;
+      DUMMY.position.set(x, y, z);
+      DUMMY.rotation.y += delta * 0.4;
+      DUMMY.scale.setScalar(0.06 + Math.sin(t + i) * 0.015);
+      DUMMY.updateMatrix();
+      mesh.setMatrixAt(i, DUMMY.matrix);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+  });
+
+  return (
+    &lt;instancedMesh ref={meshRef} args={[undefined, undefined, COUNT]} frustumCulled={false}&gt;
+      &lt;icosahedronGeometry args={[1, 1]} /&gt;
+      &lt;meshStandardMaterial color=&quot;#7DD3FC&quot; roughness={0.25} metalness={0.6} /&gt;
+    &lt;/instancedMesh&gt;
+  );
+}
+
+export function HeroStage3D() {
+  return (
+    &lt;Canvas
+      dpr={[1, 2]}
+      gl={{ antialias: true, powerPreference: 'high-performance', alpha: false }}
+      camera={{ position: [0, 0, 9], fov: 45 }}
+    &gt;
+      &lt;color attach=&quot;background&quot; args={['#090B10']} /&gt;
+      &lt;ambientLight intensity={0.6} /&gt;
+      &lt;directionalLight position={[5, 8, 5]} intensity={1.4} /&gt;
+      &lt;ParticleField /&gt;
+    &lt;/Canvas&gt;
+  );
+}</code></pre></div>
+<h3 id="2-resolution-independent-derivative-anti-aliased-custom-glsl-shader">2. Resolution-Independent, Derivative-Anti-Aliased Custom GLSL Shader</h3>
+<p>Pass physical buffer resolution (<code>size.width * viewport.dpr</code>) into <code>uResolution</code>, correct aspect ratio around <code>(0, 0)</code>, and use <code>fwidth()</code> + <code>smoothstep()</code> so procedural SDF edges stay razor-sharp across 1080p, 4K, and mobile viewports.</p>
+<div class="code-card"><div class="code-head"><span>tsx</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-tsx">import React, { useMemo, useRef } from 'react';
+import * as THREE from 'three';
+import { useFrame, useThree } from '@react-three/fiber';
+
+const VERT = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const FRAG = /* glsl */ `
+  precision highp float;
+  uniform float uTime;
+  uniform vec2 uResolution;
+  varying vec2 vUv;
+
+  void main() {
+    vec2 p = (vUv - 0.5) * 2.0;
+    p.x *= uResolution.x / max(uResolution.y, 1.0);
+
+    float dist = length(p) - (0.52 + 0.04 * sin(uTime * 1.6 + p.x * 4.0));
+    float aa = fwidth(dist);
+    float ring = 1.0 - smoothstep(0.0, aa * 1.5, abs(dist) - 0.012);
+
+    vec3 bg = vec3(0.043, 0.051, 0.075);
+    vec3 glow = vec3(0.431, 0.906, 0.718);
+    gl_FragColor = vec4(mix(bg, glow, ring), 1.0);
+  }
+`;
+
+export function CrispRingShaderQuad() {
+  const matRef = useRef&lt;THREE.ShaderMaterial&gt;(null);
+  const { size, viewport } = useThree();
+
+  const uniforms = useMemo(
+    () =&gt; ({ uTime: { value: 0 }, uResolution: { value: new THREE.Vector2(1, 1) } }),
+    [],
+  );
+
+  useFrame((state) =&gt; {
+    if (!matRef.current) return;
+    matRef.current.uniforms.uTime!.value = state.clock.elapsedTime;
+    matRef.current.uniforms.uResolution!.value.set(size.width * viewport.dpr, size.height * viewport.dpr);
+  });
+
+  return (
+    &lt;mesh&gt;
+      &lt;planeGeometry args={[viewport.width, viewport.height]} /&gt;
+      &lt;shaderMaterial ref={matRef} vertexShader={VERT} fragmentShader={FRAG} uniforms={uniforms} /&gt;
+    &lt;/mesh&gt;
+  );
+}</code></pre></div>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ul>
+<li><strong>NEVER</strong> call React <code>setState</code> inside <code>useFrame</code>, <code>onPointerMove</code>, or <code>requestAnimationFrame</code> loops; mutate Three.js objects, materials, and uniform <code>.value</code> properties directly via <code>useRef</code>.</li>
+<li><strong>NEVER</strong> instantiate <code>new THREE.Vector3()</code>, <code>new THREE.Matrix4()</code>, <code>new THREE.Quaternion()</code>, or <code>new THREE.Color()</code> inside <code>useFrame</code>; hoist scratch instances outside the render loop.</li>
+<li><strong>NEVER</strong> leave <code>&lt;Canvas&gt;</code> without an upper DPR cap (<code>dpr={[1, 2]}</code> or <code>dpr={[1, 1.5]}</code> for heavy raymarching shaders).</li>
+<li><strong>NEVER</strong> render <code>&gt; 100</code> identical meshes via <code>.map(() =&gt; &lt;mesh /&gt;)</code> when <code>&lt;instancedMesh&gt;</code> or merged buffer geometry applies.</li>
+<li><strong>NEVER</strong> recreate <code>uniforms</code> objects inline (<code>uniforms={{ uTime: { value: t } }}</code>) on React re-renders; memoize <code>uniforms</code> once with <code>useMemo</code> so Three.js retains stable uniform pointers.</li>
+</ul>
+<h2 id="verification-gate">Verification Gate</h2>
+<ol>
+<li>Check <code>gl.info.render.calls</code> and <code>gl.info.memory</code> after 30 seconds of interaction and route transitions: draw calls must remain bounded (<code>&lt; 100</code> for typical web scenes) and <code>geometries</code> / <code>textures</code> counts must return to baseline after unmount.</li>
+<li>Confirm zero React component re-renders occur during steady-state 60fps animation in React DevTools Profiler.</li>
+<li>Test on both <code>16:9</code> desktop and <code>9:16</code> narrow mobile viewports at <code>dpr=2</code> to verify aspect-corrected shader geometry and sustained 60fps frame times (<code>&lt; 16.6ms</code>).</li>
+</ol>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/threejs-r3f-shader-perf/SKILL.md">/skills/threejs-r3f-shader-perf/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/09-media-video-graphics/threejs-r3f-shader-perf/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">threejs</span><span class="tag">react-three-fiber</span><span class="tag">webgl</span><span class="tag">glsl-shaders</span><span class="tag">60fps</span><span class="tag">gpu-performance</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/*.tsx</span><span class="tag">**/*.ts</span><span class="tag">**/*.glsl</span><span class="tag">**/*.vert</span><span class="tag">**/*.frag</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in Video &amp; Graphics</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/ffmpeg-videotoolbox-audio-lufs/">Hardware-Accelerated FFmpeg &amp; EBU R128 Audio Mastering</a></li><li style="margin-bottom:6px;"><a href="/skills/headless-chrome-cdp-extraction/">Pixel-Accurate Headless Chrome &amp; CDP Visual Harvesting</a></li><li style="margin-bottom:6px;"><a href="/skills/remotion-programmatic-video/">Remotion 4 Programmatic Video Engineering</a></li><li style="margin-bottom:6px;"><a href="/skills/svg-canvas-dataviz-engineering/">High-Precision SVG &amp; HTML5 Canvas Data Visualization</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- threejs-r3f-shader-perf","rawSkill":"---\nname: \"threejs-r3f-shader-perf\"\ndescription: \"Use when building Three.js, React Three Fiber (@react-three/fiber), or custom GLSL shader scenes. Enforces zero-React-re-render useFrame mutations, InstancedMesh batching, DPR clamping, explicit VRAM disposal, and anti-aliased shaders.\"\nversion: \"1.0.0\"\ncategory: \"09-media-video-graphics\"\ntags: [\"threejs\", \"react-three-fiber\", \"webgl\", \"glsl-shaders\", \"60fps\", \"gpu-performance\"]\nglobs: [\"**/*.tsx\", \"**/*.ts\", \"**/*.glsl\", \"**/*.vert\", \"**/*.frag\"]\n---\n\n# Smooth 60fps Three.js, React Three Fiber & GLSL Shaders\n\n## When to Activate\nActivate this skill when creating interactive 3D scenes, hero WebGL backgrounds, particle fields, 3D device showcases, or custom GLSL fragment/vertex shaders using `three`, `@react-three/fiber`, or `@react-three/drei`.\n\n## Why Default LLM Output Fails\n1. **Calling React `setState` inside `useFrame`:** LLMs store rotation, mouse coordinates, or elapsed time in `useState` and update it at 60–120Hz, forcing React component reconciliation every 8–16ms and tanking frame pacing.\n2. **Draw-call explosion from `.map(<mesh>)`:** Rendering 1,500 individual `<mesh>` components issues 1,500 CPU-to-GPU WebGL draw calls per frame instead of a single batched `<instancedMesh>`.\n3. **Unclamped mobile Retina DPR melts fragment shaders:** Leaving `dpr={window.devicePixelRatio}` renders at `3x`–`4x` on phones (9x–16x pixel fill cost), overheating mobile GPUs within seconds.\n4. **GC thrashing & VRAM leaks:** Allocating `new THREE.Vector3()` inside `useFrame` triggers garbage-collection pauses, while unmounting custom textures, render targets, or imperative geometries without `.dispose()` triggers `THREE.WebGLRenderer: Context Lost`.\n\n## Production Patterns\n\n### 1. Zero-Allocation `useFrame` Ref Mutation & `InstancedMesh` Batching\nPre-allocate reusable math objects at module scope, clamp `<Canvas dpr={[1, 2]}>`, batch repeated geometry into `<instancedMesh>`, and mutate matrices/uniforms strictly via refs using frame-rate-independent `delta`.\n\n```tsx\nimport React, { useEffect, useMemo, useRef } from 'react';\nimport * as THREE from 'three';\nimport { Canvas, useFrame } from '@react-three/fiber';\n\nconst DUMMY = new THREE.Object3D();\nconst COUNT = 2000;\n\nfunction ParticleField() {\n  const meshRef = useRef<THREE.InstancedMesh>(null);\n  const seeds = useMemo(\n    () =>\n      Float32Array.from({ length: COUNT * 3 }, (_, i) =>\n        ((Math.sin(i * 12.9898) * 43758.5453) % 1) * 14 - 7,\n      ),\n    [],\n  );\n\n  // Explicit VRAM cleanup for imperative GPU allocations on unmount\n  useEffect(() => {\n    const mesh = meshRef.current;\n    return () => {\n      mesh?.geometry.dispose();\n      if (Array.isArray(mesh?.material)) mesh.material.forEach((m) => m.dispose());\n      else mesh?.material.dispose();\n    };\n  }, []);\n\n  useFrame((state, delta) => {\n    const mesh = meshRef.current;\n    if (!mesh) return;\n    const t = state.clock.elapsedTime;\n\n    for (let i = 0; i < COUNT; i++) {\n      const base = i * 3;\n      const x = seeds[base]!;\n      const y = seeds[base + 1]! + Math.sin(t * 0.8 + i * 0.13) * 0.35;\n      const z = seeds[base + 2]!;\n      DUMMY.position.set(x, y, z);\n      DUMMY.rotation.y += delta * 0.4;\n      DUMMY.scale.setScalar(0.06 + Math.sin(t + i) * 0.015);\n      DUMMY.updateMatrix();\n      mesh.setMatrixAt(i, DUMMY.matrix);\n    }\n    mesh.instanceMatrix.needsUpdate = true;\n  });\n\n  return (\n    <instancedMesh ref={meshRef} args={[undefined, undefined, COUNT]} frustumCulled={false}>\n      <icosahedronGeometry args={[1, 1]} />\n      <meshStandardMaterial color=\"#7DD3FC\" roughness={0.25} metalness={0.6} />\n    <\/instancedMesh>\n  );\n}\n\nexport function HeroStage3D() {\n  return (\n    <Canvas\n      dpr={[1, 2]}\n      gl={{ antialias: true, powerPreference: 'high-performance', alpha: false }}\n      camera={{ position: [0, 0, 9], fov: 45 }}\n    >\n      <color attach=\"background\" args={['#090B10']} />\n      <ambientLight intensity={0.6} />\n      <directionalLight position={[5, 8, 5]} intensity={1.4} />\n      <ParticleField />\n    <\/Canvas>\n  );\n}\n```\n\n### 2. Resolution-Independent, Derivative-Anti-Aliased Custom GLSL Shader\nPass physical buffer resolution (`size.width * viewport.dpr`) into `uResolution`, correct aspect ratio around `(0, 0)`, and use `fwidth()` + `smoothstep()` so procedural SDF edges stay razor-sharp across 1080p, 4K, and mobile viewports.\n\n```tsx\nimport React, { useMemo, useRef } from 'react';\nimport * as THREE from 'three';\nimport { useFrame, useThree } from '@react-three/fiber';\n\nconst VERT = /* glsl */ `\n  varying vec2 vUv;\n  void main() {\n    vUv = uv;\n    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);\n  }\n`;\n\nconst FRAG = /* glsl */ `\n  precision highp float;\n  uniform float uTime;\n  uniform vec2 uResolution;\n  varying vec2 vUv;\n\n  void main() {\n    vec2 p = (vUv - 0.5) * 2.0;\n    p.x *= uResolution.x / max(uResolution.y, 1.0);\n\n    float dist = length(p) - (0.52 + 0.04 * sin(uTime * 1.6 + p.x * 4.0));\n    float aa = fwidth(dist);\n    float ring = 1.0 - smoothstep(0.0, aa * 1.5, abs(dist) - 0.012);\n\n    vec3 bg = vec3(0.043, 0.051, 0.075);\n    vec3 glow = vec3(0.431, 0.906, 0.718);\n    gl_FragColor = vec4(mix(bg, glow, ring), 1.0);\n  }\n`;\n\nexport function CrispRingShaderQuad() {\n  const matRef = useRef<THREE.ShaderMaterial>(null);\n  const { size, viewport } = useThree();\n\n  const uniforms = useMemo(\n    () => ({ uTime: { value: 0 }, uResolution: { value: new THREE.Vector2(1, 1) } }),\n    [],\n  );\n\n  useFrame((state) => {\n    if (!matRef.current) return;\n    matRef.current.uniforms.uTime!.value = state.clock.elapsedTime;\n    matRef.current.uniforms.uResolution!.value.set(size.width * viewport.dpr, size.height * viewport.dpr);\n  });\n\n  return (\n    <mesh>\n      <planeGeometry args={[viewport.width, viewport.height]} />\n      <shaderMaterial ref={matRef} vertexShader={VERT} fragmentShader={FRAG} uniforms={uniforms} />\n    <\/mesh>\n  );\n}\n```\n\n## Hard Rules (NEVER)\n- **NEVER** call React `setState` inside `useFrame`, `onPointerMove`, or `requestAnimationFrame` loops; mutate Three.js objects, materials, and uniform `.value` properties directly via `useRef`.\n- **NEVER** instantiate `new THREE.Vector3()`, `new THREE.Matrix4()`, `new THREE.Quaternion()`, or `new THREE.Color()` inside `useFrame`; hoist scratch instances outside the render loop.\n- **NEVER** leave `<Canvas>` without an upper DPR cap (`dpr={[1, 2]}` or `dpr={[1, 1.5]}` for heavy raymarching shaders).\n- **NEVER** render `> 100` identical meshes via `.map(() => <mesh />)` when `<instancedMesh>` or merged buffer geometry applies.\n- **NEVER** recreate `uniforms` objects inline (`uniforms={{ uTime: { value: t } }}`) on React re-renders; memoize `uniforms` once with `useMemo` so Three.js retains stable uniform pointers.\n\n## Verification Gate\n1. Check `gl.info.render.calls` and `gl.info.memory` after 30 seconds of interaction and route transitions: draw calls must remain bounded (`< 100` for typical web scenes) and `geometries` / `textures` counts must return to baseline after unmount.\n2. Confirm zero React component re-renders occur during steady-state 60fps animation in React DevTools Profiler.\n3. Test on both `16:9` desktop and `9:16` narrow mobile viewports at `dpr=2` to verify aspect-corrected shader geometry and sustained 60fps frame times (`< 16.6ms`).\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Use when building Three.js, React Three Fiber (@react-three/fiber), or custom GLSL shader scenes. Enforces zero-React-re-render useFrame mutations, InstancedMesh batching, DPR clamping, explicit VRAM disposal, and anti-aliased shaders.\"\nglobs: **/*.tsx, **/*.ts, **/*.glsl, **/*.vert, **/*.frag\nalwaysApply: false\n---\n\n# Smooth 60fps Three.js, React Three Fiber & GLSL Shaders\n\n## When to Activate\nActivate this skill when creating interactive 3D scenes, hero WebGL backgrounds, particle fields, 3D device showcases, or custom GLSL fragment/vertex shaders using `three`, `@react-three/fiber`, or `@react-three/drei`.\n\n## Why Default LLM Output Fails\n1. **Calling React `setState` inside `useFrame`:** LLMs store rotation, mouse coordinates, or elapsed time in `useState` and update it at 60–120Hz, forcing React component reconciliation every 8–16ms and tanking frame pacing.\n2. **Draw-call explosion from `.map(<mesh>)`:** Rendering 1,500 individual `<mesh>` components issues 1,500 CPU-to-GPU WebGL draw calls per frame instead of a single batched `<instancedMesh>`.\n3. **Unclamped mobile Retina DPR melts fragment shaders:** Leaving `dpr={window.devicePixelRatio}` renders at `3x`–`4x` on phones (9x–16x pixel fill cost), overheating mobile GPUs within seconds.\n4. **GC thrashing & VRAM leaks:** Allocating `new THREE.Vector3()` inside `useFrame` triggers garbage-collection pauses, while unmounting custom textures, render targets, or imperative geometries without `.dispose()` triggers `THREE.WebGLRenderer: Context Lost`.\n\n## Production Patterns\n\n### 1. Zero-Allocation `useFrame` Ref Mutation & `InstancedMesh` Batching\nPre-allocate reusable math objects at module scope, clamp `<Canvas dpr={[1, 2]}>`, batch repeated geometry into `<instancedMesh>`, and mutate matrices/uniforms strictly via refs using frame-rate-independent `delta`.\n\n```tsx\nimport React, { useEffect, useMemo, useRef } from 'react';\nimport * as THREE from 'three';\nimport { Canvas, useFrame } from '@react-three/fiber';\n\nconst DUMMY = new THREE.Object3D();\nconst COUNT = 2000;\n\nfunction ParticleField() {\n  const meshRef = useRef<THREE.InstancedMesh>(null);\n  const seeds = useMemo(\n    () =>\n      Float32Array.from({ length: COUNT * 3 }, (_, i) =>\n        ((Math.sin(i * 12.9898) * 43758.5453) % 1) * 14 - 7,\n      ),\n    [],\n  );\n\n  // Explicit VRAM cleanup for imperative GPU allocations on unmount\n  useEffect(() => {\n    const mesh = meshRef.current;\n    return () => {\n      mesh?.geometry.dispose();\n      if (Array.isArray(mesh?.material)) mesh.material.forEach((m) => m.dispose());\n      else mesh?.material.dispose();\n    };\n  }, []);\n\n  useFrame((state, delta) => {\n    const mesh = meshRef.current;\n    if (!mesh) return;\n    const t = state.clock.elapsedTime;\n\n    for (let i = 0; i < COUNT; i++) {\n      const base = i * 3;\n      const x = seeds[base]!;\n      const y = seeds[base + 1]! + Math.sin(t * 0.8 + i * 0.13) * 0.35;\n      const z = seeds[base + 2]!;\n      DUMMY.position.set(x, y, z);\n      DUMMY.rotation.y += delta * 0.4;\n      DUMMY.scale.setScalar(0.06 + Math.sin(t + i) * 0.015);\n      DUMMY.updateMatrix();\n      mesh.setMatrixAt(i, DUMMY.matrix);\n    }\n    mesh.instanceMatrix.needsUpdate = true;\n  });\n\n  return (\n    <instancedMesh ref={meshRef} args={[undefined, undefined, COUNT]} frustumCulled={false}>\n      <icosahedronGeometry args={[1, 1]} />\n      <meshStandardMaterial color=\"#7DD3FC\" roughness={0.25} metalness={0.6} />\n    <\/instancedMesh>\n  );\n}\n\nexport function HeroStage3D() {\n  return (\n    <Canvas\n      dpr={[1, 2]}\n      gl={{ antialias: true, powerPreference: 'high-performance', alpha: false }}\n      camera={{ position: [0, 0, 9], fov: 45 }}\n    >\n      <color attach=\"background\" args={['#090B10']} />\n      <ambientLight intensity={0.6} />\n      <directionalLight position={[5, 8, 5]} intensity={1.4} />\n      <ParticleField />\n    <\/Canvas>\n  );\n}\n```\n\n### 2. Resolution-Independent, Derivative-Anti-Aliased Custom GLSL Shader\nPass physical buffer resolution (`size.width * viewport.dpr`) into `uResolution`, correct aspect ratio around `(0, 0)`, and use `fwidth()` + `smoothstep()` so procedural SDF edges stay razor-sharp across 1080p, 4K, and mobile viewports.\n\n```tsx\nimport React, { useMemo, useRef } from 'react';\nimport * as THREE from 'three';\nimport { useFrame, useThree } from '@react-three/fiber';\n\nconst VERT = /* glsl */ `\n  varying vec2 vUv;\n  void main() {\n    vUv = uv;\n    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);\n  }\n`;\n\nconst FRAG = /* glsl */ `\n  precision highp float;\n  uniform float uTime;\n  uniform vec2 uResolution;\n  varying vec2 vUv;\n\n  void main() {\n    vec2 p = (vUv - 0.5) * 2.0;\n    p.x *= uResolution.x / max(uResolution.y, 1.0);\n\n    float dist = length(p) - (0.52 + 0.04 * sin(uTime * 1.6 + p.x * 4.0));\n    float aa = fwidth(dist);\n    float ring = 1.0 - smoothstep(0.0, aa * 1.5, abs(dist) - 0.012);\n\n    vec3 bg = vec3(0.043, 0.051, 0.075);\n    vec3 glow = vec3(0.431, 0.906, 0.718);\n    gl_FragColor = vec4(mix(bg, glow, ring), 1.0);\n  }\n`;\n\nexport function CrispRingShaderQuad() {\n  const matRef = useRef<THREE.ShaderMaterial>(null);\n  const { size, viewport } = useThree();\n\n  const uniforms = useMemo(\n    () => ({ uTime: { value: 0 }, uResolution: { value: new THREE.Vector2(1, 1) } }),\n    [],\n  );\n\n  useFrame((state) => {\n    if (!matRef.current) return;\n    matRef.current.uniforms.uTime!.value = state.clock.elapsedTime;\n    matRef.current.uniforms.uResolution!.value.set(size.width * viewport.dpr, size.height * viewport.dpr);\n  });\n\n  return (\n    <mesh>\n      <planeGeometry args={[viewport.width, viewport.height]} />\n      <shaderMaterial ref={matRef} vertexShader={VERT} fragmentShader={FRAG} uniforms={uniforms} />\n    <\/mesh>\n  );\n}\n```\n\n## Hard Rules (NEVER)\n- **NEVER** call React `setState` inside `useFrame`, `onPointerMove`, or `requestAnimationFrame` loops; mutate Three.js objects, materials, and uniform `.value` properties directly via `useRef`.\n- **NEVER** instantiate `new THREE.Vector3()`, `new THREE.Matrix4()`, `new THREE.Quaternion()`, or `new THREE.Color()` inside `useFrame`; hoist scratch instances outside the render loop.\n- **NEVER** leave `<Canvas>` without an upper DPR cap (`dpr={[1, 2]}` or `dpr={[1, 1.5]}` for heavy raymarching shaders).\n- **NEVER** render `> 100` identical meshes via `.map(() => <mesh />)` when `<instancedMesh>` or merged buffer geometry applies.\n- **NEVER** recreate `uniforms` objects inline (`uniforms={{ uTime: { value: t } }}`) on React re-renders; memoize `uniforms` once with `useMemo` so Three.js retains stable uniform pointers.\n\n## Verification Gate\n1. Check `gl.info.render.calls` and `gl.info.memory` after 30 seconds of interaction and route transitions: draw calls must remain bounded (`< 100` for typical web scenes) and `geometries` / `textures` counts must return to baseline after unmount.\n2. Confirm zero React component re-renders occur during steady-state 60fps animation in React DevTools Profiler.\n3. Test on both `16:9` desktop and `9:16` narrow mobile viewports at `dpr=2` to verify aspect-corrected shader geometry and sustained 60fps frame times (`< 16.6ms`).\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

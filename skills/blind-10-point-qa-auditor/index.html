@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blind 10-Point Quality Gate &amp; Author-Auditor Separation — Claude Code, Cursor &amp; Codex Skill (blind-10-point-qa-auditor) | Makary Pro</title>
+  <meta name="description" content="Eliminate LLM self-grading bias with clean-context Author-vs-Auditor separation and a binary 10-gate Quality Gate rubric covering spec compliance, API accuracy, security, edge cases, and regressions.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/blind-10-point-qa-auditor/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/blind-10-point-qa-auditor/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Blind 10-Point Quality Gate &amp; Author-Auditor Separation — Production AI Agent Skill">
+  <meta property="og:description" content="Eliminate LLM self-grading bias with clean-context Author-vs-Auditor separation and a binary 10-gate Quality Gate rubric covering spec compliance, API accuracy, security, edge cases, and regressions.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/blind-10-point-qa-auditor/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/blind-10-point-qa-auditor/#skill","name":"Blind 10-Point Quality Gate & Author-Auditor Separation (blind-10-point-qa-auditor)","description":"Eliminate LLM self-grading bias with clean-context Author-vs-Auditor separation and a binary 10-gate Quality Gate rubric covering spec compliance, API accuracy, security, edge cases, and regressions.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/blind-10-point-qa-auditor/","license":"https://opensource.org/licenses/MIT","keywords":"blind-qa, quality-gate, code-review, subagent-audit, verification, anti-hallucination","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"AI Agents, MCP & Multi-Agent Orchestration","item":"https://makpromak.github.io/?cat=01-ai-agents-mcp"},{"@type":"ListItem","position":3,"name":"Blind 10-Point Quality Gate & Author-Auditor Separation","item":"https://makpromak.github.io/skills/blind-10-point-qa-auditor/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">01-ai-agents-mcp · v1.0.0 · ~2153 tokens</div>
+      <h1 id="blind-10-point-quality-gate-author-auditor-separation">Blind 10-Point Quality Gate &amp; Author-Auditor Separation</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<p>Activate this skill when verifying medium-to-large coding agent deliverables, automating pre-merge subagent code audits, building Author-vs-Auditor quality pipelines, or establishing an independent <code>10/10</code> Quality Gate before presenting completed work to a user.</p>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ul>
+<li><strong>Autoregressive self-grading bias:</strong> When the authoring agent is asked &quot;review your code and score it out of 10,&quot; it shares the exact hallucinated API assumptions, skipped edge cases, and sunk-cost narrative that produced the defect, routinely scoring broken builds <code>9.5/10</code>.</li>
+<li><strong>Narrative contamination:</strong> Passing the author's conversational summary (&quot;I carefully handled all edge cases and verified types&quot;) into the reviewer primes the reviewer to trust claims rather than inspecting actual files and command exit codes.</li>
+<li><strong>Fuzzy fractional scoring:</strong> Vague 1-10 holistic scores let critical flaws hide behind polite averages (&quot;8/10, minor SQL injection risk&quot;). Only binary <code>0 | 1</code> scoring across 10 orthogonal gates with hard-blocker vetoes prevents silent compromises.</li>
+<li><strong>Infinite rework ping-pong:</strong> Unbounded author-auditor loops burn tokens endlessly on stylistic nitpicks unless defects cite exact <code>file:line</code> evidence and terminate at a strict iteration cap.</li>
+</ul>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-binary-10-gate-quality-gate-schema-hard-blocker-invariants">1. Binary 10-Gate Quality Gate Schema &amp; Hard-Blocker Invariants</h3>
+<p>Every gate scores strictly <code>0</code> (fail) or <code>1</code> (pass) with mandatory artifact evidence. Any <code>0</code> on a hard-blocker gate (<code>spec_completeness</code>, <code>build_and_types</code>, <code>factual_api_accuracy</code>, <code>security_and_secrets</code>, or <code>regression_tests</code>) forces <code>verdict: &quot;REJECT_REWORK&quot;</code> regardless of total score.</p>
+<div class="code-card"><div class="code-head"><span>typescript</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-typescript">import { z } from &quot;zod&quot;;
+
+export const HARD_BLOCKER_GATES = [
+  &quot;spec_completeness&quot;,
+  &quot;build_and_types&quot;,
+  &quot;factual_api_accuracy&quot;,
+  &quot;security_and_secrets&quot;,
+  &quot;regression_tests&quot;,
+] as const;
+
+export const ALL_TEN_GATES = [
+  ...HARD_BLOCKER_GATES,
+  &quot;edge_cases_and_bounds&quot;,
+  &quot;error_recovery_semantics&quot;,
+  &quot;performance_and_resources&quot;,
+  &quot;codebase_conventions&quot;,
+  &quot;ux_a11y_or_api_ergonomics&quot;,
+] as const;
+
+export type GateId = (typeof ALL_TEN_GATES)[number];
+
+export const GateResultSchema = z.object({
+  gate: z.enum(ALL_TEN_GATES),
+  passed: z.boolean().describe(&quot;Strict binary pass (true=1, false=0); no partial credit&quot;),
+  evidence: z.string().min(8).max(400).describe(&quot;Exact file:line or command exit output inspected&quot;),
+  defect: z.string().max(400).nullable().describe(&quot;Actionable fix required if passed is false&quot;),
+});
+
+export const BlindQaReportSchema = z.object({
+  gates: z.array(GateResultSchema).length(10),
+  scoreOutOf10: z.number().int().min(0).max(10),
+  blockingFailures: z.array(z.enum(ALL_TEN_GATES)),
+  verdict: z.enum([&quot;ACCEPT&quot;, &quot;REJECT_REWORK&quot;]),
+  reworkInstructions: z.array(z.string().min(10).max(500)).max(10),
+});
+
+export type BlindQaReport = z.infer&lt;typeof BlindQaReportSchema&gt;;</code></pre></div>
+<h3 id="2-clean-context-blind-qa-runner-zero-author-narrative-leakage">2. Clean-Context Blind QA Runner (Zero Author Narrative Leakage)</h3>
+<p>Harvest real filesystem diffs and deterministic command outputs directly from the workspace, strip all author chain-of-thought, invoke an isolated auditor context, and enforce deterministic verdict math after schema parsing.</p>
+<div class="code-card"><div class="code-head"><span>typescript</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-typescript">import { execFileSync } from &quot;node:child_process&quot;;
+
+export interface IsolatedAuditorModel {
+  auditCleanContext(systemPrompt: string, payloadJson: string): Promise&lt;BlindQaReport&gt;;
+}
+
+function captureCommand(cmd: string, args: string[]): { exitCode: number; output: string } {
+  try {
+    const out = execFileSync(cmd, args, { encoding: &quot;utf8&quot;, timeout: 45_000, stdio: [&quot;ignore&quot;, &quot;pipe&quot;, &quot;pipe&quot;] });
+    return { exitCode: 0, output: out.slice(0, 12_000) };
+  } catch (err: unknown) {
+    const e = err as { status?: number; stdout?: string; stderr?: string };
+    return {
+      exitCode: e.status ?? 1,
+      output: `${e.stdout ?? &quot;&quot;}\n${e.stderr ?? &quot;&quot;}`.slice(0, 12_000),
+    };
+  }
+}
+
+export async function runBlindQualityGate(
+  auditor: IsolatedAuditorModel,
+  originalUserSpec: string,
+  baseRef = &quot;HEAD&quot;,
+): Promise&lt;BlindQaReport&gt; {
+  // Collect ONLY ground-truth artifacts — never pass the authoring agent's chat transcript.
+  const gitDiff = captureCommand(&quot;git&quot;, [&quot;diff&quot;, baseRef, &quot;--unified=3&quot;]);
+  const gitStatus = captureCommand(&quot;git&quot;, [&quot;status&quot;, &quot;--short&quot;]);
+  const typecheck = captureCommand(&quot;npm&quot;, [&quot;run&quot;, &quot;--if-present&quot;, &quot;typecheck&quot;]);
+  const testSuite = captureCommand(&quot;npm&quot;, [&quot;test&quot;, &quot;--if-present&quot;]);
+
+  const cleanAuditBundle = JSON.stringify({
+    originalUserSpec,
+    groundTruthCommands: { gitStatus, typecheck, testSuite },
+    actualGitDiff: gitDiff.output,
+  });
+
+  const systemPrompt = [
+    &quot;You are an independent Blind QA Auditor running in a clean context.&quot;,
+    &quot;You did NOT write this code. Grade strictly against originalUserSpec and groundTruthCommands.&quot;,
+    &quot;Evaluate all 10 gates independently. Mark passed=false if evidence is missing, a command exited non-zero,&quot;,
+    &quot;an imported symbol/API flag is unverified, unfinished stub markers remain, or secrets/authz are exposed.&quot;,
+  ].join(&quot; &quot;);
+
+  const rawReport = await auditor.auditCleanContext(systemPrompt, cleanAuditBundle);
+
+  // Deterministic post-enforcement: never trust the LLM's arithmetic or leniency on hard blockers.
+  const seen = new Set(rawReport.gates.map((g) =&gt; g.gate));
+  if (seen.size !== 10) {
+    throw new Error(`Blind QA report must evaluate all 10 unique gates (got ${seen.size}).`);
+  }
+
+  const failedGates = rawReport.gates.filter((g) =&gt; !g.passed).map((g) =&gt; g.gate);
+  const hardBlocks = failedGates.filter((g) =&gt; (HARD_BLOCKER_GATES as readonly string[]).includes(g));
+  const computedScore = 10 - failedGates.length;
+  const deterministicVerdict =
+    hardBlocks.length === 0 &amp;&amp; computedScore &gt;= 9 ? &quot;ACCEPT&quot; : &quot;REJECT_REWORK&quot;;
+
+  return {
+    ...rawReport,
+    scoreOutOf10: computedScore,
+    blockingFailures: failedGates,
+    verdict: deterministicVerdict,
+  };
+}</code></pre></div>
+<p>Cap automated author-rework loops at <code>MAX_QA_ITERATIONS = 3</code>. If iteration 3 still returns <code>REJECT_REWORK</code>, halt execution and surface the exact failing gates and <code>file:line</code> evidence to the human operator rather than looping indefinitely.</p>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ol>
+<li><strong>NEVER</strong> run the 10-point Quality Gate inside the same agent conversation context that authored the code — always spawn a clean-context subagent or isolated model call.</li>
+<li><strong>NEVER</strong> include the authoring agent's self-assessment, excuses, or conversational claims in the auditor's input payload; pass only the original spec, real disk diffs/files, and actual CLI exit outputs.</li>
+<li><strong>NEVER</strong> award <code>verdict: &quot;ACCEPT&quot;</code> if any hard-blocker gate (<code>spec_completeness</code>, <code>build_and_types</code>, <code>factual_api_accuracy</code>, <code>security_and_secrets</code>, <code>regression_tests</code>) failed, even at <code>9/10</code>.</li>
+<li><strong>NEVER</strong> trust LLM-summed totals without recomputing <code>scoreOutOf10</code> and <code>verdict</code> deterministically in host code.</li>
+<li><strong>NEVER</strong> allow an automated rework loop to exceed <code>3</code> audit cycles without escalating blocking evidence to the user.</li>
+</ol>
+<h2 id="verification-gate">Verification Gate</h2>
+<ul>
+<li>Seed a synthetic diff containing a broken TypeScript type or missing spec requirement and verify <code>runBlindQualityGate</code> emits <code>verdict: &quot;REJECT_REWORK&quot;</code> with the exact <code>file:line</code> defect.</li>
+<li>Inspect the auditor prompt payload and confirm <code>0</code> bytes of author chat history or chain-of-thought leak into <code>cleanAuditBundle</code>.</li>
+<li>Verify all 10 unique gate IDs are present in <code>gates</code> and <code>scoreOutOf10</code> equals the exact count of <code>passed === true</code> gates.</li>
+</ul>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/blind-10-point-qa-auditor/SKILL.md">/skills/blind-10-point-qa-auditor/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/01-ai-agents-mcp/blind-10-point-qa-auditor/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">blind-qa</span><span class="tag">quality-gate</span><span class="tag">code-review</span><span class="tag">subagent-audit</span><span class="tag">verification</span><span class="tag">anti-hallucination</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/qa/**/*.ts</span><span class="tag">**/audit/**/*.ts</span><span class="tag">.agents/skills/**/*qa*/**</span><span class="tag">.claude/agents/**</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in Agents &amp; MCP</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/claude-code-workflow-architect/">Agentic Repository &amp; CLAUDE.md Workflow Architecture</a></li><li style="margin-bottom:6px;"><a href="/skills/mcp-server-architect/">Production MCP Server Architecture (TypeScript &amp; Python)</a></li><li style="margin-bottom:6px;"><a href="/skills/multi-agent-debate-orchestrator/">5-Role Multi-Agent Debate &amp; Model-Routed Orchestration</a></li><li style="margin-bottom:6px;"><a href="/skills/prompt-structured-outputs/">Deterministic Structured Outputs &amp; Prompt-Caching Engineering</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- blind-10-point-qa-auditor","rawSkill":"---\nname: \"blind-10-point-qa-auditor\"\ndescription: \"Eliminate LLM self-grading bias with clean-context Author-vs-Auditor separation and a binary 10-gate Quality Gate rubric covering spec compliance, API accuracy, security, edge cases, and regressions.\"\nversion: \"1.0.0\"\ncategory: \"01-ai-agents-mcp\"\ntags: [\"blind-qa\", \"quality-gate\", \"code-review\", \"subagent-audit\", \"verification\", \"anti-hallucination\"]\nglobs: [\"**/qa/**/*.ts\", \"**/audit/**/*.ts\", \".agents/skills/**/*qa*/**\", \".claude/agents/**\"]\n---\n\n# Blind 10-Point Quality Gate & Author-Auditor Separation\n\n## When to Activate\nActivate this skill when verifying medium-to-large coding agent deliverables, automating pre-merge subagent code audits, building Author-vs-Auditor quality pipelines, or establishing an independent `10/10` Quality Gate before presenting completed work to a user.\n\n## Why Default LLM Output Fails\n- **Autoregressive self-grading bias:** When the authoring agent is asked \"review your code and score it out of 10,\" it shares the exact hallucinated API assumptions, skipped edge cases, and sunk-cost narrative that produced the defect, routinely scoring broken builds `9.5/10`.\n- **Narrative contamination:** Passing the author's conversational summary (\"I carefully handled all edge cases and verified types\") into the reviewer primes the reviewer to trust claims rather than inspecting actual files and command exit codes.\n- **Fuzzy fractional scoring:** Vague 1-10 holistic scores let critical flaws hide behind polite averages (\"8/10, minor SQL injection risk\"). Only binary `0 | 1` scoring across 10 orthogonal gates with hard-blocker vetoes prevents silent compromises.\n- **Infinite rework ping-pong:** Unbounded author-auditor loops burn tokens endlessly on stylistic nitpicks unless defects cite exact `file:line` evidence and terminate at a strict iteration cap.\n\n## Production Patterns\n\n### 1. Binary 10-Gate Quality Gate Schema & Hard-Blocker Invariants\nEvery gate scores strictly `0` (fail) or `1` (pass) with mandatory artifact evidence. Any `0` on a hard-blocker gate (`spec_completeness`, `build_and_types`, `factual_api_accuracy`, `security_and_secrets`, or `regression_tests`) forces `verdict: \"REJECT_REWORK\"` regardless of total score.\n\n```typescript\nimport { z } from \"zod\";\n\nexport const HARD_BLOCKER_GATES = [\n  \"spec_completeness\",\n  \"build_and_types\",\n  \"factual_api_accuracy\",\n  \"security_and_secrets\",\n  \"regression_tests\",\n] as const;\n\nexport const ALL_TEN_GATES = [\n  ...HARD_BLOCKER_GATES,\n  \"edge_cases_and_bounds\",\n  \"error_recovery_semantics\",\n  \"performance_and_resources\",\n  \"codebase_conventions\",\n  \"ux_a11y_or_api_ergonomics\",\n] as const;\n\nexport type GateId = (typeof ALL_TEN_GATES)[number];\n\nexport const GateResultSchema = z.object({\n  gate: z.enum(ALL_TEN_GATES),\n  passed: z.boolean().describe(\"Strict binary pass (true=1, false=0); no partial credit\"),\n  evidence: z.string().min(8).max(400).describe(\"Exact file:line or command exit output inspected\"),\n  defect: z.string().max(400).nullable().describe(\"Actionable fix required if passed is false\"),\n});\n\nexport const BlindQaReportSchema = z.object({\n  gates: z.array(GateResultSchema).length(10),\n  scoreOutOf10: z.number().int().min(0).max(10),\n  blockingFailures: z.array(z.enum(ALL_TEN_GATES)),\n  verdict: z.enum([\"ACCEPT\", \"REJECT_REWORK\"]),\n  reworkInstructions: z.array(z.string().min(10).max(500)).max(10),\n});\n\nexport type BlindQaReport = z.infer<typeof BlindQaReportSchema>;\n```\n\n### 2. Clean-Context Blind QA Runner (Zero Author Narrative Leakage)\nHarvest real filesystem diffs and deterministic command outputs directly from the workspace, strip all author chain-of-thought, invoke an isolated auditor context, and enforce deterministic verdict math after schema parsing.\n\n```typescript\nimport { execFileSync } from \"node:child_process\";\n\nexport interface IsolatedAuditorModel {\n  auditCleanContext(systemPrompt: string, payloadJson: string): Promise<BlindQaReport>;\n}\n\nfunction captureCommand(cmd: string, args: string[]): { exitCode: number; output: string } {\n  try {\n    const out = execFileSync(cmd, args, { encoding: \"utf8\", timeout: 45_000, stdio: [\"ignore\", \"pipe\", \"pipe\"] });\n    return { exitCode: 0, output: out.slice(0, 12_000) };\n  } catch (err: unknown) {\n    const e = err as { status?: number; stdout?: string; stderr?: string };\n    return {\n      exitCode: e.status ?? 1,\n      output: `${e.stdout ?? \"\"}\\n${e.stderr ?? \"\"}`.slice(0, 12_000),\n    };\n  }\n}\n\nexport async function runBlindQualityGate(\n  auditor: IsolatedAuditorModel,\n  originalUserSpec: string,\n  baseRef = \"HEAD\",\n): Promise<BlindQaReport> {\n  // Collect ONLY ground-truth artifacts — never pass the authoring agent's chat transcript.\n  const gitDiff = captureCommand(\"git\", [\"diff\", baseRef, \"--unified=3\"]);\n  const gitStatus = captureCommand(\"git\", [\"status\", \"--short\"]);\n  const typecheck = captureCommand(\"npm\", [\"run\", \"--if-present\", \"typecheck\"]);\n  const testSuite = captureCommand(\"npm\", [\"test\", \"--if-present\"]);\n\n  const cleanAuditBundle = JSON.stringify({\n    originalUserSpec,\n    groundTruthCommands: { gitStatus, typecheck, testSuite },\n    actualGitDiff: gitDiff.output,\n  });\n\n  const systemPrompt = [\n    \"You are an independent Blind QA Auditor running in a clean context.\",\n    \"You did NOT write this code. Grade strictly against originalUserSpec and groundTruthCommands.\",\n    \"Evaluate all 10 gates independently. Mark passed=false if evidence is missing, a command exited non-zero,\",\n    \"an imported symbol/API flag is unverified, unfinished stub markers remain, or secrets/authz are exposed.\",\n  ].join(\" \");\n\n  const rawReport = await auditor.auditCleanContext(systemPrompt, cleanAuditBundle);\n\n  // Deterministic post-enforcement: never trust the LLM's arithmetic or leniency on hard blockers.\n  const seen = new Set(rawReport.gates.map((g) => g.gate));\n  if (seen.size !== 10) {\n    throw new Error(`Blind QA report must evaluate all 10 unique gates (got ${seen.size}).`);\n  }\n\n  const failedGates = rawReport.gates.filter((g) => !g.passed).map((g) => g.gate);\n  const hardBlocks = failedGates.filter((g) => (HARD_BLOCKER_GATES as readonly string[]).includes(g));\n  const computedScore = 10 - failedGates.length;\n  const deterministicVerdict =\n    hardBlocks.length === 0 && computedScore >= 9 ? \"ACCEPT\" : \"REJECT_REWORK\";\n\n  return {\n    ...rawReport,\n    scoreOutOf10: computedScore,\n    blockingFailures: failedGates,\n    verdict: deterministicVerdict,\n  };\n}\n```\n\nCap automated author-rework loops at `MAX_QA_ITERATIONS = 3`. If iteration 3 still returns `REJECT_REWORK`, halt execution and surface the exact failing gates and `file:line` evidence to the human operator rather than looping indefinitely.\n\n## Hard Rules (NEVER)\n1. **NEVER** run the 10-point Quality Gate inside the same agent conversation context that authored the code — always spawn a clean-context subagent or isolated model call.\n2. **NEVER** include the authoring agent's self-assessment, excuses, or conversational claims in the auditor's input payload; pass only the original spec, real disk diffs/files, and actual CLI exit outputs.\n3. **NEVER** award `verdict: \"ACCEPT\"` if any hard-blocker gate (`spec_completeness`, `build_and_types`, `factual_api_accuracy`, `security_and_secrets`, `regression_tests`) failed, even at `9/10`.\n4. **NEVER** trust LLM-summed totals without recomputing `scoreOutOf10` and `verdict` deterministically in host code.\n5. **NEVER** allow an automated rework loop to exceed `3` audit cycles without escalating blocking evidence to the user.\n\n## Verification Gate\n- Seed a synthetic diff containing a broken TypeScript type or missing spec requirement and verify `runBlindQualityGate` emits `verdict: \"REJECT_REWORK\"` with the exact `file:line` defect.\n- Inspect the auditor prompt payload and confirm `0` bytes of author chat history or chain-of-thought leak into `cleanAuditBundle`.\n- Verify all 10 unique gate IDs are present in `gates` and `scoreOutOf10` equals the exact count of `passed === true` gates.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Eliminate LLM self-grading bias with clean-context Author-vs-Auditor separation and a binary 10-gate Quality Gate rubric covering spec compliance, API accuracy, security, edge cases, and regressions.\"\nglobs: **/qa/**/*.ts, **/audit/**/*.ts, .agents/skills/**/*qa*/**, .claude/agents/**\nalwaysApply: false\n---\n\n# Blind 10-Point Quality Gate & Author-Auditor Separation\n\n## When to Activate\nActivate this skill when verifying medium-to-large coding agent deliverables, automating pre-merge subagent code audits, building Author-vs-Auditor quality pipelines, or establishing an independent `10/10` Quality Gate before presenting completed work to a user.\n\n## Why Default LLM Output Fails\n- **Autoregressive self-grading bias:** When the authoring agent is asked \"review your code and score it out of 10,\" it shares the exact hallucinated API assumptions, skipped edge cases, and sunk-cost narrative that produced the defect, routinely scoring broken builds `9.5/10`.\n- **Narrative contamination:** Passing the author's conversational summary (\"I carefully handled all edge cases and verified types\") into the reviewer primes the reviewer to trust claims rather than inspecting actual files and command exit codes.\n- **Fuzzy fractional scoring:** Vague 1-10 holistic scores let critical flaws hide behind polite averages (\"8/10, minor SQL injection risk\"). Only binary `0 | 1` scoring across 10 orthogonal gates with hard-blocker vetoes prevents silent compromises.\n- **Infinite rework ping-pong:** Unbounded author-auditor loops burn tokens endlessly on stylistic nitpicks unless defects cite exact `file:line` evidence and terminate at a strict iteration cap.\n\n## Production Patterns\n\n### 1. Binary 10-Gate Quality Gate Schema & Hard-Blocker Invariants\nEvery gate scores strictly `0` (fail) or `1` (pass) with mandatory artifact evidence. Any `0` on a hard-blocker gate (`spec_completeness`, `build_and_types`, `factual_api_accuracy`, `security_and_secrets`, or `regression_tests`) forces `verdict: \"REJECT_REWORK\"` regardless of total score.\n\n```typescript\nimport { z } from \"zod\";\n\nexport const HARD_BLOCKER_GATES = [\n  \"spec_completeness\",\n  \"build_and_types\",\n  \"factual_api_accuracy\",\n  \"security_and_secrets\",\n  \"regression_tests\",\n] as const;\n\nexport const ALL_TEN_GATES = [\n  ...HARD_BLOCKER_GATES,\n  \"edge_cases_and_bounds\",\n  \"error_recovery_semantics\",\n  \"performance_and_resources\",\n  \"codebase_conventions\",\n  \"ux_a11y_or_api_ergonomics\",\n] as const;\n\nexport type GateId = (typeof ALL_TEN_GATES)[number];\n\nexport const GateResultSchema = z.object({\n  gate: z.enum(ALL_TEN_GATES),\n  passed: z.boolean().describe(\"Strict binary pass (true=1, false=0); no partial credit\"),\n  evidence: z.string().min(8).max(400).describe(\"Exact file:line or command exit output inspected\"),\n  defect: z.string().max(400).nullable().describe(\"Actionable fix required if passed is false\"),\n});\n\nexport const BlindQaReportSchema = z.object({\n  gates: z.array(GateResultSchema).length(10),\n  scoreOutOf10: z.number().int().min(0).max(10),\n  blockingFailures: z.array(z.enum(ALL_TEN_GATES)),\n  verdict: z.enum([\"ACCEPT\", \"REJECT_REWORK\"]),\n  reworkInstructions: z.array(z.string().min(10).max(500)).max(10),\n});\n\nexport type BlindQaReport = z.infer<typeof BlindQaReportSchema>;\n```\n\n### 2. Clean-Context Blind QA Runner (Zero Author Narrative Leakage)\nHarvest real filesystem diffs and deterministic command outputs directly from the workspace, strip all author chain-of-thought, invoke an isolated auditor context, and enforce deterministic verdict math after schema parsing.\n\n```typescript\nimport { execFileSync } from \"node:child_process\";\n\nexport interface IsolatedAuditorModel {\n  auditCleanContext(systemPrompt: string, payloadJson: string): Promise<BlindQaReport>;\n}\n\nfunction captureCommand(cmd: string, args: string[]): { exitCode: number; output: string } {\n  try {\n    const out = execFileSync(cmd, args, { encoding: \"utf8\", timeout: 45_000, stdio: [\"ignore\", \"pipe\", \"pipe\"] });\n    return { exitCode: 0, output: out.slice(0, 12_000) };\n  } catch (err: unknown) {\n    const e = err as { status?: number; stdout?: string; stderr?: string };\n    return {\n      exitCode: e.status ?? 1,\n      output: `${e.stdout ?? \"\"}\\n${e.stderr ?? \"\"}`.slice(0, 12_000),\n    };\n  }\n}\n\nexport async function runBlindQualityGate(\n  auditor: IsolatedAuditorModel,\n  originalUserSpec: string,\n  baseRef = \"HEAD\",\n): Promise<BlindQaReport> {\n  // Collect ONLY ground-truth artifacts — never pass the authoring agent's chat transcript.\n  const gitDiff = captureCommand(\"git\", [\"diff\", baseRef, \"--unified=3\"]);\n  const gitStatus = captureCommand(\"git\", [\"status\", \"--short\"]);\n  const typecheck = captureCommand(\"npm\", [\"run\", \"--if-present\", \"typecheck\"]);\n  const testSuite = captureCommand(\"npm\", [\"test\", \"--if-present\"]);\n\n  const cleanAuditBundle = JSON.stringify({\n    originalUserSpec,\n    groundTruthCommands: { gitStatus, typecheck, testSuite },\n    actualGitDiff: gitDiff.output,\n  });\n\n  const systemPrompt = [\n    \"You are an independent Blind QA Auditor running in a clean context.\",\n    \"You did NOT write this code. Grade strictly against originalUserSpec and groundTruthCommands.\",\n    \"Evaluate all 10 gates independently. Mark passed=false if evidence is missing, a command exited non-zero,\",\n    \"an imported symbol/API flag is unverified, unfinished stub markers remain, or secrets/authz are exposed.\",\n  ].join(\" \");\n\n  const rawReport = await auditor.auditCleanContext(systemPrompt, cleanAuditBundle);\n\n  // Deterministic post-enforcement: never trust the LLM's arithmetic or leniency on hard blockers.\n  const seen = new Set(rawReport.gates.map((g) => g.gate));\n  if (seen.size !== 10) {\n    throw new Error(`Blind QA report must evaluate all 10 unique gates (got ${seen.size}).`);\n  }\n\n  const failedGates = rawReport.gates.filter((g) => !g.passed).map((g) => g.gate);\n  const hardBlocks = failedGates.filter((g) => (HARD_BLOCKER_GATES as readonly string[]).includes(g));\n  const computedScore = 10 - failedGates.length;\n  const deterministicVerdict =\n    hardBlocks.length === 0 && computedScore >= 9 ? \"ACCEPT\" : \"REJECT_REWORK\";\n\n  return {\n    ...rawReport,\n    scoreOutOf10: computedScore,\n    blockingFailures: failedGates,\n    verdict: deterministicVerdict,\n  };\n}\n```\n\nCap automated author-rework loops at `MAX_QA_ITERATIONS = 3`. If iteration 3 still returns `REJECT_REWORK`, halt execution and surface the exact failing gates and `file:line` evidence to the human operator rather than looping indefinitely.\n\n## Hard Rules (NEVER)\n1. **NEVER** run the 10-point Quality Gate inside the same agent conversation context that authored the code — always spawn a clean-context subagent or isolated model call.\n2. **NEVER** include the authoring agent's self-assessment, excuses, or conversational claims in the auditor's input payload; pass only the original spec, real disk diffs/files, and actual CLI exit outputs.\n3. **NEVER** award `verdict: \"ACCEPT\"` if any hard-blocker gate (`spec_completeness`, `build_and_types`, `factual_api_accuracy`, `security_and_secrets`, `regression_tests`) failed, even at `9/10`.\n4. **NEVER** trust LLM-summed totals without recomputing `scoreOutOf10` and `verdict` deterministically in host code.\n5. **NEVER** allow an automated rework loop to exceed `3` audit cycles without escalating blocking evidence to the user.\n\n## Verification Gate\n- Seed a synthetic diff containing a broken TypeScript type or missing spec requirement and verify `runBlindQualityGate` emits `verdict: \"REJECT_REWORK\"` with the exact `file:line` defect.\n- Inspect the auditor prompt payload and confirm `0` bytes of author chat history or chain-of-thought leak into `cleanAuditBundle`.\n- Verify all 10 unique gate IDs are present in `gates` and `scoreOutOf10` equals the exact count of `passed === true` gates.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

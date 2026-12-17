@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zero-Downtime Linux VPS: Caddy 2, Systemd &amp; Atomic Releases — Claude Code, Cursor &amp; Codex Skill (vps-caddy-systemd-zero-downtime) | Makary Pro</title>
+  <meta name="description" content="Deploy zero-downtime self-hosted Linux services on $5-$20 VPS instances using Caddy 2 automatic HTTPS and active health checks, hardened systemd units, atomic symlink releases, UFW/SSH lockdown, and verified Restic backups.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/vps-caddy-systemd-zero-downtime/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/vps-caddy-systemd-zero-downtime/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Zero-Downtime Linux VPS: Caddy 2, Systemd &amp; Atomic Releases — Production AI Agent Skill">
+  <meta property="og:description" content="Deploy zero-downtime self-hosted Linux services on $5-$20 VPS instances using Caddy 2 automatic HTTPS and active health checks, hardened systemd units, atomic symlink releases, UFW/SSH lockdown, and verified Restic backups.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/vps-caddy-systemd-zero-downtime/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/vps-caddy-systemd-zero-downtime/#skill","name":"Zero-Downtime Linux VPS: Caddy 2, Systemd & Atomic Releases (vps-caddy-systemd-zero-downtime)","description":"Deploy zero-downtime self-hosted Linux services on $5-$20 VPS instances using Caddy 2 automatic HTTPS and active health checks, hardened systemd units, atomic symlink releases, UFW/SSH lockdown, and verified Restic backups.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/vps-caddy-systemd-zero-downtime/","license":"https://opensource.org/licenses/MIT","keywords":"vps, caddy, systemd, linux-hardening, zero-downtime, backups","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"Docker, GitHub Actions, Cloudflare, VPS & OTel","item":"https://makpromak.github.io/?cat=08-devops-cloud-containers"},{"@type":"ListItem","position":3,"name":"Zero-Downtime Linux VPS: Caddy 2, Systemd & Atomic Releases","item":"https://makpromak.github.io/skills/vps-caddy-systemd-zero-downtime/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">08-devops-cloud-containers · v1.0.0 · ~2044 tokens</div>
+      <h1 id="zero-downtime-linux-vps-caddy-2-systemd-atomic-releases">Zero-Downtime Linux VPS: Caddy 2, Systemd &amp; Atomic Releases</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<ul>
+<li>Deploying, hardening, or operating self-hosted web apps, APIs, workers, and Postgres databases on <code>$5–$20/mo</code> Ubuntu/Debian Linux VPS instances (Hetzner, DigitalOcean, Vultr, AWS Lightsail).</li>
+<li>Replacing fragile <code>pm2</code> / <code>screen</code> / in-place <code>git pull &amp;&amp; npm run build</code> scripts with zero-downtime blue/green Caddy upstreams, sandboxed <code>systemd</code> units, and instant 1-second symlink rollbacks.</li>
+<li>Locking down SSH/UFW perimeters and automating encrypted offsite <code>pg_dump</code> + Restic backups.</li>
+</ul>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ul>
+<li><strong>In-place build downtime:</strong> Running <code>git pull &amp;&amp; pnpm install &amp;&amp; pnpm build &amp;&amp; systemctl restart</code> directly inside <code>/var/www/app</code> serves half-compiled broken assets during the build and leaves the site completely down (<code>502 Bad Gateway</code>) whenever a build fails or the service restarts.</li>
+<li><strong>Unprivileged security gaps:</strong> Running Node/Python processes as <code>root</code> without <code>systemd</code> filesystem sandboxing (<code>ProtectSystem=strict</code>, <code>NoNewPrivileges=true</code>), or binding backend ports (<code>3000</code>, <code>5432</code>, <code>6379</code>) to <code>0.0.0.0</code> instead of <code>127.0.0.1</code> (remember Docker bypasses <code>ufw</code> iptables chains by default!).</li>
+<li><strong>Missing reverse-proxy failover:</strong> Pointing Nginx/Caddy at a single port with no <code>/healthz</code> active probe or <code>lb_try_duration</code>, dropping every in-flight user request during deploys.</li>
+<li><strong>Unverified local-only backups:</strong> Writing a naive cron <code>pg_dump &gt; /backups/db.sql</code> onto the <strong>same disk</strong> without <code>set -euo pipefail</code>, offsite encryption, retention pruning, or dead-man's-switch failure alerts.</li>
+</ul>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-caddy-2-automatic-https-security-headers-dual-slot-zero-downtime-proxy">1. Caddy 2 Automatic HTTPS, Security Headers &amp; Dual-Slot Zero-Downtime Proxy</h3>
+<p>Caddy provisions/renews Let's Encrypt TLS certificates automatically, enforces HSTS and Zstd compression, and load-balances across two local loopback slots (<code>127.0.0.1:3001</code> blue / <code>127.0.0.1:3002</code> green) with active <code>/healthz</code> probing so traffic shifts cleanly with zero dropped requests.</p>
+<div class="code-card"><div class="code-head"><span>caddyfile</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-caddyfile"># /etc/caddy/Caddyfile
+app.example.com {
+    encode zstd gzip
+
+    request_body {
+        max_size 15MB
+    }
+
+    header {
+        Strict-Transport-Security &quot;max-age=63072000; includeSubDomains; preload&quot;
+        X-Content-Type-Options &quot;nosniff&quot;
+        X-Frame-Options &quot;DENY&quot;
+        Referrer-Policy &quot;strict-origin-when-cross-origin&quot;
+        -Server
+    }
+
+    reverse_proxy 127.0.0.1:3001 127.0.0.1:3002 {
+        lb_policy first
+        lb_try_duration 5s
+        lb_try_interval 150ms
+        health_uri /healthz
+        health_interval 3s
+        health_timeout 2s
+        fail_duration 10s
+    }
+}</code></pre></div>
+<h3 id="2-hardened-parameterized-systemd-template-unit-atomic-symlink-release-swap">2. Hardened Parameterized <code>systemd</code> Template Unit + Atomic Symlink Release Swap</h3>
+<p>Run two lightweight parameterized instances (<code>acme-web@3001.service</code>, <code>acme-web@3002.service</code>) pointing at <code>/opt/acme/current</code>, locked down with strict <code>systemd</code> kernel namespaces and a <code>0600</code> <code>EnvironmentFile</code>.</p>
+<div class="code-card"><div class="code-head"><span>ini</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-ini"># /etc/systemd/system/acme-web@.service
+[Unit]
+Description=Acme Web Service (port %i)
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=acme
+Group=acme
+WorkingDirectory=/opt/acme/current
+EnvironmentFile=/etc/acme/production.env
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=%i
+ExecStart=/usr/bin/node /opt/acme/current/dist/server.js
+
+Restart=always
+RestartSec=2
+KillSignal=SIGTERM
+TimeoutStopSec=25
+
+# Sandboxing &amp; privilege lockdown
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+ReadWritePaths=/var/lib/acme
+
+[Install]
+WantedBy=multi-user.target</code></pre></div>
+<div class="code-card"><div class="code-head"><span>bash</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-bash">#!/usr/bin/env bash
+# /opt/acme/bin/deploy-release.sh &lt;git-sha-tarball&gt; &lt;git-sha&gt;
+set -euo pipefail
+
+TARBALL=&quot;$1&quot;
+SHA=&quot;$2&quot;
+BASE=&quot;/opt/acme&quot;
+REL_DIR=&quot;${BASE}/releases/${SHA}&quot;
+
+mkdir -p &quot;$REL_DIR&quot;
+tar -xzf &quot;$TARBALL&quot; -C &quot;$REL_DIR&quot;
+
+# 1. Atomically swap /opt/acme/current symlink via rename(2) (mv -Tf)
+ln -sfn &quot;$REL_DIR&quot; &quot;${BASE}/current.next&quot;
+mv -Tf &quot;${BASE}/current.next&quot; &quot;${BASE}/current&quot;
+
+# 2. Rolling restart slot 3002 first, wait for /healthz 200 OK, then cycle slot 3001
+for port in 3002 3001; do
+  sudo systemctl restart &quot;acme-web@${port}.service&quot;
+  for attempt in $(seq 1 30); do
+    if curl -fsS --max-time 1 &quot;http://127.0.0.1:${port}/healthz&quot; &gt;/dev/null; then
+      break
+    fi
+    if [ &quot;$attempt&quot; -eq 30 ]; then
+      echo &quot;ERROR: Slot ${port} failed health check on SHA ${SHA}&quot; &gt;&amp;2
+      exit 1
+    fi
+    sleep 0.5
+  done
+done
+
+# 3. Retain last 5 releases for instant 1-second rollback; prune older directories
+ls -1dt &quot;${BASE}/releases/&quot;* | tail -n +6 | xargs -r rm -rf</code></pre></div>
+<h3 id="3-host-lockdown-verified-encrypted-offsite-backups-pg-dump-restic">3. Host Lockdown &amp; Verified Encrypted Offsite Backups (<code>pg_dump</code> + Restic)</h3>
+<ol>
+<li><strong>SSH &amp; Firewall:</strong> Set <code>PermitRootLogin no</code>, <code>PasswordAuthentication no</code> in <code>/etc/ssh/sshd_config.d/99-hardening.conf</code>; enable <code>ufw default deny incoming</code>, allowing <strong>only</strong> <code>22/tcp</code>, <code>80/tcp</code>, <code>443/tcp</code> (<code>443/udp</code> for HTTP/3). Bind Postgres (<code>listen_addresses = '127.0.0.1'</code>) and Redis strictly to loopback.</li>
+<li><strong>Offsite Encrypted Backup Script (<code>/etc/cron.daily</code> or <code>systemd.timer</code>):</strong></li>
+</ol>
+<div class="code-card"><div class="code-head"><span>bash</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-bash">#!/usr/bin/env bash
+# /opt/acme/bin/backup-offsite.sh
+set -euo pipefail
+source /etc/acme/restic.env # chmod 0600: RESTIC_REPOSITORY (S3/B2), RESTIC_PASSWORD, HEALTHCHECK_URL
+
+pg_dump --format=custom --no-owner &quot;$DATABASE_URL&quot; \
+  | restic backup --stdin --stdin-filename postgres-acme.dump --tag automated
+
+restic forget --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune
+restic check --read-data-subset=5%
+curl -fsS --max-time 10 &quot;$HEALTHCHECK_URL&quot; &gt;/dev/null</code></pre></div>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ul>
+<li><strong>NEVER build or run <code>git pull</code> / <code>npm install</code> directly inside the live serving directory.</strong> Build immutable artifacts in CI (or an isolated <code>releases/&lt;sha&gt;</code> directory) and switch <code>/current</code> atomically with <code>mv -Tf</code>.</li>
+<li><strong>NEVER run application processes as <code>root</code> or bind databases, Redis, or upstream app ports to <code>0.0.0.0</code>.</strong> Always bind internal services to <code>127.0.0.1</code> (especially if Docker is installed on the same VPS, since Docker <code>PORTS</code> bypass <code>ufw</code>).</li>
+<li><strong>NEVER leave SSH password login or <code>PermitRootLogin yes</code> enabled</strong> on public IPv4/IPv6 interfaces.</li>
+<li><strong>NEVER store production secrets in world-readable unit files or command-line flags</strong> (visible in <code>ps aux</code>). Place secrets in <code>/etc/&lt;app&gt;/production.env</code> owned by <code>root:root</code> with mode <code>0600</code>.</li>
+<li><strong>NEVER consider backups working until they are encrypted offsite, monitored by a dead-man's-switch heartbeat, and tested via <code>pg_restore</code> into a scratch database.</strong></li>
+</ul>
+<h2 id="verification-gate">Verification Gate</h2>
+<ol>
+<li>Confirm <code>ss -tulnp</code> shows only SSH (<code>:22</code>) and Caddy (<code>:80</code>, <code>:443</code>) listening on public interfaces (<code>0.0.0.0</code> / <code>[::]</code>), while app slots and databases bind solely to <code>127.0.0.1</code>.</li>
+<li>Run continuous <code>curl</code> probes (10 req/s) during <code>deploy-release.sh</code> and confirm <code>0</code> non-<code>200</code> responses occur across the full rolling restart.</li>
+<li>Run <code>systemd-analyze security acme-web@3001.service</code> to verify sandboxing directives are active and test rolling back <code>/opt/acme/current</code> to the previous release directory in <code>&lt;2s</code>.</li>
+</ol>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/vps-caddy-systemd-zero-downtime/SKILL.md">/skills/vps-caddy-systemd-zero-downtime/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/08-devops-cloud-containers/vps-caddy-systemd-zero-downtime/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">vps</span><span class="tag">caddy</span><span class="tag">systemd</span><span class="tag">linux-hardening</span><span class="tag">zero-downtime</span><span class="tag">backups</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/Caddyfile</span><span class="tag">**/*.service</span><span class="tag">deploy/**/*.sh</span><span class="tag">ops/**/*.sh</span><span class="tag">infra/**/*.sh</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in DevOps &amp; Edge</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/cloudflare-workers-edge-stack/">Cloudflare Workers, D1, KV, R2 &amp; Durable Objects</a></li><li style="margin-bottom:6px;"><a href="/skills/docker-multistage-hardening/">Hardened Multi-Stage Dockerfiles</a></li><li style="margin-bottom:6px;"><a href="/skills/github-actions-cicd-security/">Hardened &amp; Fast GitHub Actions CI/CD</a></li><li style="margin-bottom:6px;"><a href="/skills/opentelemetry-structured-observability/">OpenTelemetry &amp; Structured Observability</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- vps-caddy-systemd-zero-downtime","rawSkill":"---\nname: \"vps-caddy-systemd-zero-downtime\"\ndescription: \"Deploy zero-downtime self-hosted Linux services on $5-$20 VPS instances using Caddy 2 automatic HTTPS and active health checks, hardened systemd units, atomic symlink releases, UFW/SSH lockdown, and verified Restic backups.\"\nversion: \"1.0.0\"\ncategory: \"08-devops-cloud-containers\"\ntags: [\"vps\", \"caddy\", \"systemd\", \"linux-hardening\", \"zero-downtime\", \"backups\"]\nglobs: [\"**/Caddyfile\", \"**/*.service\", \"deploy/**/*.sh\", \"ops/**/*.sh\", \"infra/**/*.sh\"]\n---\n\n# Zero-Downtime Linux VPS: Caddy 2, Systemd & Atomic Releases\n\n## When to Activate\n- Deploying, hardening, or operating self-hosted web apps, APIs, workers, and Postgres databases on `$5–$20/mo` Ubuntu/Debian Linux VPS instances (Hetzner, DigitalOcean, Vultr, AWS Lightsail).\n- Replacing fragile `pm2` / `screen` / in-place `git pull && npm run build` scripts with zero-downtime blue/green Caddy upstreams, sandboxed `systemd` units, and instant 1-second symlink rollbacks.\n- Locking down SSH/UFW perimeters and automating encrypted offsite `pg_dump` + Restic backups.\n\n## Why Default LLM Output Fails\n- **In-place build downtime:** Running `git pull && pnpm install && pnpm build && systemctl restart` directly inside `/var/www/app` serves half-compiled broken assets during the build and leaves the site completely down (`502 Bad Gateway`) whenever a build fails or the service restarts.\n- **Unprivileged security gaps:** Running Node/Python processes as `root` without `systemd` filesystem sandboxing (`ProtectSystem=strict`, `NoNewPrivileges=true`), or binding backend ports (`3000`, `5432`, `6379`) to `0.0.0.0` instead of `127.0.0.1` (remember Docker bypasses `ufw` iptables chains by default!).\n- **Missing reverse-proxy failover:** Pointing Nginx/Caddy at a single port with no `/healthz` active probe or `lb_try_duration`, dropping every in-flight user request during deploys.\n- **Unverified local-only backups:** Writing a naive cron `pg_dump > /backups/db.sql` onto the **same disk** without `set -euo pipefail`, offsite encryption, retention pruning, or dead-man's-switch failure alerts.\n\n## Production Patterns\n\n### 1. Caddy 2 Automatic HTTPS, Security Headers & Dual-Slot Zero-Downtime Proxy\nCaddy provisions/renews Let's Encrypt TLS certificates automatically, enforces HSTS and Zstd compression, and load-balances across two local loopback slots (`127.0.0.1:3001` blue / `127.0.0.1:3002` green) with active `/healthz` probing so traffic shifts cleanly with zero dropped requests.\n\n```caddyfile\n# /etc/caddy/Caddyfile\napp.example.com {\n    encode zstd gzip\n\n    request_body {\n        max_size 15MB\n    }\n\n    header {\n        Strict-Transport-Security \"max-age=63072000; includeSubDomains; preload\"\n        X-Content-Type-Options \"nosniff\"\n        X-Frame-Options \"DENY\"\n        Referrer-Policy \"strict-origin-when-cross-origin\"\n        -Server\n    }\n\n    reverse_proxy 127.0.0.1:3001 127.0.0.1:3002 {\n        lb_policy first\n        lb_try_duration 5s\n        lb_try_interval 150ms\n        health_uri /healthz\n        health_interval 3s\n        health_timeout 2s\n        fail_duration 10s\n    }\n}\n```\n\n### 2. Hardened Parameterized `systemd` Template Unit + Atomic Symlink Release Swap\nRun two lightweight parameterized instances (`acme-web@3001.service`, `acme-web@3002.service`) pointing at `/opt/acme/current`, locked down with strict `systemd` kernel namespaces and a `0600` `EnvironmentFile`.\n\n```ini\n# /etc/systemd/system/acme-web@.service\n[Unit]\nDescription=Acme Web Service (port %i)\nAfter=network-online.target postgresql.service\nWants=network-online.target\n\n[Service]\nType=simple\nUser=acme\nGroup=acme\nWorkingDirectory=/opt/acme/current\nEnvironmentFile=/etc/acme/production.env\nEnvironment=NODE_ENV=production\nEnvironment=HOST=127.0.0.1\nEnvironment=PORT=%i\nExecStart=/usr/bin/node /opt/acme/current/dist/server.js\n\nRestart=always\nRestartSec=2\nKillSignal=SIGTERM\nTimeoutStopSec=25\n\n# Sandboxing & privilege lockdown\nNoNewPrivileges=true\nPrivateTmp=true\nProtectSystem=strict\nProtectHome=true\nProtectKernelTunables=true\nProtectControlGroups=true\nRestrictSUIDSGID=true\nReadWritePaths=/var/lib/acme\n\n[Install]\nWantedBy=multi-user.target\n```\n\n```bash\n#!/usr/bin/env bash\n# /opt/acme/bin/deploy-release.sh <git-sha-tarball> <git-sha>\nset -euo pipefail\n\nTARBALL=\"$1\"\nSHA=\"$2\"\nBASE=\"/opt/acme\"\nREL_DIR=\"${BASE}/releases/${SHA}\"\n\nmkdir -p \"$REL_DIR\"\ntar -xzf \"$TARBALL\" -C \"$REL_DIR\"\n\n# 1. Atomically swap /opt/acme/current symlink via rename(2) (mv -Tf)\nln -sfn \"$REL_DIR\" \"${BASE}/current.next\"\nmv -Tf \"${BASE}/current.next\" \"${BASE}/current\"\n\n# 2. Rolling restart slot 3002 first, wait for /healthz 200 OK, then cycle slot 3001\nfor port in 3002 3001; do\n  sudo systemctl restart \"acme-web@${port}.service\"\n  for attempt in $(seq 1 30); do\n    if curl -fsS --max-time 1 \"http://127.0.0.1:${port}/healthz\" >/dev/null; then\n      break\n    fi\n    if [ \"$attempt\" -eq 30 ]; then\n      echo \"ERROR: Slot ${port} failed health check on SHA ${SHA}\" >&2\n      exit 1\n    fi\n    sleep 0.5\n  done\ndone\n\n# 3. Retain last 5 releases for instant 1-second rollback; prune older directories\nls -1dt \"${BASE}/releases/\"* | tail -n +6 | xargs -r rm -rf\n```\n\n### 3. Host Lockdown & Verified Encrypted Offsite Backups (`pg_dump` + Restic)\n1. **SSH & Firewall:** Set `PermitRootLogin no`, `PasswordAuthentication no` in `/etc/ssh/sshd_config.d/99-hardening.conf`; enable `ufw default deny incoming`, allowing **only** `22/tcp`, `80/tcp`, `443/tcp` (`443/udp` for HTTP/3). Bind Postgres (`listen_addresses = '127.0.0.1'`) and Redis strictly to loopback.\n2. **Offsite Encrypted Backup Script (`/etc/cron.daily` or `systemd.timer`):**\n```bash\n#!/usr/bin/env bash\n# /opt/acme/bin/backup-offsite.sh\nset -euo pipefail\nsource /etc/acme/restic.env # chmod 0600: RESTIC_REPOSITORY (S3/B2), RESTIC_PASSWORD, HEALTHCHECK_URL\n\npg_dump --format=custom --no-owner \"$DATABASE_URL\" \\\n  | restic backup --stdin --stdin-filename postgres-acme.dump --tag automated\n\nrestic forget --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune\nrestic check --read-data-subset=5%\ncurl -fsS --max-time 10 \"$HEALTHCHECK_URL\" >/dev/null\n```\n\n## Hard Rules (NEVER)\n- **NEVER build or run `git pull` / `npm install` directly inside the live serving directory.** Build immutable artifacts in CI (or an isolated `releases/<sha>` directory) and switch `/current` atomically with `mv -Tf`.\n- **NEVER run application processes as `root` or bind databases, Redis, or upstream app ports to `0.0.0.0`.** Always bind internal services to `127.0.0.1` (especially if Docker is installed on the same VPS, since Docker `PORTS` bypass `ufw`).\n- **NEVER leave SSH password login or `PermitRootLogin yes` enabled** on public IPv4/IPv6 interfaces.\n- **NEVER store production secrets in world-readable unit files or command-line flags** (visible in `ps aux`). Place secrets in `/etc/<app>/production.env` owned by `root:root` with mode `0600`.\n- **NEVER consider backups working until they are encrypted offsite, monitored by a dead-man's-switch heartbeat, and tested via `pg_restore` into a scratch database.**\n\n## Verification Gate\n1. Confirm `ss -tulnp` shows only SSH (`:22`) and Caddy (`:80`, `:443`) listening on public interfaces (`0.0.0.0` / `[::]`), while app slots and databases bind solely to `127.0.0.1`.\n2. Run continuous `curl` probes (10 req/s) during `deploy-release.sh` and confirm `0` non-`200` responses occur across the full rolling restart.\n3. Run `systemd-analyze security acme-web@3001.service` to verify sandboxing directives are active and test rolling back `/opt/acme/current` to the previous release directory in `<2s`.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Deploy zero-downtime self-hosted Linux services on $5-$20 VPS instances using Caddy 2 automatic HTTPS and active health checks, hardened systemd units, atomic symlink releases, UFW/SSH lockdown, and verified Restic backups.\"\nglobs: **/Caddyfile, **/*.service, deploy/**/*.sh, ops/**/*.sh, infra/**/*.sh\nalwaysApply: false\n---\n\n# Zero-Downtime Linux VPS: Caddy 2, Systemd & Atomic Releases\n\n## When to Activate\n- Deploying, hardening, or operating self-hosted web apps, APIs, workers, and Postgres databases on `$5–$20/mo` Ubuntu/Debian Linux VPS instances (Hetzner, DigitalOcean, Vultr, AWS Lightsail).\n- Replacing fragile `pm2` / `screen` / in-place `git pull && npm run build` scripts with zero-downtime blue/green Caddy upstreams, sandboxed `systemd` units, and instant 1-second symlink rollbacks.\n- Locking down SSH/UFW perimeters and automating encrypted offsite `pg_dump` + Restic backups.\n\n## Why Default LLM Output Fails\n- **In-place build downtime:** Running `git pull && pnpm install && pnpm build && systemctl restart` directly inside `/var/www/app` serves half-compiled broken assets during the build and leaves the site completely down (`502 Bad Gateway`) whenever a build fails or the service restarts.\n- **Unprivileged security gaps:** Running Node/Python processes as `root` without `systemd` filesystem sandboxing (`ProtectSystem=strict`, `NoNewPrivileges=true`), or binding backend ports (`3000`, `5432`, `6379`) to `0.0.0.0` instead of `127.0.0.1` (remember Docker bypasses `ufw` iptables chains by default!).\n- **Missing reverse-proxy failover:** Pointing Nginx/Caddy at a single port with no `/healthz` active probe or `lb_try_duration`, dropping every in-flight user request during deploys.\n- **Unverified local-only backups:** Writing a naive cron `pg_dump > /backups/db.sql` onto the **same disk** without `set -euo pipefail`, offsite encryption, retention pruning, or dead-man's-switch failure alerts.\n\n## Production Patterns\n\n### 1. Caddy 2 Automatic HTTPS, Security Headers & Dual-Slot Zero-Downtime Proxy\nCaddy provisions/renews Let's Encrypt TLS certificates automatically, enforces HSTS and Zstd compression, and load-balances across two local loopback slots (`127.0.0.1:3001` blue / `127.0.0.1:3002` green) with active `/healthz` probing so traffic shifts cleanly with zero dropped requests.\n\n```caddyfile\n# /etc/caddy/Caddyfile\napp.example.com {\n    encode zstd gzip\n\n    request_body {\n        max_size 15MB\n    }\n\n    header {\n        Strict-Transport-Security \"max-age=63072000; includeSubDomains; preload\"\n        X-Content-Type-Options \"nosniff\"\n        X-Frame-Options \"DENY\"\n        Referrer-Policy \"strict-origin-when-cross-origin\"\n        -Server\n    }\n\n    reverse_proxy 127.0.0.1:3001 127.0.0.1:3002 {\n        lb_policy first\n        lb_try_duration 5s\n        lb_try_interval 150ms\n        health_uri /healthz\n        health_interval 3s\n        health_timeout 2s\n        fail_duration 10s\n    }\n}\n```\n\n### 2. Hardened Parameterized `systemd` Template Unit + Atomic Symlink Release Swap\nRun two lightweight parameterized instances (`acme-web@3001.service`, `acme-web@3002.service`) pointing at `/opt/acme/current`, locked down with strict `systemd` kernel namespaces and a `0600` `EnvironmentFile`.\n\n```ini\n# /etc/systemd/system/acme-web@.service\n[Unit]\nDescription=Acme Web Service (port %i)\nAfter=network-online.target postgresql.service\nWants=network-online.target\n\n[Service]\nType=simple\nUser=acme\nGroup=acme\nWorkingDirectory=/opt/acme/current\nEnvironmentFile=/etc/acme/production.env\nEnvironment=NODE_ENV=production\nEnvironment=HOST=127.0.0.1\nEnvironment=PORT=%i\nExecStart=/usr/bin/node /opt/acme/current/dist/server.js\n\nRestart=always\nRestartSec=2\nKillSignal=SIGTERM\nTimeoutStopSec=25\n\n# Sandboxing & privilege lockdown\nNoNewPrivileges=true\nPrivateTmp=true\nProtectSystem=strict\nProtectHome=true\nProtectKernelTunables=true\nProtectControlGroups=true\nRestrictSUIDSGID=true\nReadWritePaths=/var/lib/acme\n\n[Install]\nWantedBy=multi-user.target\n```\n\n```bash\n#!/usr/bin/env bash\n# /opt/acme/bin/deploy-release.sh <git-sha-tarball> <git-sha>\nset -euo pipefail\n\nTARBALL=\"$1\"\nSHA=\"$2\"\nBASE=\"/opt/acme\"\nREL_DIR=\"${BASE}/releases/${SHA}\"\n\nmkdir -p \"$REL_DIR\"\ntar -xzf \"$TARBALL\" -C \"$REL_DIR\"\n\n# 1. Atomically swap /opt/acme/current symlink via rename(2) (mv -Tf)\nln -sfn \"$REL_DIR\" \"${BASE}/current.next\"\nmv -Tf \"${BASE}/current.next\" \"${BASE}/current\"\n\n# 2. Rolling restart slot 3002 first, wait for /healthz 200 OK, then cycle slot 3001\nfor port in 3002 3001; do\n  sudo systemctl restart \"acme-web@${port}.service\"\n  for attempt in $(seq 1 30); do\n    if curl -fsS --max-time 1 \"http://127.0.0.1:${port}/healthz\" >/dev/null; then\n      break\n    fi\n    if [ \"$attempt\" -eq 30 ]; then\n      echo \"ERROR: Slot ${port} failed health check on SHA ${SHA}\" >&2\n      exit 1\n    fi\n    sleep 0.5\n  done\ndone\n\n# 3. Retain last 5 releases for instant 1-second rollback; prune older directories\nls -1dt \"${BASE}/releases/\"* | tail -n +6 | xargs -r rm -rf\n```\n\n### 3. Host Lockdown & Verified Encrypted Offsite Backups (`pg_dump` + Restic)\n1. **SSH & Firewall:** Set `PermitRootLogin no`, `PasswordAuthentication no` in `/etc/ssh/sshd_config.d/99-hardening.conf`; enable `ufw default deny incoming`, allowing **only** `22/tcp`, `80/tcp`, `443/tcp` (`443/udp` for HTTP/3). Bind Postgres (`listen_addresses = '127.0.0.1'`) and Redis strictly to loopback.\n2. **Offsite Encrypted Backup Script (`/etc/cron.daily` or `systemd.timer`):**\n```bash\n#!/usr/bin/env bash\n# /opt/acme/bin/backup-offsite.sh\nset -euo pipefail\nsource /etc/acme/restic.env # chmod 0600: RESTIC_REPOSITORY (S3/B2), RESTIC_PASSWORD, HEALTHCHECK_URL\n\npg_dump --format=custom --no-owner \"$DATABASE_URL\" \\\n  | restic backup --stdin --stdin-filename postgres-acme.dump --tag automated\n\nrestic forget --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune\nrestic check --read-data-subset=5%\ncurl -fsS --max-time 10 \"$HEALTHCHECK_URL\" >/dev/null\n```\n\n## Hard Rules (NEVER)\n- **NEVER build or run `git pull` / `npm install` directly inside the live serving directory.** Build immutable artifacts in CI (or an isolated `releases/<sha>` directory) and switch `/current` atomically with `mv -Tf`.\n- **NEVER run application processes as `root` or bind databases, Redis, or upstream app ports to `0.0.0.0`.** Always bind internal services to `127.0.0.1` (especially if Docker is installed on the same VPS, since Docker `PORTS` bypass `ufw`).\n- **NEVER leave SSH password login or `PermitRootLogin yes` enabled** on public IPv4/IPv6 interfaces.\n- **NEVER store production secrets in world-readable unit files or command-line flags** (visible in `ps aux`). Place secrets in `/etc/<app>/production.env` owned by `root:root` with mode `0600`.\n- **NEVER consider backups working until they are encrypted offsite, monitored by a dead-man's-switch heartbeat, and tested via `pg_restore` into a scratch database.**\n\n## Verification Gate\n1. Confirm `ss -tulnp` shows only SSH (`:22`) and Caddy (`:80`, `:443`) listening on public interfaces (`0.0.0.0` / `[::]`), while app slots and databases bind solely to `127.0.0.1`.\n2. Run continuous `curl` probes (10 req/s) during `deploy-release.sh` and confirm `0` non-`200` responses occur across the full rolling restart.\n3. Run `systemd-analyze security acme-web@3001.service` to verify sandboxing directives are active and test rolling back `/opt/acme/current` to the previous release directory in `<2s`.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

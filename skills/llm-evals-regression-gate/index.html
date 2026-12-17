@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CI-Gated LLM Evaluation &amp; Regression Harness — Claude Code, Cursor &amp; Codex Skill (llm-evals-regression-gate) | Makary Pro</title>
+  <meta name="description" content="Gate CI/CD pull requests with a two-tier LLM evaluation harness combining deterministic schema/tool/citation assertions, position-debiased binary LLM-as-Judge rubrics, golden datasets, and cost budgets.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/llm-evals-regression-gate/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/llm-evals-regression-gate/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="CI-Gated LLM Evaluation &amp; Regression Harness — Production AI Agent Skill">
+  <meta property="og:description" content="Gate CI/CD pull requests with a two-tier LLM evaluation harness combining deterministic schema/tool/citation assertions, position-debiased binary LLM-as-Judge rubrics, golden datasets, and cost budgets.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/llm-evals-regression-gate/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/llm-evals-regression-gate/#skill","name":"CI-Gated LLM Evaluation & Regression Harness (llm-evals-regression-gate)","description":"Gate CI/CD pull requests with a two-tier LLM evaluation harness combining deterministic schema/tool/citation assertions, position-debiased binary LLM-as-Judge rubrics, golden datasets, and cost budgets.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/llm-evals-regression-gate/","license":"https://opensource.org/licenses/MIT","keywords":"llm-evals, ci-cd, llm-as-judge, regression-testing, ai-quality, benchmarking","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"RAG, Hybrid Search, Streaming & Telegram Mini Apps","item":"https://makpromak.github.io/?cat=02-rag-voice-telegram"},{"@type":"ListItem","position":3,"name":"CI-Gated LLM Evaluation & Regression Harness","item":"https://makpromak.github.io/skills/llm-evals-regression-gate/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">02-rag-voice-telegram · v1.0.0 · ~2239 tokens</div>
+      <h1 id="ci-gated-llm-evaluation-regression-harness">CI-Gated LLM Evaluation &amp; Regression Harness</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<p>Activate this skill when building automated LLM evaluation suites, prompt/RAG regression gates in GitHub Actions, calibrated <code>LLM-as-Judge</code> graders, golden failure datasets, or latency and token-cost guardrails for AI features.</p>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ul>
+<li><strong>Expensive Judge-first pipelines:</strong> Running a frontier <code>LLM-as-Judge</code> on outputs that already failed JSON parsing, called the wrong tool, leaked a forbidden regex, or blew the latency budget wastes money and masks deterministic bugs.</li>
+<li><strong>Unreliable 1-to-5 Likert scales:</strong> Asking a judge model <em>&quot;Rate helpfulness from 1 to 5&quot;</em> yields noisy <code>4.0</code> clusters with poor inter-run agreement, verbosity bias (longer answers win even when wrong), and position bias (Candidate A beats Candidate B ~60%+ of the time when shown first).</li>
+<li><strong>Synthetic happy-path toys:</strong> Auto-generated trivia benchmarks pass at <code>99%</code> while real user edge cases (ambiguous dates, prompt injections, empty retrieval sets) regress silently on prompt edits.</li>
+<li><strong>Zero CI enforcement:</strong> Scripts that print pretty tables without asserting thresholds or returning a non-zero process exit code (<code>process.exit(1)</code>) never prevent broken prompts from merging.</li>
+</ul>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-two-tier-ci-evaluation-runner-deterministic-gate-first-cost-latency-budgets">1. Two-Tier CI Evaluation Runner (Deterministic Gate First + Cost/Latency Budgets)</h3>
+<p>Run <code>$0</code> deterministic structural assertions <strong>before</strong> invoking any judge model, cap p95 latency and per-case USD spend, and fail CI (<code>exit 1</code>) on any golden-blocker regression or aggregate pass-rate drop.</p>
+<div class="code-card"><div class="code-head"><span>typescript</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-typescript">import fs from &quot;node:fs&quot;;
+
+export interface GoldenEvalCase {
+  id: string;
+  isHardBlocker: boolean;
+  inputPrompt: string;
+  contextChunks: Array&lt;{ id: string; text: string }&gt;;
+  expectedTool?: string;
+  forbiddenRegex?: string;
+  maxLatencyMs: number;
+  maxCostUsd: number;
+  referenceFacts: string[];
+}
+
+export interface SystemUnderTestResult {
+  outputText: string;
+  calledTools: string[];
+  latencyMs: number;
+  costUsd: number;
+}
+
+export async function runCiEvalSuite(
+  jsonlPath: string,
+  runSut: (c: GoldenEvalCase) =&gt; Promise&lt;SystemUnderTestResult&gt;,
+  runBinaryJudge: (c: GoldenEvalCase, answer: string) =&gt; Promise&lt;{ faithful: boolean; complete: boolean; note: string }&gt;,
+  minPassRate = 0.92,
+) {
+  const cases: GoldenEvalCase[] = fs
+    .readFileSync(jsonlPath, &quot;utf8&quot;)
+    .split(&quot;\n&quot;)
+    .filter((line) =&gt; line.trim().length &gt; 0)
+    .map((line) =&gt; JSON.parse(line));
+
+  const failures: Array&lt;{ id: string; blocker: boolean; reason: string }&gt; = [];
+  const latencies: number[] = [];
+
+  for (const tc of cases) {
+    const res = await runSut(tc);
+    latencies.push(res.latencyMs);
+
+    // Tier 1: Deterministic $0 assertions short-circuit before paying for LLM-as-Judge!
+    const tier1Errors: string[] = [];
+    if (!res.outputText.trim()) tier1Errors.push(&quot;Empty outputText&quot;);
+    if (tc.expectedTool &amp;&amp; !res.calledTools.includes(tc.expectedTool)) {
+      tier1Errors.push(`Expected tool &quot;${tc.expectedTool}&quot;, got [${res.calledTools.join(&quot;,&quot;)}]`);
+    }
+    if (tc.forbiddenRegex &amp;&amp; new RegExp(tc.forbiddenRegex, &quot;i&quot;).test(res.outputText)) {
+      tier1Errors.push(`Matched forbidden pattern /${tc.forbiddenRegex}/`);
+    }
+    if (res.latencyMs &gt; tc.maxLatencyMs) {
+      tier1Errors.push(`Latency ${res.latencyMs}ms &gt; budget ${tc.maxLatencyMs}ms`);
+    }
+    if (res.costUsd &gt; tc.maxCostUsd) {
+      tier1Errors.push(`Cost $${res.costUsd.toFixed(5)} &gt; budget $${tc.maxCostUsd.toFixed(5)}`);
+    }
+
+    if (tier1Errors.length &gt; 0) {
+      failures.push({ id: tc.id, blocker: tc.isHardBlocker, reason: `TIER1: ${tier1Errors.join(&quot;; &quot;)}` });
+      continue;
+    }
+
+    // Tier 2: Calibrated binary rubric Judge (only reached if Tier 1 passed cleanly).
+    const verdict = await runBinaryJudge(tc, res.outputText);
+    if (!verdict.faithful || !verdict.complete) {
+      failures.push({
+        id: tc.id,
+        blocker: tc.isHardBlocker,
+        reason: `TIER2_JUDGE(faithful=${verdict.faithful}, complete=${verdict.complete}): ${verdict.note}`,
+      });
+    }
+  }
+
+  latencies.sort((a, b) =&gt; a - b);
+  const p95Ms = latencies[Math.min(latencies.length - 1, Math.floor(latencies.length * 0.95))] ?? 0;
+  const passRate = (cases.length - failures.length) / Math.max(1, cases.length);
+  const blockerFailures = failures.filter((f) =&gt; f.blocker);
+
+  console.error(JSON.stringify({ total: cases.length, passRate, p95Ms, blockerFailures: blockerFailures.length, failures }, null, 2));
+
+  if (blockerFailures.length &gt; 0 || passRate &lt; minPassRate) {
+    process.exit(1);
+  }
+}</code></pre></div>
+<h3 id="2-position-debiased-pairwise-binary-rubric-llm-as-judge">2. Position-Debiased Pairwise &amp; Binary-Rubric LLM-as-Judge</h3>
+<p>Eliminate first-position and verbosity bias in A/B prompt comparisons by evaluating <strong>both</strong> <code>(Candidate A, Candidate B)</code> and swapped <code>(Candidate B, Candidate A)</code> at <code>temperature: 0</code>. Award a win only when both orderings agree on the same underlying candidate; treat order-dependent flips as a <code>TIE</code>.</p>
+<div class="code-card"><div class="code-head"><span>typescript</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-typescript">import { z } from &quot;zod&quot;;
+
+export const PairwiseVoteSchema = z.object({
+  evidenceComparison: z.string().min(15).max(600).describe(&quot;Fact-by-fact accuracy comparison ignoring length/fluff&quot;),
+  winnerSlot: z.enum([&quot;FIRST&quot;, &quot;SECOND&quot;, &quot;TIE&quot;]),
+});
+
+export type JudgeCaller = (prompt: string) =&gt; Promise&lt;z.infer&lt;typeof PairwiseVoteSchema&gt;&gt;;
+
+export async function runPositionDebiasedPairwise(
+  judge: JudgeCaller,
+  question: string,
+  referenceFacts: string[],
+  baselineAnswer: string,
+  challengerAnswer: string,
+): Promise&lt;&quot;CHALLENGER&quot; | &quot;BASELINE&quot; | &quot;TIE&quot;&gt; {
+  const buildPrompt = (first: string, second: string) =&gt;
+    [
+      &quot;Compare FIRST and SECOND strictly on factual faithfulness to REFERENCE_FACTS and conciseness.&quot;,
+      &quot;Do NOT reward longer answers, markdown formatting flair, or confident tone.&quot;,
+      `QUESTION: ${question}`,
+      `REFERENCE_FACTS: ${JSON.stringify(referenceFacts)}`,
+      `&lt;FIRST&gt;\n${first}\n&lt;/FIRST&gt;`,
+      `&lt;SECOND&gt;\n${second}\n&lt;/SECOND&gt;`,
+    ].join(&quot;\n\n&quot;);
+
+  const [forward, swapped] = await Promise.all([
+    judge(buildPrompt(baselineAnswer, challengerAnswer)),
+    judge(buildPrompt(challengerAnswer, baselineAnswer)),
+  ]);
+
+  if (forward.winnerSlot === &quot;SECOND&quot; &amp;&amp; swapped.winnerSlot === &quot;FIRST&quot;) return &quot;CHALLENGER&quot;;
+  if (forward.winnerSlot === &quot;FIRST&quot; &amp;&amp; swapped.winnerSlot === &quot;SECOND&quot;) return &quot;BASELINE&quot;;
+  return &quot;TIE&quot;; // Inconsistent under slot swap =&gt; position bias detected, force neutral TIE.
+}</code></pre></div>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ol>
+<li><strong>NEVER</strong> use vague <code>1..5</code> or <code>1..10</code> subjective judge ratings without binary pass/fail sub-criteria (<code>faithful: boolean</code>, <code>complete: boolean</code>) backed by extracted evidence quotes prior to the verdict field.</li>
+<li><strong>NEVER</strong> trust single-direction A/B pairwise judge comparisons without swapping <code>(A, B) -&gt; (B, A)</code> to neutralize positional bias.</li>
+<li><strong>NEVER</strong> pay for an <code>LLM-as-Judge</code> call on a test case that already failed deterministic schema, tool-name, citation-grounding, latency, or token-cost assertions.</li>
+<li><strong>NEVER</strong> evaluate prompts at <code>temperature &gt; 0</code> inside the Judge model, or use the exact same fine-tuned checkpoint to grade its own outputs without human-labeled calibration (<code>&gt;= 30</code> gold human labels checking Cohen's Kappa / <code>&gt;= 85%</code> agreement).</li>
+<li><strong>NEVER</strong> leave real production incidents out of <code>evals/golden-failures.jsonl</code> — every fixed production hallucination or injection bug must become a permanent <code>isHardBlocker: true</code> regression row.</li>
+</ol>
+<h2 id="verification-gate">Verification Gate</h2>
+<ul>
+<li>Run the eval runner against an intentionally degraded prompt (wrong tool call + fabricated fact) and assert the process exits with code <code>1</code> (<code>echo $?</code> === <code>1</code>).</li>
+<li>Feed identical answers <code>(X, X)</code> and swapped distinct answers <code>(A, B)</code> into <code>runPositionDebiasedPairwise</code> and verify <code>(X, X)</code> yields <code>&quot;TIE&quot;</code> with zero directional bias.</li>
+<li>Confirm Tier-1 failures incur <code>0</code> Tier-2 Judge API calls in telemetry logs.</li>
+</ul>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/llm-evals-regression-gate/SKILL.md">/skills/llm-evals-regression-gate/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/02-rag-voice-telegram/llm-evals-regression-gate/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">llm-evals</span><span class="tag">ci-cd</span><span class="tag">llm-as-judge</span><span class="tag">regression-testing</span><span class="tag">ai-quality</span><span class="tag">benchmarking</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/evals/**/*.ts</span><span class="tag">**/evals/**/*.py</span><span class="tag">**/evals/**/*.jsonl</span><span class="tag">.github/workflows/*eval*.yml</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in RAG, Voice &amp; TG</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/ai-streaming-chat-ui/">Resilient AI Streaming Chat UI &amp; Tool-Call State</a></li><li style="margin-bottom:6px;"><a href="/skills/hybrid-rag-pgvector/">Hybrid pgvector + BM25 RRF Retrieval &amp; Reranking</a></li><li style="margin-bottom:6px;"><a href="/skills/realtime-voice-webrtc-agent/">Sub-500ms WebRTC &amp; WebSocket Realtime Voice Agents</a></li><li style="margin-bottom:6px;"><a href="/skills/telegram-mini-app-serverless/">Telegram Mini Apps &amp; Idempotent Serverless Bots</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- llm-evals-regression-gate","rawSkill":"---\nname: \"llm-evals-regression-gate\"\ndescription: \"Gate CI/CD pull requests with a two-tier LLM evaluation harness combining deterministic schema/tool/citation assertions, position-debiased binary LLM-as-Judge rubrics, golden datasets, and cost budgets.\"\nversion: \"1.0.0\"\ncategory: \"02-rag-voice-telegram\"\ntags: [\"llm-evals\", \"ci-cd\", \"llm-as-judge\", \"regression-testing\", \"ai-quality\", \"benchmarking\"]\nglobs: [\"**/evals/**/*.ts\", \"**/evals/**/*.py\", \"**/evals/**/*.jsonl\", \".github/workflows/*eval*.yml\"]\n---\n\n# CI-Gated LLM Evaluation & Regression Harness\n\n## When to Activate\nActivate this skill when building automated LLM evaluation suites, prompt/RAG regression gates in GitHub Actions, calibrated `LLM-as-Judge` graders, golden failure datasets, or latency and token-cost guardrails for AI features.\n\n## Why Default LLM Output Fails\n- **Expensive Judge-first pipelines:** Running a frontier `LLM-as-Judge` on outputs that already failed JSON parsing, called the wrong tool, leaked a forbidden regex, or blew the latency budget wastes money and masks deterministic bugs.\n- **Unreliable 1-to-5 Likert scales:** Asking a judge model *\"Rate helpfulness from 1 to 5\"* yields noisy `4.0` clusters with poor inter-run agreement, verbosity bias (longer answers win even when wrong), and position bias (Candidate A beats Candidate B ~60%+ of the time when shown first).\n- **Synthetic happy-path toys:** Auto-generated trivia benchmarks pass at `99%` while real user edge cases (ambiguous dates, prompt injections, empty retrieval sets) regress silently on prompt edits.\n- **Zero CI enforcement:** Scripts that print pretty tables without asserting thresholds or returning a non-zero process exit code (`process.exit(1)`) never prevent broken prompts from merging.\n\n## Production Patterns\n\n### 1. Two-Tier CI Evaluation Runner (Deterministic Gate First + Cost/Latency Budgets)\nRun `$0` deterministic structural assertions **before** invoking any judge model, cap p95 latency and per-case USD spend, and fail CI (`exit 1`) on any golden-blocker regression or aggregate pass-rate drop.\n\n```typescript\nimport fs from \"node:fs\";\n\nexport interface GoldenEvalCase {\n  id: string;\n  isHardBlocker: boolean;\n  inputPrompt: string;\n  contextChunks: Array<{ id: string; text: string }>;\n  expectedTool?: string;\n  forbiddenRegex?: string;\n  maxLatencyMs: number;\n  maxCostUsd: number;\n  referenceFacts: string[];\n}\n\nexport interface SystemUnderTestResult {\n  outputText: string;\n  calledTools: string[];\n  latencyMs: number;\n  costUsd: number;\n}\n\nexport async function runCiEvalSuite(\n  jsonlPath: string,\n  runSut: (c: GoldenEvalCase) => Promise<SystemUnderTestResult>,\n  runBinaryJudge: (c: GoldenEvalCase, answer: string) => Promise<{ faithful: boolean; complete: boolean; note: string }>,\n  minPassRate = 0.92,\n) {\n  const cases: GoldenEvalCase[] = fs\n    .readFileSync(jsonlPath, \"utf8\")\n    .split(\"\\n\")\n    .filter((line) => line.trim().length > 0)\n    .map((line) => JSON.parse(line));\n\n  const failures: Array<{ id: string; blocker: boolean; reason: string }> = [];\n  const latencies: number[] = [];\n\n  for (const tc of cases) {\n    const res = await runSut(tc);\n    latencies.push(res.latencyMs);\n\n    // Tier 1: Deterministic $0 assertions short-circuit before paying for LLM-as-Judge!\n    const tier1Errors: string[] = [];\n    if (!res.outputText.trim()) tier1Errors.push(\"Empty outputText\");\n    if (tc.expectedTool && !res.calledTools.includes(tc.expectedTool)) {\n      tier1Errors.push(`Expected tool \"${tc.expectedTool}\", got [${res.calledTools.join(\",\")}]`);\n    }\n    if (tc.forbiddenRegex && new RegExp(tc.forbiddenRegex, \"i\").test(res.outputText)) {\n      tier1Errors.push(`Matched forbidden pattern /${tc.forbiddenRegex}/`);\n    }\n    if (res.latencyMs > tc.maxLatencyMs) {\n      tier1Errors.push(`Latency ${res.latencyMs}ms > budget ${tc.maxLatencyMs}ms`);\n    }\n    if (res.costUsd > tc.maxCostUsd) {\n      tier1Errors.push(`Cost $${res.costUsd.toFixed(5)} > budget $${tc.maxCostUsd.toFixed(5)}`);\n    }\n\n    if (tier1Errors.length > 0) {\n      failures.push({ id: tc.id, blocker: tc.isHardBlocker, reason: `TIER1: ${tier1Errors.join(\"; \")}` });\n      continue;\n    }\n\n    // Tier 2: Calibrated binary rubric Judge (only reached if Tier 1 passed cleanly).\n    const verdict = await runBinaryJudge(tc, res.outputText);\n    if (!verdict.faithful || !verdict.complete) {\n      failures.push({\n        id: tc.id,\n        blocker: tc.isHardBlocker,\n        reason: `TIER2_JUDGE(faithful=${verdict.faithful}, complete=${verdict.complete}): ${verdict.note}`,\n      });\n    }\n  }\n\n  latencies.sort((a, b) => a - b);\n  const p95Ms = latencies[Math.min(latencies.length - 1, Math.floor(latencies.length * 0.95))] ?? 0;\n  const passRate = (cases.length - failures.length) / Math.max(1, cases.length);\n  const blockerFailures = failures.filter((f) => f.blocker);\n\n  console.error(JSON.stringify({ total: cases.length, passRate, p95Ms, blockerFailures: blockerFailures.length, failures }, null, 2));\n\n  if (blockerFailures.length > 0 || passRate < minPassRate) {\n    process.exit(1);\n  }\n}\n```\n\n### 2. Position-Debiased Pairwise & Binary-Rubric LLM-as-Judge\nEliminate first-position and verbosity bias in A/B prompt comparisons by evaluating **both** `(Candidate A, Candidate B)` and swapped `(Candidate B, Candidate A)` at `temperature: 0`. Award a win only when both orderings agree on the same underlying candidate; treat order-dependent flips as a `TIE`.\n\n```typescript\nimport { z } from \"zod\";\n\nexport const PairwiseVoteSchema = z.object({\n  evidenceComparison: z.string().min(15).max(600).describe(\"Fact-by-fact accuracy comparison ignoring length/fluff\"),\n  winnerSlot: z.enum([\"FIRST\", \"SECOND\", \"TIE\"]),\n});\n\nexport type JudgeCaller = (prompt: string) => Promise<z.infer<typeof PairwiseVoteSchema>>;\n\nexport async function runPositionDebiasedPairwise(\n  judge: JudgeCaller,\n  question: string,\n  referenceFacts: string[],\n  baselineAnswer: string,\n  challengerAnswer: string,\n): Promise<\"CHALLENGER\" | \"BASELINE\" | \"TIE\"> {\n  const buildPrompt = (first: string, second: string) =>\n    [\n      \"Compare FIRST and SECOND strictly on factual faithfulness to REFERENCE_FACTS and conciseness.\",\n      \"Do NOT reward longer answers, markdown formatting flair, or confident tone.\",\n      `QUESTION: ${question}`,\n      `REFERENCE_FACTS: ${JSON.stringify(referenceFacts)}`,\n      `<FIRST>\\n${first}\\n<\/FIRST>`,\n      `<SECOND>\\n${second}\\n<\/SECOND>`,\n    ].join(\"\\n\\n\");\n\n  const [forward, swapped] = await Promise.all([\n    judge(buildPrompt(baselineAnswer, challengerAnswer)),\n    judge(buildPrompt(challengerAnswer, baselineAnswer)),\n  ]);\n\n  if (forward.winnerSlot === \"SECOND\" && swapped.winnerSlot === \"FIRST\") return \"CHALLENGER\";\n  if (forward.winnerSlot === \"FIRST\" && swapped.winnerSlot === \"SECOND\") return \"BASELINE\";\n  return \"TIE\"; // Inconsistent under slot swap => position bias detected, force neutral TIE.\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER** use vague `1..5` or `1..10` subjective judge ratings without binary pass/fail sub-criteria (`faithful: boolean`, `complete: boolean`) backed by extracted evidence quotes prior to the verdict field.\n2. **NEVER** trust single-direction A/B pairwise judge comparisons without swapping `(A, B) -> (B, A)` to neutralize positional bias.\n3. **NEVER** pay for an `LLM-as-Judge` call on a test case that already failed deterministic schema, tool-name, citation-grounding, latency, or token-cost assertions.\n4. **NEVER** evaluate prompts at `temperature > 0` inside the Judge model, or use the exact same fine-tuned checkpoint to grade its own outputs without human-labeled calibration (`>= 30` gold human labels checking Cohen's Kappa / `>= 85%` agreement).\n5. **NEVER** leave real production incidents out of `evals/golden-failures.jsonl` — every fixed production hallucination or injection bug must become a permanent `isHardBlocker: true` regression row.\n\n## Verification Gate\n- Run the eval runner against an intentionally degraded prompt (wrong tool call + fabricated fact) and assert the process exits with code `1` (`echo $?` === `1`).\n- Feed identical answers `(X, X)` and swapped distinct answers `(A, B)` into `runPositionDebiasedPairwise` and verify `(X, X)` yields `\"TIE\"` with zero directional bias.\n- Confirm Tier-1 failures incur `0` Tier-2 Judge API calls in telemetry logs.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Gate CI/CD pull requests with a two-tier LLM evaluation harness combining deterministic schema/tool/citation assertions, position-debiased binary LLM-as-Judge rubrics, golden datasets, and cost budgets.\"\nglobs: **/evals/**/*.ts, **/evals/**/*.py, **/evals/**/*.jsonl, .github/workflows/*eval*.yml\nalwaysApply: false\n---\n\n# CI-Gated LLM Evaluation & Regression Harness\n\n## When to Activate\nActivate this skill when building automated LLM evaluation suites, prompt/RAG regression gates in GitHub Actions, calibrated `LLM-as-Judge` graders, golden failure datasets, or latency and token-cost guardrails for AI features.\n\n## Why Default LLM Output Fails\n- **Expensive Judge-first pipelines:** Running a frontier `LLM-as-Judge` on outputs that already failed JSON parsing, called the wrong tool, leaked a forbidden regex, or blew the latency budget wastes money and masks deterministic bugs.\n- **Unreliable 1-to-5 Likert scales:** Asking a judge model *\"Rate helpfulness from 1 to 5\"* yields noisy `4.0` clusters with poor inter-run agreement, verbosity bias (longer answers win even when wrong), and position bias (Candidate A beats Candidate B ~60%+ of the time when shown first).\n- **Synthetic happy-path toys:** Auto-generated trivia benchmarks pass at `99%` while real user edge cases (ambiguous dates, prompt injections, empty retrieval sets) regress silently on prompt edits.\n- **Zero CI enforcement:** Scripts that print pretty tables without asserting thresholds or returning a non-zero process exit code (`process.exit(1)`) never prevent broken prompts from merging.\n\n## Production Patterns\n\n### 1. Two-Tier CI Evaluation Runner (Deterministic Gate First + Cost/Latency Budgets)\nRun `$0` deterministic structural assertions **before** invoking any judge model, cap p95 latency and per-case USD spend, and fail CI (`exit 1`) on any golden-blocker regression or aggregate pass-rate drop.\n\n```typescript\nimport fs from \"node:fs\";\n\nexport interface GoldenEvalCase {\n  id: string;\n  isHardBlocker: boolean;\n  inputPrompt: string;\n  contextChunks: Array<{ id: string; text: string }>;\n  expectedTool?: string;\n  forbiddenRegex?: string;\n  maxLatencyMs: number;\n  maxCostUsd: number;\n  referenceFacts: string[];\n}\n\nexport interface SystemUnderTestResult {\n  outputText: string;\n  calledTools: string[];\n  latencyMs: number;\n  costUsd: number;\n}\n\nexport async function runCiEvalSuite(\n  jsonlPath: string,\n  runSut: (c: GoldenEvalCase) => Promise<SystemUnderTestResult>,\n  runBinaryJudge: (c: GoldenEvalCase, answer: string) => Promise<{ faithful: boolean; complete: boolean; note: string }>,\n  minPassRate = 0.92,\n) {\n  const cases: GoldenEvalCase[] = fs\n    .readFileSync(jsonlPath, \"utf8\")\n    .split(\"\\n\")\n    .filter((line) => line.trim().length > 0)\n    .map((line) => JSON.parse(line));\n\n  const failures: Array<{ id: string; blocker: boolean; reason: string }> = [];\n  const latencies: number[] = [];\n\n  for (const tc of cases) {\n    const res = await runSut(tc);\n    latencies.push(res.latencyMs);\n\n    // Tier 1: Deterministic $0 assertions short-circuit before paying for LLM-as-Judge!\n    const tier1Errors: string[] = [];\n    if (!res.outputText.trim()) tier1Errors.push(\"Empty outputText\");\n    if (tc.expectedTool && !res.calledTools.includes(tc.expectedTool)) {\n      tier1Errors.push(`Expected tool \"${tc.expectedTool}\", got [${res.calledTools.join(\",\")}]`);\n    }\n    if (tc.forbiddenRegex && new RegExp(tc.forbiddenRegex, \"i\").test(res.outputText)) {\n      tier1Errors.push(`Matched forbidden pattern /${tc.forbiddenRegex}/`);\n    }\n    if (res.latencyMs > tc.maxLatencyMs) {\n      tier1Errors.push(`Latency ${res.latencyMs}ms > budget ${tc.maxLatencyMs}ms`);\n    }\n    if (res.costUsd > tc.maxCostUsd) {\n      tier1Errors.push(`Cost $${res.costUsd.toFixed(5)} > budget $${tc.maxCostUsd.toFixed(5)}`);\n    }\n\n    if (tier1Errors.length > 0) {\n      failures.push({ id: tc.id, blocker: tc.isHardBlocker, reason: `TIER1: ${tier1Errors.join(\"; \")}` });\n      continue;\n    }\n\n    // Tier 2: Calibrated binary rubric Judge (only reached if Tier 1 passed cleanly).\n    const verdict = await runBinaryJudge(tc, res.outputText);\n    if (!verdict.faithful || !verdict.complete) {\n      failures.push({\n        id: tc.id,\n        blocker: tc.isHardBlocker,\n        reason: `TIER2_JUDGE(faithful=${verdict.faithful}, complete=${verdict.complete}): ${verdict.note}`,\n      });\n    }\n  }\n\n  latencies.sort((a, b) => a - b);\n  const p95Ms = latencies[Math.min(latencies.length - 1, Math.floor(latencies.length * 0.95))] ?? 0;\n  const passRate = (cases.length - failures.length) / Math.max(1, cases.length);\n  const blockerFailures = failures.filter((f) => f.blocker);\n\n  console.error(JSON.stringify({ total: cases.length, passRate, p95Ms, blockerFailures: blockerFailures.length, failures }, null, 2));\n\n  if (blockerFailures.length > 0 || passRate < minPassRate) {\n    process.exit(1);\n  }\n}\n```\n\n### 2. Position-Debiased Pairwise & Binary-Rubric LLM-as-Judge\nEliminate first-position and verbosity bias in A/B prompt comparisons by evaluating **both** `(Candidate A, Candidate B)` and swapped `(Candidate B, Candidate A)` at `temperature: 0`. Award a win only when both orderings agree on the same underlying candidate; treat order-dependent flips as a `TIE`.\n\n```typescript\nimport { z } from \"zod\";\n\nexport const PairwiseVoteSchema = z.object({\n  evidenceComparison: z.string().min(15).max(600).describe(\"Fact-by-fact accuracy comparison ignoring length/fluff\"),\n  winnerSlot: z.enum([\"FIRST\", \"SECOND\", \"TIE\"]),\n});\n\nexport type JudgeCaller = (prompt: string) => Promise<z.infer<typeof PairwiseVoteSchema>>;\n\nexport async function runPositionDebiasedPairwise(\n  judge: JudgeCaller,\n  question: string,\n  referenceFacts: string[],\n  baselineAnswer: string,\n  challengerAnswer: string,\n): Promise<\"CHALLENGER\" | \"BASELINE\" | \"TIE\"> {\n  const buildPrompt = (first: string, second: string) =>\n    [\n      \"Compare FIRST and SECOND strictly on factual faithfulness to REFERENCE_FACTS and conciseness.\",\n      \"Do NOT reward longer answers, markdown formatting flair, or confident tone.\",\n      `QUESTION: ${question}`,\n      `REFERENCE_FACTS: ${JSON.stringify(referenceFacts)}`,\n      `<FIRST>\\n${first}\\n<\/FIRST>`,\n      `<SECOND>\\n${second}\\n<\/SECOND>`,\n    ].join(\"\\n\\n\");\n\n  const [forward, swapped] = await Promise.all([\n    judge(buildPrompt(baselineAnswer, challengerAnswer)),\n    judge(buildPrompt(challengerAnswer, baselineAnswer)),\n  ]);\n\n  if (forward.winnerSlot === \"SECOND\" && swapped.winnerSlot === \"FIRST\") return \"CHALLENGER\";\n  if (forward.winnerSlot === \"FIRST\" && swapped.winnerSlot === \"SECOND\") return \"BASELINE\";\n  return \"TIE\"; // Inconsistent under slot swap => position bias detected, force neutral TIE.\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER** use vague `1..5` or `1..10` subjective judge ratings without binary pass/fail sub-criteria (`faithful: boolean`, `complete: boolean`) backed by extracted evidence quotes prior to the verdict field.\n2. **NEVER** trust single-direction A/B pairwise judge comparisons without swapping `(A, B) -> (B, A)` to neutralize positional bias.\n3. **NEVER** pay for an `LLM-as-Judge` call on a test case that already failed deterministic schema, tool-name, citation-grounding, latency, or token-cost assertions.\n4. **NEVER** evaluate prompts at `temperature > 0` inside the Judge model, or use the exact same fine-tuned checkpoint to grade its own outputs without human-labeled calibration (`>= 30` gold human labels checking Cohen's Kappa / `>= 85%` agreement).\n5. **NEVER** leave real production incidents out of `evals/golden-failures.jsonl` — every fixed production hallucination or injection bug must become a permanent `isHardBlocker: true` regression row.\n\n## Verification Gate\n- Run the eval runner against an intentionally degraded prompt (wrong tool call + fabricated fact) and assert the process exits with code `1` (`echo $?` === `1`).\n- Feed identical answers `(X, X)` and swapped distinct answers `(A, B)` into `runPositionDebiasedPairwise` and verify `(X, X)` yields `\"TIE\"` with zero directional bias.\n- Confirm Tier-1 failures incur `0` Tier-2 Judge API calls in telemetry logs.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

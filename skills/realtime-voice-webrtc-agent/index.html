@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sub-500ms WebRTC &amp; WebSocket Realtime Voice Agents — Claude Code, Cursor &amp; Codex Skill (realtime-voice-webrtc-agent) | Makary Pro</title>
+  <meta name="description" content="Architect sub-500ms WebRTC and WebSocket voice AI agents with AudioWorklet PCM ring buffers, debounced VAD barge-in interruption, instant TTS buffer flushing, turn state machines, and transcript sync.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/realtime-voice-webrtc-agent/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/realtime-voice-webrtc-agent/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Sub-500ms WebRTC &amp; WebSocket Realtime Voice Agents — Production AI Agent Skill">
+  <meta property="og:description" content="Architect sub-500ms WebRTC and WebSocket voice AI agents with AudioWorklet PCM ring buffers, debounced VAD barge-in interruption, instant TTS buffer flushing, turn state machines, and transcript sync.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/realtime-voice-webrtc-agent/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/realtime-voice-webrtc-agent/#skill","name":"Sub-500ms WebRTC & WebSocket Realtime Voice Agents (realtime-voice-webrtc-agent)","description":"Architect sub-500ms WebRTC and WebSocket voice AI agents with AudioWorklet PCM ring buffers, debounced VAD barge-in interruption, instant TTS buffer flushing, turn state machines, and transcript sync.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/realtime-voice-webrtc-agent/","license":"https://opensource.org/licenses/MIT","keywords":"voice-ai, webrtc, audioworklet, vad-barge-in, realtime-audio, pcm-streaming","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"RAG, Hybrid Search, Streaming & Telegram Mini Apps","item":"https://makpromak.github.io/?cat=02-rag-voice-telegram"},{"@type":"ListItem","position":3,"name":"Sub-500ms WebRTC & WebSocket Realtime Voice Agents","item":"https://makpromak.github.io/skills/realtime-voice-webrtc-agent/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">02-rag-voice-telegram · v1.0.0 · ~2412 tokens</div>
+      <h1 id="sub-500ms-webrtc-websocket-realtime-voice-agents">Sub-500ms WebRTC &amp; WebSocket Realtime Voice Agents</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<p>Activate this skill when engineering full-duplex realtime voice agents (OpenAI Realtime WebRTC/WS, Gemini Live API, LiveKit / Pipecat pipelines, custom STT-LLM-TTS voice loops), <code>AudioWorklet</code> PCM16 players, Voice Activity Detection (VAD) barge-in handling, or live synchronized audio transcripts.</p>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ul>
+<li><strong>Talking over the user on barge-in:</strong> Naive implementations send <code>response.cancel</code> to the server when the user interrupts, yet leave <code>1.5-4.0 seconds</code> of pre-buffered PCM chunks playing inside the browser <code>AudioContext</code>, causing awkward dual-talk.</li>
+<li><strong>Ghost audio from stale turns:</strong> Late in-flight WebSocket audio packets from Turn <code>N</code> arrive <code>80ms</code> after a barge-in flush and play at the start of Turn <code>N+1</code> because packets lack a monotonic <code>generationId</code> fence.</li>
+<li><strong>Main-thread glitches &amp; sample-rate distortion:</strong> Using deprecated <code>ScriptProcessorNode</code> causes UI-jank audio crackles, while feeding <code>24kHz</code> Int16 TTS chunks directly into a <code>48kHz</code> <code>AudioContext</code> without matching sample rate or resampling plays chipmunk-pitched audio at 2x speed.</li>
+<li><strong>Hair-trigger false interruptions &amp; transcript desync:</strong> Triggering barge-in on a single <code>20ms</code> cough or speaker-echo frame cuts off the assistant constantly, and saving the <em>entire pre-generated</em> LLM text into conversation memory when the user interrupted at word 4 poisons the next turn's context.</li>
+</ul>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-zero-gc-audioworkletprocessor-pcm16-ring-buffer-with-generationid-instant-flush">1. Zero-GC <code>AudioWorkletProcessor</code> PCM16 Ring Buffer with <code>generationId</code> Instant Flush</h3>
+<p>Pre-allocate a fixed <code>Float32Array</code> ring buffer off the main UI thread, hold playback for a <code>48ms</code> adaptive jitter cushion before draining, and drop stale chunks instantly whenever <code>generationId</code> increments on barge-in.</p>
+<div class="code-card"><div class="code-head"><span>javascript</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-javascript">// public/pcm-playback-worklet.js — Register via audioContext.audioWorklet.addModule()
+class PcmRingPlaybackProcessor extends AudioWorkletProcessor {
+  constructor(options) {
+    super();
+    const capacitySamples = options?.processorOptions?.capacitySamples ?? 24000 * 30; // 30s @ 24kHz
+    this.ring = new Float32Array(capacitySamples);
+    this.capacity = capacitySamples;
+    this.readIdx = this.writeIdx = this.buffered = this.activeGenId = this.playedSamplesInGen = 0;
+    this.jitterThreshold = Math.floor(sampleRate * 0.048); // 48ms anti-underrun pre-buffer
+    this.draining = false;
+
+    this.port.onmessage = (evt) =&gt; {
+      const msg = evt.data;
+      if (msg.type === &quot;FLUSH&quot;) {
+        this.activeGenId = msg.genId;
+        this.readIdx = this.writeIdx = this.buffered = this.playedSamplesInGen = 0;
+        this.draining = false;
+        return;
+      }
+      if (msg.type === &quot;PUSH_PCM16&quot; &amp;&amp; msg.genId === this.activeGenId) {
+        const pcm16 = new Int16Array(msg.buffer);
+        for (let i = 0; i &lt; pcm16.length &amp;&amp; this.buffered &lt; this.capacity; i++) {
+          this.ring[this.writeIdx] = pcm16[i] / 32768.0;
+          this.writeIdx = (this.writeIdx + 1) % this.capacity;
+          this.buffered++;
+        }
+        if (!this.draining &amp;&amp; this.buffered &gt;= this.jitterThreshold) this.draining = true;
+      }
+    };
+  }
+
+  process(_inputs, outputs) {
+    const out = outputs[0][0];
+    if (!this.draining || this.buffered === 0) {
+      out.fill(0);
+      this.draining = false;
+      return true;
+    }
+    let consumed = 0;
+    for (let i = 0; i &lt; out.length; i++) {
+      if (this.buffered &gt; 0) {
+        out[i] = this.ring[this.readIdx];
+        this.readIdx = (this.readIdx + 1) % this.capacity;
+        this.buffered--;
+        consumed++;
+      } else {
+        out[i] = 0;
+        this.draining = false;
+      }
+    }
+    this.playedSamplesInGen += consumed;
+    if ((this.playedSamplesInGen &amp; 2047) &lt; 128) {
+      this.port.postMessage({ type: &quot;PLAYED_PROGRESS&quot;, genId: this.activeGenId, playedMs: Math.round((this.playedSamplesInGen / sampleRate) * 1000) });
+    }
+    return true;
+  }
+}
+
+registerProcessor(&quot;pcm-ring-playback&quot;, PcmRingPlaybackProcessor);</code></pre></div>
+<h3 id="2-turn-taking-state-machine-with-180ms-debounced-vad-barge-in-transcript-truncation">2. Turn-Taking State Machine with <code>180ms</code> Debounced VAD Barge-In &amp; Transcript Truncation</h3>
+<div class="code-card"><div class="code-head"><span>typescript</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-typescript">export type VoiceTurnState = &quot;IDLE&quot; | &quot;LISTENING&quot; | &quot;THINKING&quot; | &quot;SPEAKING&quot;;
+
+export interface RealtimeTransport {
+  sendControl(event: { type: &quot;response.cancel&quot; | &quot;conversation.item.truncate&quot;; itemId?: string; audioEndMs?: number }): void;
+}
+
+export class VoiceTurnController {
+  private state: VoiceTurnState = &quot;IDLE&quot;;
+  private generationId = 1;
+  private consecutiveSpeechMs = 0;
+  private activeItemId: string | null = null;
+  private playedAudioMs = 0;
+
+  constructor(
+    private readonly workletPort: MessagePort,
+    private readonly transport: RealtimeTransport,
+    private readonly bargeInHoldMs = 180, // Ignore &lt;180ms keyboard clicks / coughs
+  ) {
+    this.workletPort.onmessage = (evt) =&gt; {
+      if (evt.data?.type === &quot;PLAYED_PROGRESS&quot; &amp;&amp; evt.data.genId === this.generationId) {
+        this.playedAudioMs = evt.data.playedMs;
+      }
+    };
+  }
+
+  getState(): VoiceTurnState { return this.state; }
+  startListening() { this.state = &quot;LISTENING&quot;; this.consecutiveSpeechMs = 0; }
+  onUserTurnCommitted() { if (this.state === &quot;LISTENING&quot;) this.state = &quot;THINKING&quot;; }
+
+  onAssistantAudioChunk(itemId: string, pcm16Buffer: ArrayBuffer) {
+    if (this.state === &quot;THINKING&quot; || this.state === &quot;SPEAKING&quot;) {
+      this.state = &quot;SPEAKING&quot;;
+      this.activeItemId = itemId;
+      this.workletPort.postMessage({ type: &quot;PUSH_PCM16&quot;, genId: this.generationId, buffer: pcm16Buffer }, [pcm16Buffer]);
+    }
+  }
+
+  /** Feed every 20ms client VAD frame (speechProb in 0..1). */
+  onVadFrame(speechProb: number, frameDurationMs = 20) {
+    if (speechProb &gt;= 0.65) {
+      this.consecutiveSpeechMs += frameDurationMs;
+      if (this.state === &quot;SPEAKING&quot; &amp;&amp; this.consecutiveSpeechMs &gt;= this.bargeInHoldMs) this.triggerBargeIn();
+    } else {
+      this.consecutiveSpeechMs = 0;
+    }
+  }
+
+  triggerBargeIn() {
+    const [interruptedItem, heardMs] = [this.activeItemId, this.playedAudioMs];
+    // 1. Increment generation fence and flush local speaker ring buffer in &lt;5ms!
+    this.generationId++;
+    this.playedAudioMs = 0;
+    this.activeItemId = null;
+    this.workletPort.postMessage({ type: &quot;FLUSH&quot;, genId: this.generationId });
+
+    // 2. Cancel upstream LLM/TTS generation and truncate context to ONLY what the user actually heard.
+    this.transport.sendControl({ type: &quot;response.cancel&quot; });
+    if (interruptedItem) {
+      this.transport.sendControl({ type: &quot;conversation.item.truncate&quot;, itemId: interruptedItem, audioEndMs: heardMs });
+    }
+    this.state = &quot;LISTENING&quot;;
+    this.consecutiveSpeechMs = 0;
+  }
+}</code></pre></div>
+<p>Always request microphone streams with acoustic echo cancellation enabled (<code>navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } })</code>) and prefer <strong>WebRTC data/audio tracks over UDP</strong> for client-to-edge voice hops (<code>&lt; 350-500ms</code> mouth-to-ear latency) rather than TCP WebSockets on lossy mobile networks.</p>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ol>
+<li><strong>NEVER</strong> wait for full LLM text completion before starting TTS synthesis/playback — stream sentence clauses or native speech-to-speech PCM frames incrementally.</li>
+<li><strong>NEVER</strong> handle barge-in by canceling only the server response while leaving client <code>AudioWorklet</code> buffers draining old speech, and never omit a <code>generationId</code> fence against late-arriving network packets.</li>
+<li><strong>NEVER</strong> use <code>ScriptProcessorNode</code> or allocate large typed arrays per audio quantum (<code>128</code> frames) inside <code>AudioWorkletProcessor.process()</code>.</li>
+<li><strong>NEVER</strong> capture microphone input without <code>echoCancellation: true</code> or trigger barge-in on single <code>&lt; 100ms</code> transient noise spikes.</li>
+<li><strong>NEVER</strong> retain unplayed assistant transcript text in LLM conversation history after a mid-sentence user interruption — always truncate to <code>playedAudioMs</code>.</li>
+</ol>
+<h2 id="verification-gate">Verification Gate</h2>
+<ul>
+<li>Buffer <code>5 seconds</code> of PCM16 speech into the player, fire <code>triggerBargeIn()</code> at <code>1,200ms</code>, and assert local audio output zeroes within <code>&lt; 30ms</code>, <code>conversation.item.truncate</code> reports <code>audioEndMs</code> near <code>1200</code>, and late packets tagged with old <code>genId</code> produce <code>0</code> audible samples.</li>
+<li>Verify <code>AudioContext({ sampleRate: 24000 })</code> (or explicit polyphase resampler) matches the upstream TTS/model PCM sample rate (<code>16kHz</code> vs <code>24kHz</code>) with zero pitch shift.</li>
+<li>Feed a <code>40ms</code> impulse click (<code>2</code> frames of <code>speechProb = 0.9</code> followed by silence) while <code>SPEAKING</code> and confirm playback is NOT falsely interrupted.</li>
+</ul>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/realtime-voice-webrtc-agent/SKILL.md">/skills/realtime-voice-webrtc-agent/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/02-rag-voice-telegram/realtime-voice-webrtc-agent/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">voice-ai</span><span class="tag">webrtc</span><span class="tag">audioworklet</span><span class="tag">vad-barge-in</span><span class="tag">realtime-audio</span><span class="tag">pcm-streaming</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/voice/**/*.ts</span><span class="tag">**/audio/**/*.ts</span><span class="tag">**/realtime/**/*.ts</span><span class="tag">**/*worklet*.js</span><span class="tag">**/*worklet*.ts</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in RAG, Voice &amp; TG</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/ai-streaming-chat-ui/">Resilient AI Streaming Chat UI &amp; Tool-Call State</a></li><li style="margin-bottom:6px;"><a href="/skills/hybrid-rag-pgvector/">Hybrid pgvector + BM25 RRF Retrieval &amp; Reranking</a></li><li style="margin-bottom:6px;"><a href="/skills/llm-evals-regression-gate/">CI-Gated LLM Evaluation &amp; Regression Harness</a></li><li style="margin-bottom:6px;"><a href="/skills/telegram-mini-app-serverless/">Telegram Mini Apps &amp; Idempotent Serverless Bots</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- realtime-voice-webrtc-agent","rawSkill":"---\nname: \"realtime-voice-webrtc-agent\"\ndescription: \"Architect sub-500ms WebRTC and WebSocket voice AI agents with AudioWorklet PCM ring buffers, debounced VAD barge-in interruption, instant TTS buffer flushing, turn state machines, and transcript sync.\"\nversion: \"1.0.0\"\ncategory: \"02-rag-voice-telegram\"\ntags: [\"voice-ai\", \"webrtc\", \"audioworklet\", \"vad-barge-in\", \"realtime-audio\", \"pcm-streaming\"]\nglobs: [\"**/voice/**/*.ts\", \"**/audio/**/*.ts\", \"**/realtime/**/*.ts\", \"**/*worklet*.js\", \"**/*worklet*.ts\"]\n---\n\n# Sub-500ms WebRTC & WebSocket Realtime Voice Agents\n\n## When to Activate\nActivate this skill when engineering full-duplex realtime voice agents (OpenAI Realtime WebRTC/WS, Gemini Live API, LiveKit / Pipecat pipelines, custom STT-LLM-TTS voice loops), `AudioWorklet` PCM16 players, Voice Activity Detection (VAD) barge-in handling, or live synchronized audio transcripts.\n\n## Why Default LLM Output Fails\n- **Talking over the user on barge-in:** Naive implementations send `response.cancel` to the server when the user interrupts, yet leave `1.5-4.0 seconds` of pre-buffered PCM chunks playing inside the browser `AudioContext`, causing awkward dual-talk.\n- **Ghost audio from stale turns:** Late in-flight WebSocket audio packets from Turn `N` arrive `80ms` after a barge-in flush and play at the start of Turn `N+1` because packets lack a monotonic `generationId` fence.\n- **Main-thread glitches & sample-rate distortion:** Using deprecated `ScriptProcessorNode` causes UI-jank audio crackles, while feeding `24kHz` Int16 TTS chunks directly into a `48kHz` `AudioContext` without matching sample rate or resampling plays chipmunk-pitched audio at 2x speed.\n- **Hair-trigger false interruptions & transcript desync:** Triggering barge-in on a single `20ms` cough or speaker-echo frame cuts off the assistant constantly, and saving the *entire pre-generated* LLM text into conversation memory when the user interrupted at word 4 poisons the next turn's context.\n\n## Production Patterns\n\n### 1. Zero-GC `AudioWorkletProcessor` PCM16 Ring Buffer with `generationId` Instant Flush\nPre-allocate a fixed `Float32Array` ring buffer off the main UI thread, hold playback for a `48ms` adaptive jitter cushion before draining, and drop stale chunks instantly whenever `generationId` increments on barge-in.\n\n```javascript\n// public/pcm-playback-worklet.js — Register via audioContext.audioWorklet.addModule()\nclass PcmRingPlaybackProcessor extends AudioWorkletProcessor {\n  constructor(options) {\n    super();\n    const capacitySamples = options?.processorOptions?.capacitySamples ?? 24000 * 30; // 30s @ 24kHz\n    this.ring = new Float32Array(capacitySamples);\n    this.capacity = capacitySamples;\n    this.readIdx = this.writeIdx = this.buffered = this.activeGenId = this.playedSamplesInGen = 0;\n    this.jitterThreshold = Math.floor(sampleRate * 0.048); // 48ms anti-underrun pre-buffer\n    this.draining = false;\n\n    this.port.onmessage = (evt) => {\n      const msg = evt.data;\n      if (msg.type === \"FLUSH\") {\n        this.activeGenId = msg.genId;\n        this.readIdx = this.writeIdx = this.buffered = this.playedSamplesInGen = 0;\n        this.draining = false;\n        return;\n      }\n      if (msg.type === \"PUSH_PCM16\" && msg.genId === this.activeGenId) {\n        const pcm16 = new Int16Array(msg.buffer);\n        for (let i = 0; i < pcm16.length && this.buffered < this.capacity; i++) {\n          this.ring[this.writeIdx] = pcm16[i] / 32768.0;\n          this.writeIdx = (this.writeIdx + 1) % this.capacity;\n          this.buffered++;\n        }\n        if (!this.draining && this.buffered >= this.jitterThreshold) this.draining = true;\n      }\n    };\n  }\n\n  process(_inputs, outputs) {\n    const out = outputs[0][0];\n    if (!this.draining || this.buffered === 0) {\n      out.fill(0);\n      this.draining = false;\n      return true;\n    }\n    let consumed = 0;\n    for (let i = 0; i < out.length; i++) {\n      if (this.buffered > 0) {\n        out[i] = this.ring[this.readIdx];\n        this.readIdx = (this.readIdx + 1) % this.capacity;\n        this.buffered--;\n        consumed++;\n      } else {\n        out[i] = 0;\n        this.draining = false;\n      }\n    }\n    this.playedSamplesInGen += consumed;\n    if ((this.playedSamplesInGen & 2047) < 128) {\n      this.port.postMessage({ type: \"PLAYED_PROGRESS\", genId: this.activeGenId, playedMs: Math.round((this.playedSamplesInGen / sampleRate) * 1000) });\n    }\n    return true;\n  }\n}\n\nregisterProcessor(\"pcm-ring-playback\", PcmRingPlaybackProcessor);\n```\n\n### 2. Turn-Taking State Machine with `180ms` Debounced VAD Barge-In & Transcript Truncation\n```typescript\nexport type VoiceTurnState = \"IDLE\" | \"LISTENING\" | \"THINKING\" | \"SPEAKING\";\n\nexport interface RealtimeTransport {\n  sendControl(event: { type: \"response.cancel\" | \"conversation.item.truncate\"; itemId?: string; audioEndMs?: number }): void;\n}\n\nexport class VoiceTurnController {\n  private state: VoiceTurnState = \"IDLE\";\n  private generationId = 1;\n  private consecutiveSpeechMs = 0;\n  private activeItemId: string | null = null;\n  private playedAudioMs = 0;\n\n  constructor(\n    private readonly workletPort: MessagePort,\n    private readonly transport: RealtimeTransport,\n    private readonly bargeInHoldMs = 180, // Ignore <180ms keyboard clicks / coughs\n  ) {\n    this.workletPort.onmessage = (evt) => {\n      if (evt.data?.type === \"PLAYED_PROGRESS\" && evt.data.genId === this.generationId) {\n        this.playedAudioMs = evt.data.playedMs;\n      }\n    };\n  }\n\n  getState(): VoiceTurnState { return this.state; }\n  startListening() { this.state = \"LISTENING\"; this.consecutiveSpeechMs = 0; }\n  onUserTurnCommitted() { if (this.state === \"LISTENING\") this.state = \"THINKING\"; }\n\n  onAssistantAudioChunk(itemId: string, pcm16Buffer: ArrayBuffer) {\n    if (this.state === \"THINKING\" || this.state === \"SPEAKING\") {\n      this.state = \"SPEAKING\";\n      this.activeItemId = itemId;\n      this.workletPort.postMessage({ type: \"PUSH_PCM16\", genId: this.generationId, buffer: pcm16Buffer }, [pcm16Buffer]);\n    }\n  }\n\n  /** Feed every 20ms client VAD frame (speechProb in 0..1). */\n  onVadFrame(speechProb: number, frameDurationMs = 20) {\n    if (speechProb >= 0.65) {\n      this.consecutiveSpeechMs += frameDurationMs;\n      if (this.state === \"SPEAKING\" && this.consecutiveSpeechMs >= this.bargeInHoldMs) this.triggerBargeIn();\n    } else {\n      this.consecutiveSpeechMs = 0;\n    }\n  }\n\n  triggerBargeIn() {\n    const [interruptedItem, heardMs] = [this.activeItemId, this.playedAudioMs];\n    // 1. Increment generation fence and flush local speaker ring buffer in <5ms!\n    this.generationId++;\n    this.playedAudioMs = 0;\n    this.activeItemId = null;\n    this.workletPort.postMessage({ type: \"FLUSH\", genId: this.generationId });\n\n    // 2. Cancel upstream LLM/TTS generation and truncate context to ONLY what the user actually heard.\n    this.transport.sendControl({ type: \"response.cancel\" });\n    if (interruptedItem) {\n      this.transport.sendControl({ type: \"conversation.item.truncate\", itemId: interruptedItem, audioEndMs: heardMs });\n    }\n    this.state = \"LISTENING\";\n    this.consecutiveSpeechMs = 0;\n  }\n}\n```\n\nAlways request microphone streams with acoustic echo cancellation enabled (`navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } })`) and prefer **WebRTC data/audio tracks over UDP** for client-to-edge voice hops (`< 350-500ms` mouth-to-ear latency) rather than TCP WebSockets on lossy mobile networks.\n\n## Hard Rules (NEVER)\n1. **NEVER** wait for full LLM text completion before starting TTS synthesis/playback — stream sentence clauses or native speech-to-speech PCM frames incrementally.\n2. **NEVER** handle barge-in by canceling only the server response while leaving client `AudioWorklet` buffers draining old speech, and never omit a `generationId` fence against late-arriving network packets.\n3. **NEVER** use `ScriptProcessorNode` or allocate large typed arrays per audio quantum (`128` frames) inside `AudioWorkletProcessor.process()`.\n4. **NEVER** capture microphone input without `echoCancellation: true` or trigger barge-in on single `< 100ms` transient noise spikes.\n5. **NEVER** retain unplayed assistant transcript text in LLM conversation history after a mid-sentence user interruption — always truncate to `playedAudioMs`.\n\n## Verification Gate\n- Buffer `5 seconds` of PCM16 speech into the player, fire `triggerBargeIn()` at `1,200ms`, and assert local audio output zeroes within `< 30ms`, `conversation.item.truncate` reports `audioEndMs` near `1200`, and late packets tagged with old `genId` produce `0` audible samples.\n- Verify `AudioContext({ sampleRate: 24000 })` (or explicit polyphase resampler) matches the upstream TTS/model PCM sample rate (`16kHz` vs `24kHz`) with zero pitch shift.\n- Feed a `40ms` impulse click (`2` frames of `speechProb = 0.9` followed by silence) while `SPEAKING` and confirm playback is NOT falsely interrupted.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Architect sub-500ms WebRTC and WebSocket voice AI agents with AudioWorklet PCM ring buffers, debounced VAD barge-in interruption, instant TTS buffer flushing, turn state machines, and transcript sync.\"\nglobs: **/voice/**/*.ts, **/audio/**/*.ts, **/realtime/**/*.ts, **/*worklet*.js, **/*worklet*.ts\nalwaysApply: false\n---\n\n# Sub-500ms WebRTC & WebSocket Realtime Voice Agents\n\n## When to Activate\nActivate this skill when engineering full-duplex realtime voice agents (OpenAI Realtime WebRTC/WS, Gemini Live API, LiveKit / Pipecat pipelines, custom STT-LLM-TTS voice loops), `AudioWorklet` PCM16 players, Voice Activity Detection (VAD) barge-in handling, or live synchronized audio transcripts.\n\n## Why Default LLM Output Fails\n- **Talking over the user on barge-in:** Naive implementations send `response.cancel` to the server when the user interrupts, yet leave `1.5-4.0 seconds` of pre-buffered PCM chunks playing inside the browser `AudioContext`, causing awkward dual-talk.\n- **Ghost audio from stale turns:** Late in-flight WebSocket audio packets from Turn `N` arrive `80ms` after a barge-in flush and play at the start of Turn `N+1` because packets lack a monotonic `generationId` fence.\n- **Main-thread glitches & sample-rate distortion:** Using deprecated `ScriptProcessorNode` causes UI-jank audio crackles, while feeding `24kHz` Int16 TTS chunks directly into a `48kHz` `AudioContext` without matching sample rate or resampling plays chipmunk-pitched audio at 2x speed.\n- **Hair-trigger false interruptions & transcript desync:** Triggering barge-in on a single `20ms` cough or speaker-echo frame cuts off the assistant constantly, and saving the *entire pre-generated* LLM text into conversation memory when the user interrupted at word 4 poisons the next turn's context.\n\n## Production Patterns\n\n### 1. Zero-GC `AudioWorkletProcessor` PCM16 Ring Buffer with `generationId` Instant Flush\nPre-allocate a fixed `Float32Array` ring buffer off the main UI thread, hold playback for a `48ms` adaptive jitter cushion before draining, and drop stale chunks instantly whenever `generationId` increments on barge-in.\n\n```javascript\n// public/pcm-playback-worklet.js — Register via audioContext.audioWorklet.addModule()\nclass PcmRingPlaybackProcessor extends AudioWorkletProcessor {\n  constructor(options) {\n    super();\n    const capacitySamples = options?.processorOptions?.capacitySamples ?? 24000 * 30; // 30s @ 24kHz\n    this.ring = new Float32Array(capacitySamples);\n    this.capacity = capacitySamples;\n    this.readIdx = this.writeIdx = this.buffered = this.activeGenId = this.playedSamplesInGen = 0;\n    this.jitterThreshold = Math.floor(sampleRate * 0.048); // 48ms anti-underrun pre-buffer\n    this.draining = false;\n\n    this.port.onmessage = (evt) => {\n      const msg = evt.data;\n      if (msg.type === \"FLUSH\") {\n        this.activeGenId = msg.genId;\n        this.readIdx = this.writeIdx = this.buffered = this.playedSamplesInGen = 0;\n        this.draining = false;\n        return;\n      }\n      if (msg.type === \"PUSH_PCM16\" && msg.genId === this.activeGenId) {\n        const pcm16 = new Int16Array(msg.buffer);\n        for (let i = 0; i < pcm16.length && this.buffered < this.capacity; i++) {\n          this.ring[this.writeIdx] = pcm16[i] / 32768.0;\n          this.writeIdx = (this.writeIdx + 1) % this.capacity;\n          this.buffered++;\n        }\n        if (!this.draining && this.buffered >= this.jitterThreshold) this.draining = true;\n      }\n    };\n  }\n\n  process(_inputs, outputs) {\n    const out = outputs[0][0];\n    if (!this.draining || this.buffered === 0) {\n      out.fill(0);\n      this.draining = false;\n      return true;\n    }\n    let consumed = 0;\n    for (let i = 0; i < out.length; i++) {\n      if (this.buffered > 0) {\n        out[i] = this.ring[this.readIdx];\n        this.readIdx = (this.readIdx + 1) % this.capacity;\n        this.buffered--;\n        consumed++;\n      } else {\n        out[i] = 0;\n        this.draining = false;\n      }\n    }\n    this.playedSamplesInGen += consumed;\n    if ((this.playedSamplesInGen & 2047) < 128) {\n      this.port.postMessage({ type: \"PLAYED_PROGRESS\", genId: this.activeGenId, playedMs: Math.round((this.playedSamplesInGen / sampleRate) * 1000) });\n    }\n    return true;\n  }\n}\n\nregisterProcessor(\"pcm-ring-playback\", PcmRingPlaybackProcessor);\n```\n\n### 2. Turn-Taking State Machine with `180ms` Debounced VAD Barge-In & Transcript Truncation\n```typescript\nexport type VoiceTurnState = \"IDLE\" | \"LISTENING\" | \"THINKING\" | \"SPEAKING\";\n\nexport interface RealtimeTransport {\n  sendControl(event: { type: \"response.cancel\" | \"conversation.item.truncate\"; itemId?: string; audioEndMs?: number }): void;\n}\n\nexport class VoiceTurnController {\n  private state: VoiceTurnState = \"IDLE\";\n  private generationId = 1;\n  private consecutiveSpeechMs = 0;\n  private activeItemId: string | null = null;\n  private playedAudioMs = 0;\n\n  constructor(\n    private readonly workletPort: MessagePort,\n    private readonly transport: RealtimeTransport,\n    private readonly bargeInHoldMs = 180, // Ignore <180ms keyboard clicks / coughs\n  ) {\n    this.workletPort.onmessage = (evt) => {\n      if (evt.data?.type === \"PLAYED_PROGRESS\" && evt.data.genId === this.generationId) {\n        this.playedAudioMs = evt.data.playedMs;\n      }\n    };\n  }\n\n  getState(): VoiceTurnState { return this.state; }\n  startListening() { this.state = \"LISTENING\"; this.consecutiveSpeechMs = 0; }\n  onUserTurnCommitted() { if (this.state === \"LISTENING\") this.state = \"THINKING\"; }\n\n  onAssistantAudioChunk(itemId: string, pcm16Buffer: ArrayBuffer) {\n    if (this.state === \"THINKING\" || this.state === \"SPEAKING\") {\n      this.state = \"SPEAKING\";\n      this.activeItemId = itemId;\n      this.workletPort.postMessage({ type: \"PUSH_PCM16\", genId: this.generationId, buffer: pcm16Buffer }, [pcm16Buffer]);\n    }\n  }\n\n  /** Feed every 20ms client VAD frame (speechProb in 0..1). */\n  onVadFrame(speechProb: number, frameDurationMs = 20) {\n    if (speechProb >= 0.65) {\n      this.consecutiveSpeechMs += frameDurationMs;\n      if (this.state === \"SPEAKING\" && this.consecutiveSpeechMs >= this.bargeInHoldMs) this.triggerBargeIn();\n    } else {\n      this.consecutiveSpeechMs = 0;\n    }\n  }\n\n  triggerBargeIn() {\n    const [interruptedItem, heardMs] = [this.activeItemId, this.playedAudioMs];\n    // 1. Increment generation fence and flush local speaker ring buffer in <5ms!\n    this.generationId++;\n    this.playedAudioMs = 0;\n    this.activeItemId = null;\n    this.workletPort.postMessage({ type: \"FLUSH\", genId: this.generationId });\n\n    // 2. Cancel upstream LLM/TTS generation and truncate context to ONLY what the user actually heard.\n    this.transport.sendControl({ type: \"response.cancel\" });\n    if (interruptedItem) {\n      this.transport.sendControl({ type: \"conversation.item.truncate\", itemId: interruptedItem, audioEndMs: heardMs });\n    }\n    this.state = \"LISTENING\";\n    this.consecutiveSpeechMs = 0;\n  }\n}\n```\n\nAlways request microphone streams with acoustic echo cancellation enabled (`navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } })`) and prefer **WebRTC data/audio tracks over UDP** for client-to-edge voice hops (`< 350-500ms` mouth-to-ear latency) rather than TCP WebSockets on lossy mobile networks.\n\n## Hard Rules (NEVER)\n1. **NEVER** wait for full LLM text completion before starting TTS synthesis/playback — stream sentence clauses or native speech-to-speech PCM frames incrementally.\n2. **NEVER** handle barge-in by canceling only the server response while leaving client `AudioWorklet` buffers draining old speech, and never omit a `generationId` fence against late-arriving network packets.\n3. **NEVER** use `ScriptProcessorNode` or allocate large typed arrays per audio quantum (`128` frames) inside `AudioWorkletProcessor.process()`.\n4. **NEVER** capture microphone input without `echoCancellation: true` or trigger barge-in on single `< 100ms` transient noise spikes.\n5. **NEVER** retain unplayed assistant transcript text in LLM conversation history after a mid-sentence user interruption — always truncate to `playedAudioMs`.\n\n## Verification Gate\n- Buffer `5 seconds` of PCM16 speech into the player, fire `triggerBargeIn()` at `1,200ms`, and assert local audio output zeroes within `< 30ms`, `conversation.item.truncate` reports `audioEndMs` near `1200`, and late packets tagged with old `genId` produce `0` audible samples.\n- Verify `AudioContext({ sampleRate: 24000 })` (or explicit polyphase resampler) matches the upstream TTS/model PCM sample rate (`16kHz` vs `24kHz`) with zero pitch shift.\n- Feed a `40ms` impulse click (`2` frames of `speechProb = 0.9` followed by silence) while `SPEAKING` and confirm playback is NOT falsely interrupted.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

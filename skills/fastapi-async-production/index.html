@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Production FastAPI &amp; Pydantic v2 Async Architecture — Claude Code, Cursor &amp; Codex Skill (fastapi-async-production) | Makary Pro</title>
+  <meta name="description" content="Build high-concurrency FastAPI and Pydantic v2 backends without event-loop stalls, connection leaks, or loose payload parsing. Use when writing async Python APIs, managing httpx/asyncpg pools via lifespan, or standardizing RFC 9457 errors.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/fastapi-async-production/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/fastapi-async-production/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Production FastAPI &amp; Pydantic v2 Async Architecture — Production AI Agent Skill">
+  <meta property="og:description" content="Build high-concurrency FastAPI and Pydantic v2 backends without event-loop stalls, connection leaks, or loose payload parsing. Use when writing async Python APIs, managing httpx/asyncpg pools via lifespan, or standardizing RFC 9457 errors.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/fastapi-async-production/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/fastapi-async-production/#skill","name":"Production FastAPI & Pydantic v2 Async Architecture (fastapi-async-production)","description":"Build high-concurrency FastAPI and Pydantic v2 backends without event-loop stalls, connection leaks, or loose payload parsing. Use when writing async Python APIs, managing httpx/asyncpg pools via lifespan, or standardizing RFC 9457 errors.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/fastapi-async-production/","license":"https://opensource.org/licenses/MIT","keywords":"fastapi, python, pydantic-v2, asyncio, asyncpg, httpx, rfc9457","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"Postgres, Supabase RLS, FastAPI, ORMs & Queues","item":"https://makpromak.github.io/?cat=05-backend-api-data"},{"@type":"ListItem","position":3,"name":"Production FastAPI & Pydantic v2 Async Architecture","item":"https://makpromak.github.io/skills/fastapi-async-production/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">05-backend-api-data · v1.0.0 · ~2223 tokens</div>
+      <h1 id="production-fastapi-pydantic-v2-async-architecture">Production FastAPI &amp; Pydantic v2 Async Architecture</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<ul>
+<li>Building or refactoring FastAPI services, async dependencies, middleware, or webhook ingestion routes.</li>
+<li>Managing shared database pools (<code>asyncpg</code>, SQLAlchemy <code>AsyncEngine</code>) and outbound HTTP clients (<code>httpx.AsyncClient</code>).</li>
+<li>Defining strict Pydantic v2 request/response DTOs, cursor-based pagination, and standardized API error contracts.</li>
+<li>Diagnosing p99 latency spikes, starved Uvicorn event loops, or exhausted TCP sockets under concurrency.</li>
+</ul>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ul>
+<li><strong>Blocking the asyncio event loop:</strong> LLMs routinely call synchronous libraries (<code>requests.post</code>, <code>time.sleep</code>, sync <code>psycopg2</code>, sync <code>boto3</code>, or CPU-heavy hashing/parsing) inside <code>async def</code> handlers, freezing every concurrent request on that Uvicorn worker until the blocking call returns.</li>
+<li><strong>Per-request <code>httpx.AsyncClient()</code> instantiation:</strong> Creating <code>async with httpx.AsyncClient() as client:</code> inside a hot route discards TCP connection pools and TLS handshakes on every call, exhausting ephemeral OS ports under load.</li>
+<li><strong>Deprecated lifecycle &amp; Pydantic v1 idioms:</strong> Generating <code>@app.on_event(&quot;startup&quot;)</code>, <code>class Config: orm_mode = True</code>, <code>.dict()</code>, and permissive models that silently ignore unexpected attacker-supplied JSON keys.</li>
+<li><strong>Slow <code>OFFSET</code> pagination &amp; ad-hoc error payloads:</strong> Returning <code>{&quot;error&quot;: str(e)}</code> with leaked internal exception strings and <code>LIMIT/OFFSET</code> pagination that degrades linearly as tables grow.</li>
+</ul>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-lifespan-resource-pooling-httpx-asyncclient-sqlalchemy-asyncengine">1. <code>lifespan</code> Resource Pooling (<code>httpx.AsyncClient</code> + SQLAlchemy <code>AsyncEngine</code>)</h3>
+<p>Initialize bounded HTTP and database pools once inside an <code>@asynccontextmanager</code> <code>lifespan</code> hook, enforce explicit connect/read/pool timeouts, and tear them down cleanly on <code>SIGTERM</code>.</p>
+<div class="code-card"><div class="code-head"><span>python</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-python">from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from typing import Annotated
+
+import httpx
+from fastapi import Depends, FastAPI, Request
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -&gt; AsyncIterator[None]:
+    engine: AsyncEngine = create_async_engine(
+        app.state.database_url,
+        pool_size=10,
+        max_overflow=10,
+        pool_timeout=5.0,
+        pool_recycle=1800,
+        pool_pre_ping=True,
+    )
+    app.state.db_session_factory = async_sessionmaker(engine, expire_on_commit=False)
+    app.state.http_client = httpx.AsyncClient(
+        timeout=httpx.Timeout(connect=2.0, read=8.0, write=5.0, pool=2.0),
+        limits=httpx.Limits(max_connections=100, max_keepalive_connections=30),
+        follow_redirects=False,
+    )
+    try:
+        yield
+    finally:
+        await app.state.http_client.aclose()
+        await engine.dispose()
+
+async def get_db(request: Request) -&gt; AsyncIterator[AsyncSession]:
+    async with request.app.state.db_session_factory() as session:
+        yield session
+
+async def get_http(request: Request) -&gt; httpx.AsyncClient:
+    return request.app.state.http_client
+
+DbSessionDep = Annotated[AsyncSession, Depends(get_db)]
+HttpClientDep = Annotated[httpx.AsyncClient, Depends(get_http)]</code></pre></div>
+<h3 id="2-strict-pydantic-v2-dtos-keyset-cursor-pagination-rfc-9457-errors">2. Strict Pydantic v2 DTOs, Keyset Cursor Pagination &amp; RFC 9457 Errors</h3>
+<p>Forbid undeclared fields on all inbound request schemas (<code>extra=&quot;forbid&quot;</code>), paginate feeds with opaque <code>(created_at, id)</code> cursors, and emit structured RFC 9457 <code>application/problem+json</code> responses.</p>
+<div class="code-card"><div class="code-head"><span>python</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-python">import base64
+import json
+from datetime import datetime
+from uuid import UUID
+
+from fastapi import APIRouter, FastAPI, HTTPException, Query, Request
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import and_, or_, select
+
+router = APIRouter(prefix=&quot;/v1/documents&quot;, tags=[&quot;documents&quot;])
+
+
+class CreateDocumentRequest(BaseModel):
+    model_config = ConfigDict(extra=&quot;forbid&quot;, str_strip_whitespace=True)
+    title: str = Field(min_length=1, max_length=160)
+    content_markdown: str = Field(min_length=1, max_length=100_000)
+
+class DocumentItem(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    title: str
+    created_at: datetime
+
+class CursorPage(BaseModel):
+    items: list[DocumentItem]
+    next_cursor: str | None
+
+def encode_cursor(created_at: datetime, row_id: UUID) -&gt; str:
+    payload = json.dumps({&quot;ts&quot;: created_at.isoformat(), &quot;id&quot;: str(row_id)}).encode()
+    return base64.urlsafe_b64encode(payload).decode()
+
+def decode_cursor(raw: str) -&gt; tuple[datetime, UUID]:
+    try:
+        data = json.loads(base64.urlsafe_b64decode(raw.encode()))
+        return datetime.fromisoformat(data[&quot;ts&quot;]), UUID(data[&quot;id&quot;])
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=&quot;Malformed pagination cursor&quot;) from exc
+
+
+@router.get(&quot;&quot;, response_model=CursorPage)
+async def list_documents(
+    db: DbSessionDep,
+    cursor: Annotated[str | None, Query(max_length=256)] = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 25,
+) -&gt; CursorPage:
+    stmt = select(DocumentModel).order_by(DocumentModel.created_at.desc(), DocumentModel.id.desc()).limit(limit + 1)
+    if cursor:
+        cursor_ts, cursor_id = decode_cursor(cursor)
+        stmt = stmt.where(
+            or_(
+                DocumentModel.created_at &lt; cursor_ts,
+                and_(DocumentModel.created_at == cursor_ts, DocumentModel.id &lt; cursor_id),
+            )
+        )
+    rows = list((await db.scalars(stmt)).all())
+    has_more = len(rows) &gt; limit
+    page_rows = rows[:limit]
+    next_cur = encode_cursor(page_rows[-1].created_at, page_rows[-1].id) if has_more else None
+    return CursorPage(items=[DocumentItem.model_validate(r) for r in page_rows], next_cursor=next_cur)
+
+
+def register_problem_details(app: FastAPI) -&gt; None:
+    @app.exception_handler(HTTPException)
+    async def http_problem_handler(request: Request, exc: HTTPException) -&gt; JSONResponse:
+        return JSONResponse(
+            status_code=exc.status_code,
+            media_type=&quot;application/problem+json&quot;,
+            content={
+                &quot;type&quot;: f&quot;https://httpstatuses.com/{exc.status_code}&quot;,
+                &quot;title&quot;: &quot;Request Error&quot;,
+                &quot;status&quot;: exc.status_code,
+                &quot;detail&quot;: exc.detail,
+                &quot;instance&quot;: str(request.url.path),
+                &quot;request_id&quot;: request.headers.get(&quot;x-request-id&quot;),
+            },
+        )</code></pre></div>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ol>
+<li><strong>NEVER</strong> call synchronous I/O (<code>requests</code>, <code>urllib</code>, <code>time.sleep</code>, sync SQLAlchemy <code>Session</code>, sync <code>boto3</code>, or blocking file reads) inside an <code>async def</code> route or dependency; use async clients or offload unavoidable sync calls via <code>fastapi.concurrency.run_in_threadpool</code>.</li>
+<li><strong>NEVER</strong> instantiate <code>httpx.AsyncClient()</code> or database engines per request; share a single pooled instance via <code>lifespan</code>.</li>
+<li><strong>NEVER</strong> accept inbound request bodies with default permissive Pydantic settings; enforce <code>ConfigDict(extra=&quot;forbid&quot;)</code> and explicit <code>max_length</code> / numeric bounds on every field.</li>
+<li><strong>NEVER</strong> return ORM model instances directly without an explicit <code>response_model</code> / Read DTO (prevents accidental serialization of password hashes, internal flags, or lazy-load <code>MissingGreenlet</code> crashes).</li>
+<li><strong>NEVER</strong> leak raw <code>str(exc)</code> stack details on unhandled <code>500</code> errors; log the traceback server-side with <code>request_id</code> and return a generic RFC 9457 <code>500</code> payload.</li>
+</ol>
+<h2 id="verification-gate">Verification Gate</h2>
+<ul>
+<li>Run the test suite under <code>PYTHONASYNCIODEBUG=1</code> (loop slow-callback threshold <code>&lt;= 0.05s</code>) to catch accidental event-loop stalls.</li>
+<li>Grep <code>async def</code> modules for banned blocking primitives (<code>requests\.</code>, <code>time\.sleep</code>, <code>Session\(</code>, <code>urlopen</code>) before merging.</li>
+<li>Verify unknown JSON keys passed to <code>POST</code>/<code>PATCH</code> routes return <code>422 Unprocessable Entity</code> and errors return <code>Content-Type: application/problem+json</code>.</li>
+</ul>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/fastapi-async-production/SKILL.md">/skills/fastapi-async-production/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/05-backend-api-data/fastapi-async-production/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">fastapi</span><span class="tag">python</span><span class="tag">pydantic-v2</span><span class="tag">asyncio</span><span class="tag">asyncpg</span><span class="tag">httpx</span><span class="tag">rfc9457</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/*.py</span><span class="tag">**/pyproject.toml</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in Backend &amp; Data</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/postgres-schema-indexing/">PostgreSQL 16/17 Schema, Indexing &amp; Zero-Downtime Migrations</a></li><li style="margin-bottom:6px;"><a href="/skills/prisma-drizzle-query-tuning/">Prisma &amp; Drizzle ORM Query Tuning &amp; Connection Pooling</a></li><li style="margin-bottom:6px;"><a href="/skills/redis-bullmq-idempotent-workers/">Redis &amp; BullMQ Idempotent Background Workers</a></li><li style="margin-bottom:6px;"><a href="/skills/supabase-rls-auth-architect/">Supabase RLS Performance &amp; SSR Auth Architecture</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- fastapi-async-production","rawSkill":"---\nname: \"fastapi-async-production\"\ndescription: \"Build high-concurrency FastAPI and Pydantic v2 backends without event-loop stalls, connection leaks, or loose payload parsing. Use when writing async Python APIs, managing httpx/asyncpg pools via lifespan, or standardizing RFC 9457 errors.\"\nversion: \"1.0.0\"\ncategory: \"05-backend-api-data\"\ntags: [\"fastapi\", \"python\", \"pydantic-v2\", \"asyncio\", \"asyncpg\", \"httpx\", \"rfc9457\"]\nglobs: [\"**/*.py\", \"**/pyproject.toml\"]\n---\n\n# Production FastAPI & Pydantic v2 Async Architecture\n\n## When to Activate\n- Building or refactoring FastAPI services, async dependencies, middleware, or webhook ingestion routes.\n- Managing shared database pools (`asyncpg`, SQLAlchemy `AsyncEngine`) and outbound HTTP clients (`httpx.AsyncClient`).\n- Defining strict Pydantic v2 request/response DTOs, cursor-based pagination, and standardized API error contracts.\n- Diagnosing p99 latency spikes, starved Uvicorn event loops, or exhausted TCP sockets under concurrency.\n\n## Why Default LLM Output Fails\n- **Blocking the asyncio event loop:** LLMs routinely call synchronous libraries (`requests.post`, `time.sleep`, sync `psycopg2`, sync `boto3`, or CPU-heavy hashing/parsing) inside `async def` handlers, freezing every concurrent request on that Uvicorn worker until the blocking call returns.\n- **Per-request `httpx.AsyncClient()` instantiation:** Creating `async with httpx.AsyncClient() as client:` inside a hot route discards TCP connection pools and TLS handshakes on every call, exhausting ephemeral OS ports under load.\n- **Deprecated lifecycle & Pydantic v1 idioms:** Generating `@app.on_event(\"startup\")`, `class Config: orm_mode = True`, `.dict()`, and permissive models that silently ignore unexpected attacker-supplied JSON keys.\n- **Slow `OFFSET` pagination & ad-hoc error payloads:** Returning `{\"error\": str(e)}` with leaked internal exception strings and `LIMIT/OFFSET` pagination that degrades linearly as tables grow.\n\n## Production Patterns\n\n### 1. `lifespan` Resource Pooling (`httpx.AsyncClient` + SQLAlchemy `AsyncEngine`)\nInitialize bounded HTTP and database pools once inside an `@asynccontextmanager` `lifespan` hook, enforce explicit connect/read/pool timeouts, and tear them down cleanly on `SIGTERM`.\n\n```python\nfrom collections.abc import AsyncIterator\nfrom contextlib import asynccontextmanager\nfrom typing import Annotated\n\nimport httpx\nfrom fastapi import Depends, FastAPI, Request\nfrom sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine\n\n\n@asynccontextmanager\nasync def lifespan(app: FastAPI) -> AsyncIterator[None]:\n    engine: AsyncEngine = create_async_engine(\n        app.state.database_url,\n        pool_size=10,\n        max_overflow=10,\n        pool_timeout=5.0,\n        pool_recycle=1800,\n        pool_pre_ping=True,\n    )\n    app.state.db_session_factory = async_sessionmaker(engine, expire_on_commit=False)\n    app.state.http_client = httpx.AsyncClient(\n        timeout=httpx.Timeout(connect=2.0, read=8.0, write=5.0, pool=2.0),\n        limits=httpx.Limits(max_connections=100, max_keepalive_connections=30),\n        follow_redirects=False,\n    )\n    try:\n        yield\n    finally:\n        await app.state.http_client.aclose()\n        await engine.dispose()\n\nasync def get_db(request: Request) -> AsyncIterator[AsyncSession]:\n    async with request.app.state.db_session_factory() as session:\n        yield session\n\nasync def get_http(request: Request) -> httpx.AsyncClient:\n    return request.app.state.http_client\n\nDbSessionDep = Annotated[AsyncSession, Depends(get_db)]\nHttpClientDep = Annotated[httpx.AsyncClient, Depends(get_http)]\n```\n\n### 2. Strict Pydantic v2 DTOs, Keyset Cursor Pagination & RFC 9457 Errors\nForbid undeclared fields on all inbound request schemas (`extra=\"forbid\"`), paginate feeds with opaque `(created_at, id)` cursors, and emit structured RFC 9457 `application/problem+json` responses.\n\n```python\nimport base64\nimport json\nfrom datetime import datetime\nfrom uuid import UUID\n\nfrom fastapi import APIRouter, FastAPI, HTTPException, Query, Request\nfrom fastapi.responses import JSONResponse\nfrom pydantic import BaseModel, ConfigDict, Field\nfrom sqlalchemy import and_, or_, select\n\nrouter = APIRouter(prefix=\"/v1/documents\", tags=[\"documents\"])\n\n\nclass CreateDocumentRequest(BaseModel):\n    model_config = ConfigDict(extra=\"forbid\", str_strip_whitespace=True)\n    title: str = Field(min_length=1, max_length=160)\n    content_markdown: str = Field(min_length=1, max_length=100_000)\n\nclass DocumentItem(BaseModel):\n    model_config = ConfigDict(from_attributes=True)\n    id: UUID\n    title: str\n    created_at: datetime\n\nclass CursorPage(BaseModel):\n    items: list[DocumentItem]\n    next_cursor: str | None\n\ndef encode_cursor(created_at: datetime, row_id: UUID) -> str:\n    payload = json.dumps({\"ts\": created_at.isoformat(), \"id\": str(row_id)}).encode()\n    return base64.urlsafe_b64encode(payload).decode()\n\ndef decode_cursor(raw: str) -> tuple[datetime, UUID]:\n    try:\n        data = json.loads(base64.urlsafe_b64decode(raw.encode()))\n        return datetime.fromisoformat(data[\"ts\"]), UUID(data[\"id\"])\n    except Exception as exc:\n        raise HTTPException(status_code=400, detail=\"Malformed pagination cursor\") from exc\n\n\n@router.get(\"\", response_model=CursorPage)\nasync def list_documents(\n    db: DbSessionDep,\n    cursor: Annotated[str | None, Query(max_length=256)] = None,\n    limit: Annotated[int, Query(ge=1, le=100)] = 25,\n) -> CursorPage:\n    stmt = select(DocumentModel).order_by(DocumentModel.created_at.desc(), DocumentModel.id.desc()).limit(limit + 1)\n    if cursor:\n        cursor_ts, cursor_id = decode_cursor(cursor)\n        stmt = stmt.where(\n            or_(\n                DocumentModel.created_at < cursor_ts,\n                and_(DocumentModel.created_at == cursor_ts, DocumentModel.id < cursor_id),\n            )\n        )\n    rows = list((await db.scalars(stmt)).all())\n    has_more = len(rows) > limit\n    page_rows = rows[:limit]\n    next_cur = encode_cursor(page_rows[-1].created_at, page_rows[-1].id) if has_more else None\n    return CursorPage(items=[DocumentItem.model_validate(r) for r in page_rows], next_cursor=next_cur)\n\n\ndef register_problem_details(app: FastAPI) -> None:\n    @app.exception_handler(HTTPException)\n    async def http_problem_handler(request: Request, exc: HTTPException) -> JSONResponse:\n        return JSONResponse(\n            status_code=exc.status_code,\n            media_type=\"application/problem+json\",\n            content={\n                \"type\": f\"https://httpstatuses.com/{exc.status_code}\",\n                \"title\": \"Request Error\",\n                \"status\": exc.status_code,\n                \"detail\": exc.detail,\n                \"instance\": str(request.url.path),\n                \"request_id\": request.headers.get(\"x-request-id\"),\n            },\n        )\n```\n\n## Hard Rules (NEVER)\n1. **NEVER** call synchronous I/O (`requests`, `urllib`, `time.sleep`, sync SQLAlchemy `Session`, sync `boto3`, or blocking file reads) inside an `async def` route or dependency; use async clients or offload unavoidable sync calls via `fastapi.concurrency.run_in_threadpool`.\n2. **NEVER** instantiate `httpx.AsyncClient()` or database engines per request; share a single pooled instance via `lifespan`.\n3. **NEVER** accept inbound request bodies with default permissive Pydantic settings; enforce `ConfigDict(extra=\"forbid\")` and explicit `max_length` / numeric bounds on every field.\n4. **NEVER** return ORM model instances directly without an explicit `response_model` / Read DTO (prevents accidental serialization of password hashes, internal flags, or lazy-load `MissingGreenlet` crashes).\n5. **NEVER** leak raw `str(exc)` stack details on unhandled `500` errors; log the traceback server-side with `request_id` and return a generic RFC 9457 `500` payload.\n\n## Verification Gate\n- Run the test suite under `PYTHONASYNCIODEBUG=1` (loop slow-callback threshold `<= 0.05s`) to catch accidental event-loop stalls.\n- Grep `async def` modules for banned blocking primitives (`requests\\.`, `time\\.sleep`, `Session\\(`, `urlopen`) before merging.\n- Verify unknown JSON keys passed to `POST`/`PATCH` routes return `422 Unprocessable Entity` and errors return `Content-Type: application/problem+json`.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Build high-concurrency FastAPI and Pydantic v2 backends without event-loop stalls, connection leaks, or loose payload parsing. Use when writing async Python APIs, managing httpx/asyncpg pools via lifespan, or standardizing RFC 9457 errors.\"\nglobs: **/*.py, **/pyproject.toml\nalwaysApply: false\n---\n\n# Production FastAPI & Pydantic v2 Async Architecture\n\n## When to Activate\n- Building or refactoring FastAPI services, async dependencies, middleware, or webhook ingestion routes.\n- Managing shared database pools (`asyncpg`, SQLAlchemy `AsyncEngine`) and outbound HTTP clients (`httpx.AsyncClient`).\n- Defining strict Pydantic v2 request/response DTOs, cursor-based pagination, and standardized API error contracts.\n- Diagnosing p99 latency spikes, starved Uvicorn event loops, or exhausted TCP sockets under concurrency.\n\n## Why Default LLM Output Fails\n- **Blocking the asyncio event loop:** LLMs routinely call synchronous libraries (`requests.post`, `time.sleep`, sync `psycopg2`, sync `boto3`, or CPU-heavy hashing/parsing) inside `async def` handlers, freezing every concurrent request on that Uvicorn worker until the blocking call returns.\n- **Per-request `httpx.AsyncClient()` instantiation:** Creating `async with httpx.AsyncClient() as client:` inside a hot route discards TCP connection pools and TLS handshakes on every call, exhausting ephemeral OS ports under load.\n- **Deprecated lifecycle & Pydantic v1 idioms:** Generating `@app.on_event(\"startup\")`, `class Config: orm_mode = True`, `.dict()`, and permissive models that silently ignore unexpected attacker-supplied JSON keys.\n- **Slow `OFFSET` pagination & ad-hoc error payloads:** Returning `{\"error\": str(e)}` with leaked internal exception strings and `LIMIT/OFFSET` pagination that degrades linearly as tables grow.\n\n## Production Patterns\n\n### 1. `lifespan` Resource Pooling (`httpx.AsyncClient` + SQLAlchemy `AsyncEngine`)\nInitialize bounded HTTP and database pools once inside an `@asynccontextmanager` `lifespan` hook, enforce explicit connect/read/pool timeouts, and tear them down cleanly on `SIGTERM`.\n\n```python\nfrom collections.abc import AsyncIterator\nfrom contextlib import asynccontextmanager\nfrom typing import Annotated\n\nimport httpx\nfrom fastapi import Depends, FastAPI, Request\nfrom sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine\n\n\n@asynccontextmanager\nasync def lifespan(app: FastAPI) -> AsyncIterator[None]:\n    engine: AsyncEngine = create_async_engine(\n        app.state.database_url,\n        pool_size=10,\n        max_overflow=10,\n        pool_timeout=5.0,\n        pool_recycle=1800,\n        pool_pre_ping=True,\n    )\n    app.state.db_session_factory = async_sessionmaker(engine, expire_on_commit=False)\n    app.state.http_client = httpx.AsyncClient(\n        timeout=httpx.Timeout(connect=2.0, read=8.0, write=5.0, pool=2.0),\n        limits=httpx.Limits(max_connections=100, max_keepalive_connections=30),\n        follow_redirects=False,\n    )\n    try:\n        yield\n    finally:\n        await app.state.http_client.aclose()\n        await engine.dispose()\n\nasync def get_db(request: Request) -> AsyncIterator[AsyncSession]:\n    async with request.app.state.db_session_factory() as session:\n        yield session\n\nasync def get_http(request: Request) -> httpx.AsyncClient:\n    return request.app.state.http_client\n\nDbSessionDep = Annotated[AsyncSession, Depends(get_db)]\nHttpClientDep = Annotated[httpx.AsyncClient, Depends(get_http)]\n```\n\n### 2. Strict Pydantic v2 DTOs, Keyset Cursor Pagination & RFC 9457 Errors\nForbid undeclared fields on all inbound request schemas (`extra=\"forbid\"`), paginate feeds with opaque `(created_at, id)` cursors, and emit structured RFC 9457 `application/problem+json` responses.\n\n```python\nimport base64\nimport json\nfrom datetime import datetime\nfrom uuid import UUID\n\nfrom fastapi import APIRouter, FastAPI, HTTPException, Query, Request\nfrom fastapi.responses import JSONResponse\nfrom pydantic import BaseModel, ConfigDict, Field\nfrom sqlalchemy import and_, or_, select\n\nrouter = APIRouter(prefix=\"/v1/documents\", tags=[\"documents\"])\n\n\nclass CreateDocumentRequest(BaseModel):\n    model_config = ConfigDict(extra=\"forbid\", str_strip_whitespace=True)\n    title: str = Field(min_length=1, max_length=160)\n    content_markdown: str = Field(min_length=1, max_length=100_000)\n\nclass DocumentItem(BaseModel):\n    model_config = ConfigDict(from_attributes=True)\n    id: UUID\n    title: str\n    created_at: datetime\n\nclass CursorPage(BaseModel):\n    items: list[DocumentItem]\n    next_cursor: str | None\n\ndef encode_cursor(created_at: datetime, row_id: UUID) -> str:\n    payload = json.dumps({\"ts\": created_at.isoformat(), \"id\": str(row_id)}).encode()\n    return base64.urlsafe_b64encode(payload).decode()\n\ndef decode_cursor(raw: str) -> tuple[datetime, UUID]:\n    try:\n        data = json.loads(base64.urlsafe_b64decode(raw.encode()))\n        return datetime.fromisoformat(data[\"ts\"]), UUID(data[\"id\"])\n    except Exception as exc:\n        raise HTTPException(status_code=400, detail=\"Malformed pagination cursor\") from exc\n\n\n@router.get(\"\", response_model=CursorPage)\nasync def list_documents(\n    db: DbSessionDep,\n    cursor: Annotated[str | None, Query(max_length=256)] = None,\n    limit: Annotated[int, Query(ge=1, le=100)] = 25,\n) -> CursorPage:\n    stmt = select(DocumentModel).order_by(DocumentModel.created_at.desc(), DocumentModel.id.desc()).limit(limit + 1)\n    if cursor:\n        cursor_ts, cursor_id = decode_cursor(cursor)\n        stmt = stmt.where(\n            or_(\n                DocumentModel.created_at < cursor_ts,\n                and_(DocumentModel.created_at == cursor_ts, DocumentModel.id < cursor_id),\n            )\n        )\n    rows = list((await db.scalars(stmt)).all())\n    has_more = len(rows) > limit\n    page_rows = rows[:limit]\n    next_cur = encode_cursor(page_rows[-1].created_at, page_rows[-1].id) if has_more else None\n    return CursorPage(items=[DocumentItem.model_validate(r) for r in page_rows], next_cursor=next_cur)\n\n\ndef register_problem_details(app: FastAPI) -> None:\n    @app.exception_handler(HTTPException)\n    async def http_problem_handler(request: Request, exc: HTTPException) -> JSONResponse:\n        return JSONResponse(\n            status_code=exc.status_code,\n            media_type=\"application/problem+json\",\n            content={\n                \"type\": f\"https://httpstatuses.com/{exc.status_code}\",\n                \"title\": \"Request Error\",\n                \"status\": exc.status_code,\n                \"detail\": exc.detail,\n                \"instance\": str(request.url.path),\n                \"request_id\": request.headers.get(\"x-request-id\"),\n            },\n        )\n```\n\n## Hard Rules (NEVER)\n1. **NEVER** call synchronous I/O (`requests`, `urllib`, `time.sleep`, sync SQLAlchemy `Session`, sync `boto3`, or blocking file reads) inside an `async def` route or dependency; use async clients or offload unavoidable sync calls via `fastapi.concurrency.run_in_threadpool`.\n2. **NEVER** instantiate `httpx.AsyncClient()` or database engines per request; share a single pooled instance via `lifespan`.\n3. **NEVER** accept inbound request bodies with default permissive Pydantic settings; enforce `ConfigDict(extra=\"forbid\")` and explicit `max_length` / numeric bounds on every field.\n4. **NEVER** return ORM model instances directly without an explicit `response_model` / Read DTO (prevents accidental serialization of password hashes, internal flags, or lazy-load `MissingGreenlet` crashes).\n5. **NEVER** leak raw `str(exc)` stack details on unhandled `500` errors; log the traceback server-side with `request_id` and return a generic RFC 9457 `500` payload.\n\n## Verification Gate\n- Run the test suite under `PYTHONASYNCIODEBUG=1` (loop slow-callback threshold `<= 0.05s`) to catch accidental event-loop stalls.\n- Grep `async def` modules for banned blocking primitives (`requests\\.`, `time\\.sleep`, `Session\\(`, `urlopen`) before merging.\n- Verify unknown JSON keys passed to `POST`/`PATCH` routes return `422 Unprocessable Entity` and errors return `Content-Type: application/problem+json`.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

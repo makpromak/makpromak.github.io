@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hardened Multi-Stage Dockerfiles — Claude Code, Cursor &amp; Codex Skill (docker-multistage-hardening) | Makary Pro</title>
+  <meta name="description" content="Author hardened multi-stage Dockerfiles with BuildKit dependency cache mounts, slim or distroless runtime images under 80MB, non-root UID 10001 execution, tini + exec-form SIGTERM handling, and strict .dockerignore.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/docker-multistage-hardening/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/docker-multistage-hardening/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Hardened Multi-Stage Dockerfiles — Production AI Agent Skill">
+  <meta property="og:description" content="Author hardened multi-stage Dockerfiles with BuildKit dependency cache mounts, slim or distroless runtime images under 80MB, non-root UID 10001 execution, tini + exec-form SIGTERM handling, and strict .dockerignore.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/docker-multistage-hardening/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/docker-multistage-hardening/#skill","name":"Hardened Multi-Stage Dockerfiles (docker-multistage-hardening)","description":"Author hardened multi-stage Dockerfiles with BuildKit dependency cache mounts, slim or distroless runtime images under 80MB, non-root UID 10001 execution, tini + exec-form SIGTERM handling, and strict .dockerignore.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/docker-multistage-hardening/","license":"https://opensource.org/licenses/MIT","keywords":"docker, containers, devsecops, buildkit, distroless, kubernetes","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"Docker, GitHub Actions, Cloudflare, VPS & OTel","item":"https://makpromak.github.io/?cat=08-devops-cloud-containers"},{"@type":"ListItem","position":3,"name":"Hardened Multi-Stage Dockerfiles","item":"https://makpromak.github.io/skills/docker-multistage-hardening/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">08-devops-cloud-containers · v1.0.0 · ~1971 tokens</div>
+      <h1 id="hardened-multi-stage-dockerfiles">Hardened Multi-Stage Dockerfiles</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<ul>
+<li>Creating, optimizing, or security-auditing <code>Dockerfile</code>, <code>.dockerignore</code>, or container build pipelines for Node.js, TypeScript, Python, or Go services.</li>
+<li>Shrinking bloated <code>900MB+</code> images down to <code>&lt;80MB</code> slim or distroless runtime stages with sub-10-second cached rebuilds.</li>
+<li>Fixing broken <code>SIGTERM</code> graceful shutdowns (<code>10s–30s</code> connection drops during rolling deploys) or root-user container vulnerabilities.</li>
+</ul>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ul>
+<li><strong>Single-stage fat images:</strong> Shipping <code>FROM node:22</code> with compilers, <code>git</code>, <code>curl</code>, devDependencies, TypeScript sources, and <code>1.1GB</code> attack surface straight into production.</li>
+<li><strong>Broken layer cache ordering:</strong> Running <code>COPY . .</code> before <code>npm ci</code> / <code>pnpm install</code>, invalidating the entire dependency download cache on every single one-line code edit, and ignoring BuildKit <code>--mount=type=cache</code>.</li>
+<li><strong>Root UID 0 execution:</strong> Omitting an explicit <code>USER 10001:10001</code>, allowing any application RCE or path-traversal bug full root privileges inside the container namespace.</li>
+<li><strong>Shell-form <code>PID 1</code> signal swallowing:</strong> Writing <code>CMD npm start</code> or <code>CMD node dist/server.js</code> runs <code>/bin/sh -c</code> (and <code>npm</code>) as <code>PID 1</code>, which ignores <code>SIGTERM</code> from Kubernetes/Docker, stalls until <code>terminationGracePeriodSeconds</code> expires, and violently <code>SIGKILL</code>s active HTTP requests.</li>
+<li><strong>Leaked secrets in build context:</strong> Missing <code>.dockerignore</code> (copying <code>.env</code>, <code>.git</code>, local <code>node_modules</code>) or baking tokens into <code>ARG</code> / <code>ENV</code> layers visible via <code>docker history</code>.</li>
+</ul>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-strict-dockerignore-allowlist-hygiene">1. Strict <code>.dockerignore</code> Allowlist Hygiene</h3>
+<p>Block secrets, VCS history, test artifacts, and host binaries from ever entering the Docker build daemon context.</p>
+<div class="code-card"><div class="code-head"><span>gitignore</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-gitignore"># .dockerignore
+**/.git
+**/.github
+**/.env
+**/.env.*
+**/node_modules
+**/.pnpm-store
+**/dist
+**/coverage
+**/playwright-report
+**/test-results
+**/*.heapsnapshot
+**/*.cpuprofile
+**/*.md
+Dockerfile*
+docker-compose*.yml</code></pre></div>
+<h3 id="2-buildkit-multi-stage-node-js-typescript-dockerfile-80mb-non-root-tini-pid-1">2. BuildKit Multi-Stage Node.js / TypeScript Dockerfile (<code>&lt;80MB</code>, Non-Root, <code>tini</code> PID 1)</h3>
+<p>Pin major/digest base tags, cache package stores via BuildKit <code>--mount=type=cache</code>, prune devDependencies before the final stage, install <code>tini</code> as <code>PID 1</code> zombie reaper + signal forwarder, run as UID <code>10001</code>, and verify liveness with a zero-curl native <code>HEALTHCHECK</code>.</p>
+<div class="code-card"><div class="code-head"><span>dockerfile</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-dockerfile"># syntax=docker/dockerfile:1.7
+
+# Stage 1: Fetch &amp; compile with cached pnpm store
+FROM node:22.14-bookworm-slim AS build
+ENV PNPM_HOME=&quot;/pnpm&quot;
+ENV PATH=&quot;$PNPM_HOME:$PATH&quot;
+RUN corepack enable &amp;&amp; corepack prepare pnpm@9.15.4 --activate
+WORKDIR /app
+
+# Copy lockfiles ONLY first so source edits preserve cached dependency layers
+COPY package.json pnpm-lock.yaml ./
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
+    pnpm install --frozen-lockfile
+
+COPY tsconfig.json ./
+COPY src ./src
+RUN pnpm run build &amp;&amp; pnpm prune --prod
+
+# Stage 2: Minimal hardened production runtime
+FROM node:22.14-bookworm-slim AS runtime
+RUN apt-get update \
+    &amp;&amp; apt-get install -y --no-install-recommends tini ca-certificates \
+    &amp;&amp; rm -rf /var/lib/apt/lists/* \
+    &amp;&amp; groupadd --gid 10001 appgroup \
+    &amp;&amp; useradd --uid 10001 --gid appgroup --shell /usr/sbin/nologin --no-create-home appuser
+
+ENV NODE_ENV=production \
+    PORT=3000
+WORKDIR /app
+
+# Copy read-only owned artifacts; non-root user cannot mutate application code at runtime
+COPY --from=build --chown=root:root /app/node_modules ./node_modules
+COPY --from=build --chown=root:root /app/dist ./dist
+COPY --from=build --chown=root:root /app/package.json ./package.json
+
+USER 10001:10001
+EXPOSE 3000
+
+HEALTHCHECK --interval=15s --timeout=3s --start-period=10s --retries=3 \
+  CMD [&quot;node&quot;, &quot;-e&quot;, &quot;fetch('http://127.0.0.1:3000/healthz').then(r=&gt;process.exit(r.ok?0:1)).catch(()=&gt;process.exit(1))&quot;]
+
+# Exec-form tini forwards SIGTERM directly to node for zero-drop connection draining
+ENTRYPOINT [&quot;/usr/bin/tini&quot;, &quot;--&quot;, &quot;node&quot;, &quot;dist/server.js&quot;]</code></pre></div>
+<h3 id="3-graceful-sigterm-drain-handler-in-application-entry">3. Graceful <code>SIGTERM</code> Drain Handler in Application Entry</h3>
+<p><code>tini</code> + exec-form <code>ENTRYPOINT</code> delivers <code>SIGTERM</code> cleanly, and the HTTP server stops accepting new sockets while draining in-flight requests within a bounded deadline:</p>
+<div class="code-card"><div class="code-head"><span>ts</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-ts">// src/lifecycle.ts
+import type { Server } from 'node:http';
+
+export function registerGracefulShutdown(server: Server, closeResources: () =&gt; Promise&lt;void&gt;) {
+  let shuttingDown = false;
+  const shutdown = (signal: string) =&gt; {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    console.info(JSON.stringify({ level: 'info', msg: 'shutdown_initiated', signal }));
+
+    const hardTimer = setTimeout(() =&gt; process.exit(1), 15_000);
+    hardTimer.unref();
+
+    server.close(async () =&gt; {
+      await closeResources();
+      process.exit(0);
+    });
+  };
+
+  process.on('SIGTERM', () =&gt; shutdown('SIGTERM'));
+  process.on('SIGINT', () =&gt; shutdown('SIGINT'));
+}</code></pre></div>
+<h3 id="distroless-alternative-zero-shell-in-production">Distroless Alternative (Zero Shell in Production)</h3>
+<p>When zero OS packages or <code>HEALTHCHECK</code> shell helpers are required (e.g., Kubernetes <code>httpGet</code> probes handle health checks externally), copy compiled output into <code>gcr.io/distroless/nodejs22-debian12:nonroot</code> (<code>USER nonroot</code>, <code>ENTRYPOINT [&quot;dist/server.js&quot;]</code>) to eliminate <code>/bin/sh</code> entirely.</p>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ul>
+<li><strong>NEVER use shell-form <code>CMD</code> or <code>ENTRYPOINT</code></strong> (<code>CMD npm run start</code>, <code>CMD node server.js</code>) or wrap production processes in <code>npm</code> / <code>pnpm</code> / <code>yarn</code> inside the runtime container. Always invoke the binary directly in JSON array exec-form behind <code>tini</code> or <code>--init</code>.</li>
+<li><strong>NEVER run the final container stage as <code>root</code> (<code>UID 0</code>)</strong> or grant <code>chown 10001</code> write ownership over executable code directories (<code>/app/dist</code>) unless explicitly required; give write access only to dedicated temp/data mounts (<code>/tmp</code>).</li>
+<li><strong>NEVER use floating <code>latest</code> base image tags</strong> (<code>FROM node:latest</code>, <code>FROM python:latest</code>). Pin exact minor/patch tags or immutable <code>@sha256:...</code> digests.</li>
+<li><strong>NEVER pass private registry tokens, SSH keys, or API secrets via <code>ARG</code> or <code>ENV</code> during <code>docker build</code>.</strong> Mount build-time secrets ephemerally via <code>RUN --mount=type=secret,id=npmrc,target=/root/.npmrc</code> so zero secret bytes persist in layer history.</li>
+<li><strong>NEVER ship a <code>Dockerfile</code> without a sibling <code>.dockerignore</code></strong> excluding <code>.env*</code>, <code>.git</code>, and host <code>node_modules</code> / <code>.venv</code>.</li>
+</ul>
+<h2 id="verification-gate">Verification Gate</h2>
+<ol>
+<li>Build the image and verify <code>docker inspect &lt;img_id&gt; --format '{{.Config.User}}'</code> outputs <code>10001:10001</code> (or <code>nonroot</code>), never empty/root.</li>
+<li>Check final image size (<code>docker image ls &lt;img_name&gt;</code>) and layer history (<code>docker history --no-trunc &lt;img_name&gt;</code>) to confirm zero leaked secrets and compact runtime layers (<code>&lt;80MB</code> compressed / <code>&lt;220MB</code> unpacked slim).</li>
+<li>Test real signal delivery: run the container, issue <code>time docker stop &lt;container&gt;</code>, and verify it exits cleanly with code <code>0</code> in <code>&lt;1s</code> rather than hanging <code>10s</code> until <code>SIGKILL</code> (<code>exit 137</code>).</li>
+</ol>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/docker-multistage-hardening/SKILL.md">/skills/docker-multistage-hardening/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/08-devops-cloud-containers/docker-multistage-hardening/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">docker</span><span class="tag">containers</span><span class="tag">devsecops</span><span class="tag">buildkit</span><span class="tag">distroless</span><span class="tag">kubernetes</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/Dockerfile</span><span class="tag">**/Dockerfile.*</span><span class="tag">**/.dockerignore</span><span class="tag">**/docker-compose*.yml</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in DevOps &amp; Edge</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/cloudflare-workers-edge-stack/">Cloudflare Workers, D1, KV, R2 &amp; Durable Objects</a></li><li style="margin-bottom:6px;"><a href="/skills/github-actions-cicd-security/">Hardened &amp; Fast GitHub Actions CI/CD</a></li><li style="margin-bottom:6px;"><a href="/skills/opentelemetry-structured-observability/">OpenTelemetry &amp; Structured Observability</a></li><li style="margin-bottom:6px;"><a href="/skills/vps-caddy-systemd-zero-downtime/">Zero-Downtime Linux VPS: Caddy 2, Systemd &amp; Atomic Releases</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- docker-multistage-hardening","rawSkill":"---\nname: \"docker-multistage-hardening\"\ndescription: \"Author hardened multi-stage Dockerfiles with BuildKit dependency cache mounts, slim or distroless runtime images under 80MB, non-root UID 10001 execution, tini + exec-form SIGTERM handling, and strict .dockerignore.\"\nversion: \"1.0.0\"\ncategory: \"08-devops-cloud-containers\"\ntags: [\"docker\", \"containers\", \"devsecops\", \"buildkit\", \"distroless\", \"kubernetes\"]\nglobs: [\"**/Dockerfile\", \"**/Dockerfile.*\", \"**/.dockerignore\", \"**/docker-compose*.yml\"]\n---\n\n# Hardened Multi-Stage Dockerfiles\n\n## When to Activate\n- Creating, optimizing, or security-auditing `Dockerfile`, `.dockerignore`, or container build pipelines for Node.js, TypeScript, Python, or Go services.\n- Shrinking bloated `900MB+` images down to `<80MB` slim or distroless runtime stages with sub-10-second cached rebuilds.\n- Fixing broken `SIGTERM` graceful shutdowns (`10s–30s` connection drops during rolling deploys) or root-user container vulnerabilities.\n\n## Why Default LLM Output Fails\n- **Single-stage fat images:** Shipping `FROM node:22` with compilers, `git`, `curl`, devDependencies, TypeScript sources, and `1.1GB` attack surface straight into production.\n- **Broken layer cache ordering:** Running `COPY . .` before `npm ci` / `pnpm install`, invalidating the entire dependency download cache on every single one-line code edit, and ignoring BuildKit `--mount=type=cache`.\n- **Root UID 0 execution:** Omitting an explicit `USER 10001:10001`, allowing any application RCE or path-traversal bug full root privileges inside the container namespace.\n- **Shell-form `PID 1` signal swallowing:** Writing `CMD npm start` or `CMD node dist/server.js` runs `/bin/sh -c` (and `npm`) as `PID 1`, which ignores `SIGTERM` from Kubernetes/Docker, stalls until `terminationGracePeriodSeconds` expires, and violently `SIGKILL`s active HTTP requests.\n- **Leaked secrets in build context:** Missing `.dockerignore` (copying `.env`, `.git`, local `node_modules`) or baking tokens into `ARG` / `ENV` layers visible via `docker history`.\n\n## Production Patterns\n\n### 1. Strict `.dockerignore` Allowlist Hygiene\nBlock secrets, VCS history, test artifacts, and host binaries from ever entering the Docker build daemon context.\n\n```gitignore\n# .dockerignore\n**/.git\n**/.github\n**/.env\n**/.env.*\n**/node_modules\n**/.pnpm-store\n**/dist\n**/coverage\n**/playwright-report\n**/test-results\n**/*.heapsnapshot\n**/*.cpuprofile\n**/*.md\nDockerfile*\ndocker-compose*.yml\n```\n\n### 2. BuildKit Multi-Stage Node.js / TypeScript Dockerfile (`<80MB`, Non-Root, `tini` PID 1)\nPin major/digest base tags, cache package stores via BuildKit `--mount=type=cache`, prune devDependencies before the final stage, install `tini` as `PID 1` zombie reaper + signal forwarder, run as UID `10001`, and verify liveness with a zero-curl native `HEALTHCHECK`.\n\n```dockerfile\n# syntax=docker/dockerfile:1.7\n\n# Stage 1: Fetch & compile with cached pnpm store\nFROM node:22.14-bookworm-slim AS build\nENV PNPM_HOME=\"/pnpm\"\nENV PATH=\"$PNPM_HOME:$PATH\"\nRUN corepack enable && corepack prepare pnpm@9.15.4 --activate\nWORKDIR /app\n\n# Copy lockfiles ONLY first so source edits preserve cached dependency layers\nCOPY package.json pnpm-lock.yaml ./\nRUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \\\n    pnpm install --frozen-lockfile\n\nCOPY tsconfig.json ./\nCOPY src ./src\nRUN pnpm run build && pnpm prune --prod\n\n# Stage 2: Minimal hardened production runtime\nFROM node:22.14-bookworm-slim AS runtime\nRUN apt-get update \\\n    && apt-get install -y --no-install-recommends tini ca-certificates \\\n    && rm -rf /var/lib/apt/lists/* \\\n    && groupadd --gid 10001 appgroup \\\n    && useradd --uid 10001 --gid appgroup --shell /usr/sbin/nologin --no-create-home appuser\n\nENV NODE_ENV=production \\\n    PORT=3000\nWORKDIR /app\n\n# Copy read-only owned artifacts; non-root user cannot mutate application code at runtime\nCOPY --from=build --chown=root:root /app/node_modules ./node_modules\nCOPY --from=build --chown=root:root /app/dist ./dist\nCOPY --from=build --chown=root:root /app/package.json ./package.json\n\nUSER 10001:10001\nEXPOSE 3000\n\nHEALTHCHECK --interval=15s --timeout=3s --start-period=10s --retries=3 \\\n  CMD [\"node\", \"-e\", \"fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\"]\n\n# Exec-form tini forwards SIGTERM directly to node for zero-drop connection draining\nENTRYPOINT [\"/usr/bin/tini\", \"--\", \"node\", \"dist/server.js\"]\n```\n\n### 3. Graceful `SIGTERM` Drain Handler in Application Entry\n`tini` + exec-form `ENTRYPOINT` delivers `SIGTERM` cleanly, and the HTTP server stops accepting new sockets while draining in-flight requests within a bounded deadline:\n\n```ts\n// src/lifecycle.ts\nimport type { Server } from 'node:http';\n\nexport function registerGracefulShutdown(server: Server, closeResources: () => Promise<void>) {\n  let shuttingDown = false;\n  const shutdown = (signal: string) => {\n    if (shuttingDown) return;\n    shuttingDown = true;\n    console.info(JSON.stringify({ level: 'info', msg: 'shutdown_initiated', signal }));\n\n    const hardTimer = setTimeout(() => process.exit(1), 15_000);\n    hardTimer.unref();\n\n    server.close(async () => {\n      await closeResources();\n      process.exit(0);\n    });\n  };\n\n  process.on('SIGTERM', () => shutdown('SIGTERM'));\n  process.on('SIGINT', () => shutdown('SIGINT'));\n}\n```\n\n### Distroless Alternative (Zero Shell in Production)\nWhen zero OS packages or `HEALTHCHECK` shell helpers are required (e.g., Kubernetes `httpGet` probes handle health checks externally), copy compiled output into `gcr.io/distroless/nodejs22-debian12:nonroot` (`USER nonroot`, `ENTRYPOINT [\"dist/server.js\"]`) to eliminate `/bin/sh` entirely.\n\n## Hard Rules (NEVER)\n- **NEVER use shell-form `CMD` or `ENTRYPOINT`** (`CMD npm run start`, `CMD node server.js`) or wrap production processes in `npm` / `pnpm` / `yarn` inside the runtime container. Always invoke the binary directly in JSON array exec-form behind `tini` or `--init`.\n- **NEVER run the final container stage as `root` (`UID 0`)** or grant `chown 10001` write ownership over executable code directories (`/app/dist`) unless explicitly required; give write access only to dedicated temp/data mounts (`/tmp`).\n- **NEVER use floating `latest` base image tags** (`FROM node:latest`, `FROM python:latest`). Pin exact minor/patch tags or immutable `@sha256:...` digests.\n- **NEVER pass private registry tokens, SSH keys, or API secrets via `ARG` or `ENV` during `docker build`.** Mount build-time secrets ephemerally via `RUN --mount=type=secret,id=npmrc,target=/root/.npmrc` so zero secret bytes persist in layer history.\n- **NEVER ship a `Dockerfile` without a sibling `.dockerignore`** excluding `.env*`, `.git`, and host `node_modules` / `.venv`.\n\n## Verification Gate\n1. Build the image and verify `docker inspect <img_id> --format '{{.Config.User}}'` outputs `10001:10001` (or `nonroot`), never empty/root.\n2. Check final image size (`docker image ls <img_name>`) and layer history (`docker history --no-trunc <img_name>`) to confirm zero leaked secrets and compact runtime layers (`<80MB` compressed / `<220MB` unpacked slim).\n3. Test real signal delivery: run the container, issue `time docker stop <container>`, and verify it exits cleanly with code `0` in `<1s` rather than hanging `10s` until `SIGKILL` (`exit 137`).\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Author hardened multi-stage Dockerfiles with BuildKit dependency cache mounts, slim or distroless runtime images under 80MB, non-root UID 10001 execution, tini + exec-form SIGTERM handling, and strict .dockerignore.\"\nglobs: **/Dockerfile, **/Dockerfile.*, **/.dockerignore, **/docker-compose*.yml\nalwaysApply: false\n---\n\n# Hardened Multi-Stage Dockerfiles\n\n## When to Activate\n- Creating, optimizing, or security-auditing `Dockerfile`, `.dockerignore`, or container build pipelines for Node.js, TypeScript, Python, or Go services.\n- Shrinking bloated `900MB+` images down to `<80MB` slim or distroless runtime stages with sub-10-second cached rebuilds.\n- Fixing broken `SIGTERM` graceful shutdowns (`10s–30s` connection drops during rolling deploys) or root-user container vulnerabilities.\n\n## Why Default LLM Output Fails\n- **Single-stage fat images:** Shipping `FROM node:22` with compilers, `git`, `curl`, devDependencies, TypeScript sources, and `1.1GB` attack surface straight into production.\n- **Broken layer cache ordering:** Running `COPY . .` before `npm ci` / `pnpm install`, invalidating the entire dependency download cache on every single one-line code edit, and ignoring BuildKit `--mount=type=cache`.\n- **Root UID 0 execution:** Omitting an explicit `USER 10001:10001`, allowing any application RCE or path-traversal bug full root privileges inside the container namespace.\n- **Shell-form `PID 1` signal swallowing:** Writing `CMD npm start` or `CMD node dist/server.js` runs `/bin/sh -c` (and `npm`) as `PID 1`, which ignores `SIGTERM` from Kubernetes/Docker, stalls until `terminationGracePeriodSeconds` expires, and violently `SIGKILL`s active HTTP requests.\n- **Leaked secrets in build context:** Missing `.dockerignore` (copying `.env`, `.git`, local `node_modules`) or baking tokens into `ARG` / `ENV` layers visible via `docker history`.\n\n## Production Patterns\n\n### 1. Strict `.dockerignore` Allowlist Hygiene\nBlock secrets, VCS history, test artifacts, and host binaries from ever entering the Docker build daemon context.\n\n```gitignore\n# .dockerignore\n**/.git\n**/.github\n**/.env\n**/.env.*\n**/node_modules\n**/.pnpm-store\n**/dist\n**/coverage\n**/playwright-report\n**/test-results\n**/*.heapsnapshot\n**/*.cpuprofile\n**/*.md\nDockerfile*\ndocker-compose*.yml\n```\n\n### 2. BuildKit Multi-Stage Node.js / TypeScript Dockerfile (`<80MB`, Non-Root, `tini` PID 1)\nPin major/digest base tags, cache package stores via BuildKit `--mount=type=cache`, prune devDependencies before the final stage, install `tini` as `PID 1` zombie reaper + signal forwarder, run as UID `10001`, and verify liveness with a zero-curl native `HEALTHCHECK`.\n\n```dockerfile\n# syntax=docker/dockerfile:1.7\n\n# Stage 1: Fetch & compile with cached pnpm store\nFROM node:22.14-bookworm-slim AS build\nENV PNPM_HOME=\"/pnpm\"\nENV PATH=\"$PNPM_HOME:$PATH\"\nRUN corepack enable && corepack prepare pnpm@9.15.4 --activate\nWORKDIR /app\n\n# Copy lockfiles ONLY first so source edits preserve cached dependency layers\nCOPY package.json pnpm-lock.yaml ./\nRUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \\\n    pnpm install --frozen-lockfile\n\nCOPY tsconfig.json ./\nCOPY src ./src\nRUN pnpm run build && pnpm prune --prod\n\n# Stage 2: Minimal hardened production runtime\nFROM node:22.14-bookworm-slim AS runtime\nRUN apt-get update \\\n    && apt-get install -y --no-install-recommends tini ca-certificates \\\n    && rm -rf /var/lib/apt/lists/* \\\n    && groupadd --gid 10001 appgroup \\\n    && useradd --uid 10001 --gid appgroup --shell /usr/sbin/nologin --no-create-home appuser\n\nENV NODE_ENV=production \\\n    PORT=3000\nWORKDIR /app\n\n# Copy read-only owned artifacts; non-root user cannot mutate application code at runtime\nCOPY --from=build --chown=root:root /app/node_modules ./node_modules\nCOPY --from=build --chown=root:root /app/dist ./dist\nCOPY --from=build --chown=root:root /app/package.json ./package.json\n\nUSER 10001:10001\nEXPOSE 3000\n\nHEALTHCHECK --interval=15s --timeout=3s --start-period=10s --retries=3 \\\n  CMD [\"node\", \"-e\", \"fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\"]\n\n# Exec-form tini forwards SIGTERM directly to node for zero-drop connection draining\nENTRYPOINT [\"/usr/bin/tini\", \"--\", \"node\", \"dist/server.js\"]\n```\n\n### 3. Graceful `SIGTERM` Drain Handler in Application Entry\n`tini` + exec-form `ENTRYPOINT` delivers `SIGTERM` cleanly, and the HTTP server stops accepting new sockets while draining in-flight requests within a bounded deadline:\n\n```ts\n// src/lifecycle.ts\nimport type { Server } from 'node:http';\n\nexport function registerGracefulShutdown(server: Server, closeResources: () => Promise<void>) {\n  let shuttingDown = false;\n  const shutdown = (signal: string) => {\n    if (shuttingDown) return;\n    shuttingDown = true;\n    console.info(JSON.stringify({ level: 'info', msg: 'shutdown_initiated', signal }));\n\n    const hardTimer = setTimeout(() => process.exit(1), 15_000);\n    hardTimer.unref();\n\n    server.close(async () => {\n      await closeResources();\n      process.exit(0);\n    });\n  };\n\n  process.on('SIGTERM', () => shutdown('SIGTERM'));\n  process.on('SIGINT', () => shutdown('SIGINT'));\n}\n```\n\n### Distroless Alternative (Zero Shell in Production)\nWhen zero OS packages or `HEALTHCHECK` shell helpers are required (e.g., Kubernetes `httpGet` probes handle health checks externally), copy compiled output into `gcr.io/distroless/nodejs22-debian12:nonroot` (`USER nonroot`, `ENTRYPOINT [\"dist/server.js\"]`) to eliminate `/bin/sh` entirely.\n\n## Hard Rules (NEVER)\n- **NEVER use shell-form `CMD` or `ENTRYPOINT`** (`CMD npm run start`, `CMD node server.js`) or wrap production processes in `npm` / `pnpm` / `yarn` inside the runtime container. Always invoke the binary directly in JSON array exec-form behind `tini` or `--init`.\n- **NEVER run the final container stage as `root` (`UID 0`)** or grant `chown 10001` write ownership over executable code directories (`/app/dist`) unless explicitly required; give write access only to dedicated temp/data mounts (`/tmp`).\n- **NEVER use floating `latest` base image tags** (`FROM node:latest`, `FROM python:latest`). Pin exact minor/patch tags or immutable `@sha256:...` digests.\n- **NEVER pass private registry tokens, SSH keys, or API secrets via `ARG` or `ENV` during `docker build`.** Mount build-time secrets ephemerally via `RUN --mount=type=secret,id=npmrc,target=/root/.npmrc` so zero secret bytes persist in layer history.\n- **NEVER ship a `Dockerfile` without a sibling `.dockerignore`** excluding `.env*`, `.git`, and host `node_modules` / `.venv`.\n\n## Verification Gate\n1. Build the image and verify `docker inspect <img_id> --format '{{.Config.User}}'` outputs `10001:10001` (or `nonroot`), never empty/root.\n2. Check final image size (`docker image ls <img_name>`) and layer history (`docker history --no-trunc <img_name>`) to confirm zero leaked secrets and compact runtime layers (`<80MB` compressed / `<220MB` unpacked slim).\n3. Test real signal delivery: run the container, issue `time docker stop <container>`, and verify it exits cleanly with code `0` in `<1s` rather than hanging `10s` until `SIGKILL` (`exit 137`).\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

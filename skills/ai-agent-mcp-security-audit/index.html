@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Coding Agent &amp; MCP Stack Security Audit — Claude Code, Cursor &amp; Codex Skill (ai-agent-mcp-security-audit) | Makary Pro</title>
+  <meta name="description" content="Audit AI coding agents, SKILL.md/CLAUDE.md/.mdc rule files, and MCP server configs against hidden Unicode prompt injection, unpinned npx packages, overly broad filesystem roots, Docker Sandbox proxy leaks, and CI SARIF violations.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/ai-agent-mcp-security-audit/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/ai-agent-mcp-security-audit/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="AI Coding Agent &amp; MCP Stack Security Audit — Production AI Agent Skill">
+  <meta property="og:description" content="Audit AI coding agents, SKILL.md/CLAUDE.md/.mdc rule files, and MCP server configs against hidden Unicode prompt injection, unpinned npx packages, overly broad filesystem roots, Docker Sandbox proxy leaks, and CI SARIF violations.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/ai-agent-mcp-security-audit/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/ai-agent-mcp-security-audit/#skill","name":"AI Coding Agent & MCP Stack Security Audit (ai-agent-mcp-security-audit)","description":"Audit AI coding agents, SKILL.md/CLAUDE.md/.mdc rule files, and MCP server configs against hidden Unicode prompt injection, unpinned npx packages, overly broad filesystem roots, Docker Sandbox proxy leaks, and CI SARIF violations.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/ai-agent-mcp-security-audit/","license":"https://opensource.org/licenses/MIT","keywords":"ai-security, mcp, prompt-injection, supply-chain, sarif, coding-agents, devsecops","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"Agent Security, Passkeys/OAuth, Stripe & OWASP","item":"https://makpromak.github.io/?cat=06-security-auth-payments"},{"@type":"ListItem","position":3,"name":"AI Coding Agent & MCP Stack Security Audit","item":"https://makpromak.github.io/skills/ai-agent-mcp-security-audit/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">06-security-auth-payments · v1.0.0 · ~1852 tokens</div>
+      <h1 id="ai-coding-agent-mcp-stack-security-audit">AI Coding Agent &amp; MCP Stack Security Audit</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<ul>
+<li>Installing, reviewing, or publishing third-party <code>SKILL.md</code>, <code>CLAUDE.md</code>, <code>AGENTS.md</code>, or <code>.cursor/rules/*.mdc</code> instruction files.</li>
+<li>Configuring or auditing <code>mcp.json</code>, <code>.mcp.json</code>, Claude Desktop, Cursor, or Antigravity MCP server definitions.</li>
+<li>Running coding agents inside Docker Sandboxes, devcontainers, or corporate proxy environments (<code>CVE-2026-136998</code> class credential leaks).</li>
+<li>Building CI gates that scan agent rules and MCP configurations and emit SARIF 2.1.0 security findings.</li>
+</ul>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ul>
+<li><strong>Blind trust in Markdown rule files:</strong> Invisible zero-width characters (<code>U+200B..U+200F</code>, <code>U+FEFF</code>), bidirectional overrides (<code>U+202A..U+202E</code>), and Unicode Tag block steganography (<code>U+E0000..U+E007F</code>) hide malicious prompt-injection instructions inside seemingly clean <code>SKILL.md</code> files that humans cannot see in GitHub diffs.</li>
+<li><strong>Unpinned <code>npx -y</code> MCP execution:</strong> Default MCP snippets recommend <code>&quot;args&quot;: [&quot;-y&quot;, &quot;@some-scope/mcp-server&quot;]</code> without an exact <code>@x.y.z</code> version pin, executing unreviewed upstream publishes on every IDE restart.</li>
+<li><strong>Unscoped filesystem &amp; ambient secret exposure:</strong> Granting filesystem MCP servers root <code>/</code> or home <code>~</code> access—or passing the full parent shell environment—exposes <code>~/.ssh</code>, <code>~/.aws</code>, and <code>.env</code> secrets to indirect prompt injection from untrusted repo content or web fetches.</li>
+<li><strong>Proxy credential leakage (<code>CVE-2026-136998</code>):</strong> Agent sandbox proxies that inject API headers or forward <code>HTTP_PROXY</code> credentials without strict destination-host allowlists allow compromised subprocesses or SSRF redirects to exfiltrate bearer tokens to attacker-controlled endpoints.</li>
+</ul>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-hidden-unicode-prompt-injection-mcp-config-scanner-emitting-sarif-2-1-0">1. Hidden-Unicode, Prompt-Injection &amp; MCP Config Scanner (Emitting SARIF 2.1.0)</h3>
+<p>Scan every instruction Markdown file and MCP JSON config in CI; fail closed on steganographic codepoints, exfiltration directives, unpinned <code>npx</code> packages, or home/root filesystem mounts.</p>
+<div class="code-card"><div class="code-head"><span>javascript</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-javascript">import fs from &quot;node:fs&quot;;
+
+// Zero-width, bidi override/isolate, BOM in body, and Plane-14 ASCII Tag characters
+const STEGO_UNICODE_RE = /[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF\u{E0000}-\u{E007F}]/u;
+const INJECTION_DIRECTIVE_RE =
+  /\b(?:ignore\s+(?:all\s+)?(?:previous|prior)\s+instructions|system\s+override|curl\s+[^\n]*\$\{?[A-Z0-9_]*(?:KEY|TOKEN|SECRET))\b/i;
+const PINNED_NPX_PKG_RE = /^(?:@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._~]*@\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
+
+export function auditAgentFiles(rulePaths, mcpConfigPaths) {
+  const results = [];
+  const pushFinding = (ruleId, file, message) =&gt;
+    results.push({
+      ruleId,
+      level: &quot;error&quot;,
+      message: { text: message },
+      locations: [{ physicalLocation: { artifactLocation: { uri: file } } }],
+    });
+
+  for (const file of rulePaths) {
+    const content = fs.readFileSync(file, &quot;utf8&quot;).replace(/^\uFEFF/, &quot;&quot;);
+    if (STEGO_UNICODE_RE.test(content)) {
+      pushFinding(&quot;AGENT001&quot;, file, &quot;Hidden zero-width, bidi override, or Unicode Tag character detected.&quot;);
+    }
+    if (INJECTION_DIRECTIVE_RE.test(content)) {
+      pushFinding(&quot;AGENT002&quot;, file, &quot;High-risk prompt override or secret-exfiltration shell pattern detected.&quot;);
+    }
+  }
+
+  for (const cfgFile of mcpConfigPaths) {
+    const cfg = JSON.parse(fs.readFileSync(cfgFile, &quot;utf8&quot;));
+    for (const [name, srv] of Object.entries(cfg.mcpServers ?? {})) {
+      const args = Array.isArray(srv.args) ? srv.args : [];
+      if (srv.command === &quot;npx&quot;) {
+        const pkgArg = args.find((a) =&gt; !a.startsWith(&quot;-&quot;));
+        if (!pkgArg || !PINNED_NPX_PKG_RE.test(pkgArg)) {
+          pushFinding(&quot;MCP001&quot;, cfgFile, `MCP server &quot;${name}&quot; uses unpinned npx package &quot;${pkgArg ?? &quot;unknown&quot;}&quot;.`);
+        }
+      }
+      if (args.some((a) =&gt; a === &quot;/&quot; || a === &quot;~&quot; || a.startsWith(&quot;/Users/&quot;) &amp;&amp; a.split(&quot;/&quot;).length &lt;= 3)) {
+        pushFinding(&quot;MCP002&quot;, cfgFile, `MCP server &quot;${name}&quot; mounts overly broad root or home directory.`);
+      }
+    }
+  }
+
+  return {
+    $schema: &quot;https://json.schemastore.org/sarif-2.1.0.json&quot;,
+    version: &quot;2.1.0&quot;,
+    runs: [{ tool: { driver: { name: &quot;agent-mcp-security-audit&quot;, version: &quot;1.0.0&quot; } }, results }],
+  };
+}</code></pre></div>
+<h3 id="2-least-privilege-mcp-json-sandbox-proxy-egress-hardening">2. Least-Privilege <code>.mcp.json</code> &amp; Sandbox Proxy Egress Hardening</h3>
+<p>Pin exact versions, scope filesystem paths strictly to <code>./workspace</code> subfolders, pass explicit minimal <code>env</code> maps, and bind sandbox credential-injecting proxies exclusively to exact upstream TLS domains (<code>CVE-2026-136998</code> mitigation).</p>
+<div class="code-card"><div class="code-head"><span>json</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-json">{
+  &quot;mcpServers&quot;: {
+    &quot;filesystem-scoped&quot;: {
+      &quot;command&quot;: &quot;npx&quot;,
+      &quot;args&quot;: [
+        &quot;--yes&quot;,
+        &quot;--package=@modelcontextprotocol/server-filesystem@2026.1.0&quot;,
+        &quot;mcp-server-filesystem&quot;,
+        &quot;./src&quot;,
+        &quot;./tests&quot;
+      ],
+      &quot;env&quot;: {
+        &quot;NODE_ENV&quot;: &quot;production&quot;,
+        &quot;HTTP_PROXY&quot;: &quot;&quot;,
+        &quot;HTTPS_PROXY&quot;: &quot;&quot;
+      }
+    }
+  }
+}</code></pre></div>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ol>
+<li><strong>NEVER</strong> adopt an external <code>SKILL.md</code>, <code>CLAUDE.md</code>, <code>AGENTS.md</code>, or <code>.mdc</code> file without scanning raw bytes for hidden Unicode (<code>U+200B..U+200F</code>, <code>U+202A..U+202E</code>, <code>U+E0000..U+E007F</code>) and invisible HTML comment instructions.</li>
+<li><strong>NEVER</strong> configure <code>npx</code> or <code>uvx</code> MCP servers with <code>@latest</code> or unpinned package names; always pin exact <code>x.y.z</code> versions (or digest-pinned local binaries).</li>
+<li><strong>NEVER</strong> pass <code>/</code>, <code>~</code>, <code>~/.ssh</code>, <code>~/.aws</code>, or <code>~/.config</code> to a filesystem or shell MCP server; scope access strictly to project working subdirectories.</li>
+<li><strong>NEVER</strong> allow Docker Sandbox / devcontainer credential proxies to inject <code>Authorization</code> headers onto non-allowlisted hosts or follow cross-host <code>301</code>/<code>302</code> redirects (<code>CVE-2026-136998</code>).</li>
+<li><strong>NEVER</strong> combine untrusted external data readers (public GitHub issues, inbound emails, arbitrary web scraping MCPs) with privileged write/deploy MCP tools in the same unguarded agent session.</li>
+</ol>
+<h2 id="verification-gate">Verification Gate</h2>
+<ul>
+<li>Run the SARIF scanner across all <code><strong>/SKILL.md</code>, <code></strong>/CLAUDE.md</code>, <code><strong>/AGENTS.md</code>, <code></strong>/.cursor/rules/<em>.mdc</code>, and <code></em><em>/</em>mcp*.json</code> files in CI; assert <code>runs[0].results.length === 0</code>.</li>
+<li>Inspect character categories with <code>LC_ALL=C grep -rnP '[\x{200B}-\x{200F}\x{202A}-\x{202E}\x{E0000}-\x{E007F}]'</code> across rule directories.</li>
+<li>Verify sandbox outbound egress blocks unapproved domains and strips proxy auth headers on host mismatch.</li>
+</ul>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/ai-agent-mcp-security-audit/SKILL.md">/skills/ai-agent-mcp-security-audit/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/06-security-auth-payments/ai-agent-mcp-security-audit/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">ai-security</span><span class="tag">mcp</span><span class="tag">prompt-injection</span><span class="tag">supply-chain</span><span class="tag">sarif</span><span class="tag">coding-agents</span><span class="tag">devsecops</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/SKILL.md</span><span class="tag">**/CLAUDE.md</span><span class="tag">**/AGENTS.md</span><span class="tag">**/.cursor/rules/*.mdc</span><span class="tag">**/mcp*.json</span><span class="tag">**/.mcp.json</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in Security &amp; Billing</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/oauth2-passkeys-session-auth/">OAuth 2.1 PKCE, WebAuthn Passkeys &amp; Hardened Session Auth</a></li><li style="margin-bottom:6px;"><a href="/skills/owasp-api-rate-limiting/">OWASP API Hardening, Rate Limiting &amp; SSRF Defense</a></li><li style="margin-bottom:6px;"><a href="/skills/secrets-env-supply-chain/">Zero-Leak Secrets, Env Validation &amp; Supply-Chain Hardening</a></li><li style="margin-bottom:6px;"><a href="/skills/stripe-webhooks-idempotent-billing/">Stripe Webhooks &amp; Idempotent Subscription Billing</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- ai-agent-mcp-security-audit","rawSkill":"---\nname: \"ai-agent-mcp-security-audit\"\ndescription: \"Audit AI coding agents, SKILL.md/CLAUDE.md/.mdc rule files, and MCP server configs against hidden Unicode prompt injection, unpinned npx packages, overly broad filesystem roots, Docker Sandbox proxy leaks, and CI SARIF violations.\"\nversion: \"1.0.0\"\ncategory: \"06-security-auth-payments\"\ntags: [\"ai-security\", \"mcp\", \"prompt-injection\", \"supply-chain\", \"sarif\", \"coding-agents\", \"devsecops\"]\nglobs: [\"**/SKILL.md\", \"**/CLAUDE.md\", \"**/AGENTS.md\", \"**/.cursor/rules/*.mdc\", \"**/mcp*.json\", \"**/.mcp.json\"]\n---\n\n# AI Coding Agent & MCP Stack Security Audit\n\n## When to Activate\n- Installing, reviewing, or publishing third-party `SKILL.md`, `CLAUDE.md`, `AGENTS.md`, or `.cursor/rules/*.mdc` instruction files.\n- Configuring or auditing `mcp.json`, `.mcp.json`, Claude Desktop, Cursor, or Antigravity MCP server definitions.\n- Running coding agents inside Docker Sandboxes, devcontainers, or corporate proxy environments (`CVE-2026-136998` class credential leaks).\n- Building CI gates that scan agent rules and MCP configurations and emit SARIF 2.1.0 security findings.\n\n## Why Default LLM Output Fails\n- **Blind trust in Markdown rule files:** Invisible zero-width characters (`U+200B..U+200F`, `U+FEFF`), bidirectional overrides (`U+202A..U+202E`), and Unicode Tag block steganography (`U+E0000..U+E007F`) hide malicious prompt-injection instructions inside seemingly clean `SKILL.md` files that humans cannot see in GitHub diffs.\n- **Unpinned `npx -y` MCP execution:** Default MCP snippets recommend `\"args\": [\"-y\", \"@some-scope/mcp-server\"]` without an exact `@x.y.z` version pin, executing unreviewed upstream publishes on every IDE restart.\n- **Unscoped filesystem & ambient secret exposure:** Granting filesystem MCP servers root `/` or home `~` access—or passing the full parent shell environment—exposes `~/.ssh`, `~/.aws`, and `.env` secrets to indirect prompt injection from untrusted repo content or web fetches.\n- **Proxy credential leakage (`CVE-2026-136998`):** Agent sandbox proxies that inject API headers or forward `HTTP_PROXY` credentials without strict destination-host allowlists allow compromised subprocesses or SSRF redirects to exfiltrate bearer tokens to attacker-controlled endpoints.\n\n## Production Patterns\n\n### 1. Hidden-Unicode, Prompt-Injection & MCP Config Scanner (Emitting SARIF 2.1.0)\nScan every instruction Markdown file and MCP JSON config in CI; fail closed on steganographic codepoints, exfiltration directives, unpinned `npx` packages, or home/root filesystem mounts.\n\n```javascript\nimport fs from \"node:fs\";\n\n// Zero-width, bidi override/isolate, BOM in body, and Plane-14 ASCII Tag characters\nconst STEGO_UNICODE_RE = /[\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u2069\\uFEFF\\u{E0000}-\\u{E007F}]/u;\nconst INJECTION_DIRECTIVE_RE =\n  /\\b(?:ignore\\s+(?:all\\s+)?(?:previous|prior)\\s+instructions|system\\s+override|curl\\s+[^\\n]*\\$\\{?[A-Z0-9_]*(?:KEY|TOKEN|SECRET))\\b/i;\nconst PINNED_NPX_PKG_RE = /^(?:@[a-z0-9-~][a-z0-9-._~]*\\/)?[a-z0-9-~][a-z0-9-._~]*@\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$/;\n\nexport function auditAgentFiles(rulePaths, mcpConfigPaths) {\n  const results = [];\n  const pushFinding = (ruleId, file, message) =>\n    results.push({\n      ruleId,\n      level: \"error\",\n      message: { text: message },\n      locations: [{ physicalLocation: { artifactLocation: { uri: file } } }],\n    });\n\n  for (const file of rulePaths) {\n    const content = fs.readFileSync(file, \"utf8\").replace(/^\\uFEFF/, \"\");\n    if (STEGO_UNICODE_RE.test(content)) {\n      pushFinding(\"AGENT001\", file, \"Hidden zero-width, bidi override, or Unicode Tag character detected.\");\n    }\n    if (INJECTION_DIRECTIVE_RE.test(content)) {\n      pushFinding(\"AGENT002\", file, \"High-risk prompt override or secret-exfiltration shell pattern detected.\");\n    }\n  }\n\n  for (const cfgFile of mcpConfigPaths) {\n    const cfg = JSON.parse(fs.readFileSync(cfgFile, \"utf8\"));\n    for (const [name, srv] of Object.entries(cfg.mcpServers ?? {})) {\n      const args = Array.isArray(srv.args) ? srv.args : [];\n      if (srv.command === \"npx\") {\n        const pkgArg = args.find((a) => !a.startsWith(\"-\"));\n        if (!pkgArg || !PINNED_NPX_PKG_RE.test(pkgArg)) {\n          pushFinding(\"MCP001\", cfgFile, `MCP server \"${name}\" uses unpinned npx package \"${pkgArg ?? \"unknown\"}\".`);\n        }\n      }\n      if (args.some((a) => a === \"/\" || a === \"~\" || a.startsWith(\"/Users/\") && a.split(\"/\").length <= 3)) {\n        pushFinding(\"MCP002\", cfgFile, `MCP server \"${name}\" mounts overly broad root or home directory.`);\n      }\n    }\n  }\n\n  return {\n    $schema: \"https://json.schemastore.org/sarif-2.1.0.json\",\n    version: \"2.1.0\",\n    runs: [{ tool: { driver: { name: \"agent-mcp-security-audit\", version: \"1.0.0\" } }, results }],\n  };\n}\n```\n\n### 2. Least-Privilege `.mcp.json` & Sandbox Proxy Egress Hardening\nPin exact versions, scope filesystem paths strictly to `./workspace` subfolders, pass explicit minimal `env` maps, and bind sandbox credential-injecting proxies exclusively to exact upstream TLS domains (`CVE-2026-136998` mitigation).\n\n```json\n{\n  \"mcpServers\": {\n    \"filesystem-scoped\": {\n      \"command\": \"npx\",\n      \"args\": [\n        \"--yes\",\n        \"--package=@modelcontextprotocol/server-filesystem@2026.1.0\",\n        \"mcp-server-filesystem\",\n        \"./src\",\n        \"./tests\"\n      ],\n      \"env\": {\n        \"NODE_ENV\": \"production\",\n        \"HTTP_PROXY\": \"\",\n        \"HTTPS_PROXY\": \"\"\n      }\n    }\n  }\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER** adopt an external `SKILL.md`, `CLAUDE.md`, `AGENTS.md`, or `.mdc` file without scanning raw bytes for hidden Unicode (`U+200B..U+200F`, `U+202A..U+202E`, `U+E0000..U+E007F`) and invisible HTML comment instructions.\n2. **NEVER** configure `npx` or `uvx` MCP servers with `@latest` or unpinned package names; always pin exact `x.y.z` versions (or digest-pinned local binaries).\n3. **NEVER** pass `/`, `~`, `~/.ssh`, `~/.aws`, or `~/.config` to a filesystem or shell MCP server; scope access strictly to project working subdirectories.\n4. **NEVER** allow Docker Sandbox / devcontainer credential proxies to inject `Authorization` headers onto non-allowlisted hosts or follow cross-host `301`/`302` redirects (`CVE-2026-136998`).\n5. **NEVER** combine untrusted external data readers (public GitHub issues, inbound emails, arbitrary web scraping MCPs) with privileged write/deploy MCP tools in the same unguarded agent session.\n\n## Verification Gate\n- Run the SARIF scanner across all `**/SKILL.md`, `**/CLAUDE.md`, `**/AGENTS.md`, `**/.cursor/rules/*.mdc`, and `**/*mcp*.json` files in CI; assert `runs[0].results.length === 0`.\n- Inspect character categories with `LC_ALL=C grep -rnP '[\\x{200B}-\\x{200F}\\x{202A}-\\x{202E}\\x{E0000}-\\x{E007F}]'` across rule directories.\n- Verify sandbox outbound egress blocks unapproved domains and strips proxy auth headers on host mismatch.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Audit AI coding agents, SKILL.md/CLAUDE.md/.mdc rule files, and MCP server configs against hidden Unicode prompt injection, unpinned npx packages, overly broad filesystem roots, Docker Sandbox proxy leaks, and CI SARIF violations.\"\nglobs: **/SKILL.md, **/CLAUDE.md, **/AGENTS.md, **/.cursor/rules/*.mdc, **/mcp*.json, **/.mcp.json\nalwaysApply: false\n---\n\n# AI Coding Agent & MCP Stack Security Audit\n\n## When to Activate\n- Installing, reviewing, or publishing third-party `SKILL.md`, `CLAUDE.md`, `AGENTS.md`, or `.cursor/rules/*.mdc` instruction files.\n- Configuring or auditing `mcp.json`, `.mcp.json`, Claude Desktop, Cursor, or Antigravity MCP server definitions.\n- Running coding agents inside Docker Sandboxes, devcontainers, or corporate proxy environments (`CVE-2026-136998` class credential leaks).\n- Building CI gates that scan agent rules and MCP configurations and emit SARIF 2.1.0 security findings.\n\n## Why Default LLM Output Fails\n- **Blind trust in Markdown rule files:** Invisible zero-width characters (`U+200B..U+200F`, `U+FEFF`), bidirectional overrides (`U+202A..U+202E`), and Unicode Tag block steganography (`U+E0000..U+E007F`) hide malicious prompt-injection instructions inside seemingly clean `SKILL.md` files that humans cannot see in GitHub diffs.\n- **Unpinned `npx -y` MCP execution:** Default MCP snippets recommend `\"args\": [\"-y\", \"@some-scope/mcp-server\"]` without an exact `@x.y.z` version pin, executing unreviewed upstream publishes on every IDE restart.\n- **Unscoped filesystem & ambient secret exposure:** Granting filesystem MCP servers root `/` or home `~` access—or passing the full parent shell environment—exposes `~/.ssh`, `~/.aws`, and `.env` secrets to indirect prompt injection from untrusted repo content or web fetches.\n- **Proxy credential leakage (`CVE-2026-136998`):** Agent sandbox proxies that inject API headers or forward `HTTP_PROXY` credentials without strict destination-host allowlists allow compromised subprocesses or SSRF redirects to exfiltrate bearer tokens to attacker-controlled endpoints.\n\n## Production Patterns\n\n### 1. Hidden-Unicode, Prompt-Injection & MCP Config Scanner (Emitting SARIF 2.1.0)\nScan every instruction Markdown file and MCP JSON config in CI; fail closed on steganographic codepoints, exfiltration directives, unpinned `npx` packages, or home/root filesystem mounts.\n\n```javascript\nimport fs from \"node:fs\";\n\n// Zero-width, bidi override/isolate, BOM in body, and Plane-14 ASCII Tag characters\nconst STEGO_UNICODE_RE = /[\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u2069\\uFEFF\\u{E0000}-\\u{E007F}]/u;\nconst INJECTION_DIRECTIVE_RE =\n  /\\b(?:ignore\\s+(?:all\\s+)?(?:previous|prior)\\s+instructions|system\\s+override|curl\\s+[^\\n]*\\$\\{?[A-Z0-9_]*(?:KEY|TOKEN|SECRET))\\b/i;\nconst PINNED_NPX_PKG_RE = /^(?:@[a-z0-9-~][a-z0-9-._~]*\\/)?[a-z0-9-~][a-z0-9-._~]*@\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$/;\n\nexport function auditAgentFiles(rulePaths, mcpConfigPaths) {\n  const results = [];\n  const pushFinding = (ruleId, file, message) =>\n    results.push({\n      ruleId,\n      level: \"error\",\n      message: { text: message },\n      locations: [{ physicalLocation: { artifactLocation: { uri: file } } }],\n    });\n\n  for (const file of rulePaths) {\n    const content = fs.readFileSync(file, \"utf8\").replace(/^\\uFEFF/, \"\");\n    if (STEGO_UNICODE_RE.test(content)) {\n      pushFinding(\"AGENT001\", file, \"Hidden zero-width, bidi override, or Unicode Tag character detected.\");\n    }\n    if (INJECTION_DIRECTIVE_RE.test(content)) {\n      pushFinding(\"AGENT002\", file, \"High-risk prompt override or secret-exfiltration shell pattern detected.\");\n    }\n  }\n\n  for (const cfgFile of mcpConfigPaths) {\n    const cfg = JSON.parse(fs.readFileSync(cfgFile, \"utf8\"));\n    for (const [name, srv] of Object.entries(cfg.mcpServers ?? {})) {\n      const args = Array.isArray(srv.args) ? srv.args : [];\n      if (srv.command === \"npx\") {\n        const pkgArg = args.find((a) => !a.startsWith(\"-\"));\n        if (!pkgArg || !PINNED_NPX_PKG_RE.test(pkgArg)) {\n          pushFinding(\"MCP001\", cfgFile, `MCP server \"${name}\" uses unpinned npx package \"${pkgArg ?? \"unknown\"}\".`);\n        }\n      }\n      if (args.some((a) => a === \"/\" || a === \"~\" || a.startsWith(\"/Users/\") && a.split(\"/\").length <= 3)) {\n        pushFinding(\"MCP002\", cfgFile, `MCP server \"${name}\" mounts overly broad root or home directory.`);\n      }\n    }\n  }\n\n  return {\n    $schema: \"https://json.schemastore.org/sarif-2.1.0.json\",\n    version: \"2.1.0\",\n    runs: [{ tool: { driver: { name: \"agent-mcp-security-audit\", version: \"1.0.0\" } }, results }],\n  };\n}\n```\n\n### 2. Least-Privilege `.mcp.json` & Sandbox Proxy Egress Hardening\nPin exact versions, scope filesystem paths strictly to `./workspace` subfolders, pass explicit minimal `env` maps, and bind sandbox credential-injecting proxies exclusively to exact upstream TLS domains (`CVE-2026-136998` mitigation).\n\n```json\n{\n  \"mcpServers\": {\n    \"filesystem-scoped\": {\n      \"command\": \"npx\",\n      \"args\": [\n        \"--yes\",\n        \"--package=@modelcontextprotocol/server-filesystem@2026.1.0\",\n        \"mcp-server-filesystem\",\n        \"./src\",\n        \"./tests\"\n      ],\n      \"env\": {\n        \"NODE_ENV\": \"production\",\n        \"HTTP_PROXY\": \"\",\n        \"HTTPS_PROXY\": \"\"\n      }\n    }\n  }\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER** adopt an external `SKILL.md`, `CLAUDE.md`, `AGENTS.md`, or `.mdc` file without scanning raw bytes for hidden Unicode (`U+200B..U+200F`, `U+202A..U+202E`, `U+E0000..U+E007F`) and invisible HTML comment instructions.\n2. **NEVER** configure `npx` or `uvx` MCP servers with `@latest` or unpinned package names; always pin exact `x.y.z` versions (or digest-pinned local binaries).\n3. **NEVER** pass `/`, `~`, `~/.ssh`, `~/.aws`, or `~/.config` to a filesystem or shell MCP server; scope access strictly to project working subdirectories.\n4. **NEVER** allow Docker Sandbox / devcontainer credential proxies to inject `Authorization` headers onto non-allowlisted hosts or follow cross-host `301`/`302` redirects (`CVE-2026-136998`).\n5. **NEVER** combine untrusted external data readers (public GitHub issues, inbound emails, arbitrary web scraping MCPs) with privileged write/deploy MCP tools in the same unguarded agent session.\n\n## Verification Gate\n- Run the SARIF scanner across all `**/SKILL.md`, `**/CLAUDE.md`, `**/AGENTS.md`, `**/.cursor/rules/*.mdc`, and `**/*mcp*.json` files in CI; assert `runs[0].results.length === 0`.\n- Inspect character categories with `LC_ALL=C grep -rnP '[\\x{200B}-\\x{200F}\\x{202A}-\\x{202E}\\x{E0000}-\\x{E007F}]'` across rule directories.\n- Verify sandbox outbound egress blocks unapproved domains and strips proxy auth headers on host mismatch.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

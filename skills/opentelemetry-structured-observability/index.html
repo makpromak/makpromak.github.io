@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenTelemetry &amp; Structured Observability — Claude Code, Cursor &amp; Codex Skill (opentelemetry-structured-observability) | Makary Pro</title>
+  <meta name="description" content="Instrument production services with OpenTelemetry traces, W3C traceparent context propagation across HTTP and queues, PII-redacted JSON logs correlated by trace_id, bounded-cardinality metrics, and SLO burn-rate alerts.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/opentelemetry-structured-observability/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/opentelemetry-structured-observability/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="OpenTelemetry &amp; Structured Observability — Production AI Agent Skill">
+  <meta property="og:description" content="Instrument production services with OpenTelemetry traces, W3C traceparent context propagation across HTTP and queues, PII-redacted JSON logs correlated by trace_id, bounded-cardinality metrics, and SLO burn-rate alerts.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/opentelemetry-structured-observability/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/opentelemetry-structured-observability/#skill","name":"OpenTelemetry & Structured Observability (opentelemetry-structured-observability)","description":"Instrument production services with OpenTelemetry traces, W3C traceparent context propagation across HTTP and queues, PII-redacted JSON logs correlated by trace_id, bounded-cardinality metrics, and SLO burn-rate alerts.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/opentelemetry-structured-observability/","license":"https://opensource.org/licenses/MIT","keywords":"opentelemetry, observability, structured-logging, prometheus, distributed-tracing, sre","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"Docker, GitHub Actions, Cloudflare, VPS & OTel","item":"https://makpromak.github.io/?cat=08-devops-cloud-containers"},{"@type":"ListItem","position":3,"name":"OpenTelemetry & Structured Observability","item":"https://makpromak.github.io/skills/opentelemetry-structured-observability/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">08-devops-cloud-containers · v1.0.0 · ~2310 tokens</div>
+      <h1 id="opentelemetry-structured-observability">OpenTelemetry &amp; Structured Observability</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<ul>
+<li>Setting up or auditing OpenTelemetry (<code>@opentelemetry/sdk-node</code>, Python OTel SDK), structured JSON logging (<code>pino</code> / <code>structlog</code>), Prometheus/OTLP metrics, or production alerting rules.</li>
+<li>Connecting distributed traces across HTTP gateways, background queue workers (BullMQ, SQS, Kafka), and outbound RPCs via W3C <code>traceparent</code>.</li>
+<li>Eliminating PII/token leaks in logs and preventing high-cardinality metric explosions in Prometheus, Datadog, or Grafana Cloud.</li>
+</ul>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ul>
+<li><strong>Unstructured string logs &amp; swallowed stack traces:</strong> Emitting <code>console.log(\</code>Payment failed for \${email}: \${err}\<code>)</code> loses machine queryability, leaks raw customer PII, and serializes <code>JSON.stringify(err)</code> as <code>{}</code> without <code>.stack</code> or <code>.cause</code>.</li>
+<li><strong>Broken async queue trace continuity:</strong> Enqueuing a background job without injecting W3C <code>traceparent</code> headers splits every async workflow into orphan spans, making end-to-end latency debugging impossible.</li>
+<li><strong>Unbounded metric cardinality bombs:</strong> Passing <code>user_id</code>, <code>organization_id</code>, or raw request URLs (<code>/v1/orders/91f4a2...</code>) as Prometheus/OTel metric attributes creates millions of active time series, crashing collectors and multiplying observability bills 50x.</li>
+<li><strong>Noisy cause-based alerting:</strong> Paging on-call engineers whenever CPU hits 75% for 1 minute instead of alerting on multi-window user-facing <strong>SLO error-budget burn rates</strong>.</li>
+</ul>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-pii-redacted-structured-json-logger-auto-injected-with-otel-trace-id">1. PII-Redacted Structured JSON Logger Auto-Injected with OTel <code>trace_id</code></h3>
+<p>Every JSON log record automatically carries the active OpenTelemetry <code>trace_id</code> and <code>span_id</code> so clicking any error log jumps straight to its distributed waterfall trace—while sensitive headers and credential paths are redacted before serialization.</p>
+<div class="code-card"><div class="code-head"><span>ts</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-ts">// src/observability/logger.ts
+import pino from 'pino';
+import { trace, context } from '@opentelemetry/api';
+
+export const logger = pino({
+  level: process.env.LOG_LEVEL ?? 'info',
+  base: {
+    service: process.env.OTEL_SERVICE_NAME ?? 'acme-api',
+    version: process.env.APP_VERSION ?? 'dev',
+  },
+  redact: {
+    paths: [
+      'req.headers.authorization',
+      'req.headers.cookie',
+      'req.headers[&quot;x-api-key&quot;]',
+      '*.password',
+      '*.passwordHash',
+      '*.secret',
+      '*.accessToken',
+      '*.refreshToken',
+      '*.ssn',
+      '*.cardNumber',
+    ],
+    censor: '[REDACTED]',
+  },
+  serializers: {
+    err: pino.stdSerializers.err,
+  },
+  mixin() {
+    const activeSpan = trace.getSpan(context.active());
+    if (!activeSpan) return {};
+    const { traceId, spanId, traceFlags } = activeSpan.spanContext();
+    return { trace_id: traceId, span_id: spanId, trace_flags: traceFlags };
+  },
+});</code></pre></div>
+<h3 id="2-w3c-traceparent-context-propagation-across-queue-boundaries-bounded-red-metrics">2. W3C <code>traceparent</code> Context Propagation Across Queue Boundaries + Bounded RED Metrics</h3>
+<p>Propagate trace context explicitly into queue job metadata, record exceptions + <code>SpanStatusCode.ERROR</code> before always calling <code>span.end()</code> in <code>finally</code>, and normalize metric attributes strictly to finite route templates (<code>http.route</code>).</p>
+<div class="code-card"><div class="code-head"><span>ts</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-ts">// src/observability/queue-tracing.ts
+import {
+  context,
+  metrics,
+  propagation,
+  ROOT_CONTEXT,
+  SpanKind,
+  SpanStatusCode,
+  trace,
+} from '@opentelemetry/api';
+import { logger } from './logger';
+
+const tracer = trace.getTracer('acme.jobs', '1.0.0');
+const meter = metrics.getMeter('acme.jobs', '1.0.0');
+
+// LOW-CARDINALITY ONLY: queueName &amp; outcome have &lt; 20 distinct values combined
+const jobDurationSeconds = meter.createHistogram('queue.job.duration', {
+  description: 'Background job processing latency in seconds',
+  unit: 's',
+  advice: { explicitBucketBoundaries: [0.01, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30] },
+});
+
+export interface TracedJobEnvelope&lt;TPayload&gt; {
+  jobId: string;
+  queueName: 'invoice.pdf' | 'webhook.deliver' | 'email.transactional';
+  carrier: Record&lt;string, string&gt;;
+  payload: TPayload;
+}
+
+export function buildTracedJob&lt;TPayload&gt;(
+  queueName: TracedJobEnvelope&lt;TPayload&gt;['queueName'],
+  jobId: string,
+  payload: TPayload,
+): TracedJobEnvelope&lt;TPayload&gt; {
+  const carrier: Record&lt;string, string&gt; = {};
+  propagation.inject(context.active(), carrier); // Injects W3C traceparent + tracestate
+  return { jobId, queueName, carrier, payload };
+}
+
+export async function runTracedJobConsumer&lt;TPayload&gt;(
+  envelope: TracedJobEnvelope&lt;TPayload&gt;,
+  handler: (payload: TPayload) =&gt; Promise&lt;void&gt;,
+): Promise&lt;void&gt; {
+  const parentCtx = propagation.extract(ROOT_CONTEXT, envelope.carrier);
+  const startedAt = performance.now();
+  let outcome: 'success' | 'error' = 'success';
+
+  await tracer.startActiveSpan(
+    `process ${envelope.queueName}`,
+    {
+      kind: SpanKind.CONSUMER,
+      // High-cardinality IDs belong on SPANS and LOGS, NEVER on metric labels!
+      attributes: {
+        'messaging.system': 'bullmq',
+        'messaging.destination.name': envelope.queueName,
+        'messaging.message.id': envelope.jobId,
+      },
+    },
+    parentCtx,
+    async (span) =&gt; {
+      try {
+        await handler(envelope.payload);
+        span.setStatus({ code: SpanStatusCode.OK });
+      } catch (err) {
+        outcome = 'error';
+        span.recordException(err instanceof Error ? err : new Error(String(err)));
+        span.setStatus({ code: SpanStatusCode.ERROR, message: 'job_execution_failed' });
+        logger.error({ err, jobId: envelope.jobId, queueName: envelope.queueName }, 'job_failed');
+        throw err;
+      } finally {
+        const elapsedSec = (performance.now() - startedAt) / 1000;
+        jobDurationSeconds.record(elapsedSec, {
+          'messaging.destination.name': envelope.queueName,
+          'job.outcome': outcome,
+        });
+        span.end();
+      }
+    },
+  );
+}</code></pre></div>
+<h3 id="3-red-metrics-multi-window-slo-burn-rate-alerting">3. RED Metrics &amp; Multi-Window SLO Burn-Rate Alerting</h3>
+<p>Track <strong>R</strong>ate, <strong>E</strong>rrors, and <strong>D</strong>uration on every ingress boundary using normalized route templates (<code>/v1/orders/:id</code>), and page humans only when error budgets burn across <strong>both</strong> short and long windows (e.g., <code>14.4x</code> burn rate over <code>1h</code> AND <code>5m</code> = 2% of 30-day 99.9% SLO budget consumed in 1 hour), cutting false-positive pages from transient 10-second blips.</p>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ul>
+<li><strong>NEVER put unbounded or high-cardinality values into metric attributes/labels</strong> (<code>user_id</code>, <code>tenant_id</code>, <code>email</code>, <code>request_id</code>, <code>ip_address</code>, raw <code>url.pathname</code> with UUIDs, or raw error message strings). Keep every metric's total label-combination product <code>&lt; 500</code>; store high-cardinality IDs exclusively on <strong>trace spans</strong> and <strong>structured JSON logs</strong>.</li>
+<li><strong>NEVER log raw <code>Authorization</code> headers, cookies, session tokens, API keys, passwords, full credit card numbers, or raw request bodies on auth/billing routes.</strong> Configure centralized logger field redaction.</li>
+<li><strong>NEVER use <code>console.log</code> / <code>print</code> in production application modules</strong> once the structured logger is initialized, and never format variable values via string concatenation instead of structured JSON key-value fields (<code>logger.info({ orderId, cents }, 'order_created')</code>).</li>
+<li><strong>NEVER start a manual OpenTelemetry span without guaranteeing <code>span.end()</code> inside a <code>finally</code> block</strong> and flushing <code>sdk.shutdown()</code> on <code>SIGTERM</code> so final crash spans reach the OTLP collector.</li>
+<li><strong>NEVER enable 100% head-based trace sampling on high-RPS health-check endpoints (<code>/healthz</code>, <code>/metrics</code>).</strong> Drop health probes at ingress/sampler config and apply tail sampling (100% of errors + slow <code>&gt;p99</code> traces, 5–10% of healthy baseline traffic).</li>
+</ul>
+<h2 id="verification-gate">Verification Gate</h2>
+<ol>
+<li>Trigger one HTTP request that enqueues an async worker job and confirm both the HTTP server span and worker consumer span share the <strong>exact same 32-hex-char <code>trace_id</code></strong> and appear in every emitted JSON log line.</li>
+<li>Send a request containing an <code>Authorization: Bearer secret-test-value</code> header and a thrown <code>Error</code> and verify logs emit <code>&quot;[REDACTED]&quot;</code> for the header while preserving the full <code>err.stack</code>.</li>
+<li>Inspect exported <code>/metrics</code> or OTLP metric attributes to confirm <code>http.route</code> contains parameterized templates (<code>/v1/users/:id</code>) and zero UUIDs or user identifiers appear in metric labels.</li>
+</ol>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/opentelemetry-structured-observability/SKILL.md">/skills/opentelemetry-structured-observability/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/08-devops-cloud-containers/opentelemetry-structured-observability/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">opentelemetry</span><span class="tag">observability</span><span class="tag">structured-logging</span><span class="tag">prometheus</span><span class="tag">distributed-tracing</span><span class="tag">sre</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/instrumentation.ts</span><span class="tag">**/telemetry.ts</span><span class="tag">**/logger.ts</span><span class="tag">**/otel*.yml</span><span class="tag">**/*.ts</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in DevOps &amp; Edge</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/cloudflare-workers-edge-stack/">Cloudflare Workers, D1, KV, R2 &amp; Durable Objects</a></li><li style="margin-bottom:6px;"><a href="/skills/docker-multistage-hardening/">Hardened Multi-Stage Dockerfiles</a></li><li style="margin-bottom:6px;"><a href="/skills/github-actions-cicd-security/">Hardened &amp; Fast GitHub Actions CI/CD</a></li><li style="margin-bottom:6px;"><a href="/skills/vps-caddy-systemd-zero-downtime/">Zero-Downtime Linux VPS: Caddy 2, Systemd &amp; Atomic Releases</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- opentelemetry-structured-observability","rawSkill":"---\nname: \"opentelemetry-structured-observability\"\ndescription: \"Instrument production services with OpenTelemetry traces, W3C traceparent context propagation across HTTP and queues, PII-redacted JSON logs correlated by trace_id, bounded-cardinality metrics, and SLO burn-rate alerts.\"\nversion: \"1.0.0\"\ncategory: \"08-devops-cloud-containers\"\ntags: [\"opentelemetry\", \"observability\", \"structured-logging\", \"prometheus\", \"distributed-tracing\", \"sre\"]\nglobs: [\"**/instrumentation.ts\", \"**/telemetry.ts\", \"**/logger.ts\", \"**/otel*.yml\", \"**/*.ts\"]\n---\n\n# OpenTelemetry & Structured Observability\n\n## When to Activate\n- Setting up or auditing OpenTelemetry (`@opentelemetry/sdk-node`, Python OTel SDK), structured JSON logging (`pino` / `structlog`), Prometheus/OTLP metrics, or production alerting rules.\n- Connecting distributed traces across HTTP gateways, background queue workers (BullMQ, SQS, Kafka), and outbound RPCs via W3C `traceparent`.\n- Eliminating PII/token leaks in logs and preventing high-cardinality metric explosions in Prometheus, Datadog, or Grafana Cloud.\n\n## Why Default LLM Output Fails\n- **Unstructured string logs & swallowed stack traces:** Emitting `console.log(\\`Payment failed for \\${email}: \\${err}\\`)` loses machine queryability, leaks raw customer PII, and serializes `JSON.stringify(err)` as `{}` without `.stack` or `.cause`.\n- **Broken async queue trace continuity:** Enqueuing a background job without injecting W3C `traceparent` headers splits every async workflow into orphan spans, making end-to-end latency debugging impossible.\n- **Unbounded metric cardinality bombs:** Passing `user_id`, `organization_id`, or raw request URLs (`/v1/orders/91f4a2...`) as Prometheus/OTel metric attributes creates millions of active time series, crashing collectors and multiplying observability bills 50x.\n- **Noisy cause-based alerting:** Paging on-call engineers whenever CPU hits 75% for 1 minute instead of alerting on multi-window user-facing **SLO error-budget burn rates**.\n\n## Production Patterns\n\n### 1. PII-Redacted Structured JSON Logger Auto-Injected with OTel `trace_id`\nEvery JSON log record automatically carries the active OpenTelemetry `trace_id` and `span_id` so clicking any error log jumps straight to its distributed waterfall trace—while sensitive headers and credential paths are redacted before serialization.\n\n```ts\n// src/observability/logger.ts\nimport pino from 'pino';\nimport { trace, context } from '@opentelemetry/api';\n\nexport const logger = pino({\n  level: process.env.LOG_LEVEL ?? 'info',\n  base: {\n    service: process.env.OTEL_SERVICE_NAME ?? 'acme-api',\n    version: process.env.APP_VERSION ?? 'dev',\n  },\n  redact: {\n    paths: [\n      'req.headers.authorization',\n      'req.headers.cookie',\n      'req.headers[\"x-api-key\"]',\n      '*.password',\n      '*.passwordHash',\n      '*.secret',\n      '*.accessToken',\n      '*.refreshToken',\n      '*.ssn',\n      '*.cardNumber',\n    ],\n    censor: '[REDACTED]',\n  },\n  serializers: {\n    err: pino.stdSerializers.err,\n  },\n  mixin() {\n    const activeSpan = trace.getSpan(context.active());\n    if (!activeSpan) return {};\n    const { traceId, spanId, traceFlags } = activeSpan.spanContext();\n    return { trace_id: traceId, span_id: spanId, trace_flags: traceFlags };\n  },\n});\n```\n\n### 2. W3C `traceparent` Context Propagation Across Queue Boundaries + Bounded RED Metrics\nPropagate trace context explicitly into queue job metadata, record exceptions + `SpanStatusCode.ERROR` before always calling `span.end()` in `finally`, and normalize metric attributes strictly to finite route templates (`http.route`).\n\n```ts\n// src/observability/queue-tracing.ts\nimport {\n  context,\n  metrics,\n  propagation,\n  ROOT_CONTEXT,\n  SpanKind,\n  SpanStatusCode,\n  trace,\n} from '@opentelemetry/api';\nimport { logger } from './logger';\n\nconst tracer = trace.getTracer('acme.jobs', '1.0.0');\nconst meter = metrics.getMeter('acme.jobs', '1.0.0');\n\n// LOW-CARDINALITY ONLY: queueName & outcome have < 20 distinct values combined\nconst jobDurationSeconds = meter.createHistogram('queue.job.duration', {\n  description: 'Background job processing latency in seconds',\n  unit: 's',\n  advice: { explicitBucketBoundaries: [0.01, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30] },\n});\n\nexport interface TracedJobEnvelope<TPayload> {\n  jobId: string;\n  queueName: 'invoice.pdf' | 'webhook.deliver' | 'email.transactional';\n  carrier: Record<string, string>;\n  payload: TPayload;\n}\n\nexport function buildTracedJob<TPayload>(\n  queueName: TracedJobEnvelope<TPayload>['queueName'],\n  jobId: string,\n  payload: TPayload,\n): TracedJobEnvelope<TPayload> {\n  const carrier: Record<string, string> = {};\n  propagation.inject(context.active(), carrier); // Injects W3C traceparent + tracestate\n  return { jobId, queueName, carrier, payload };\n}\n\nexport async function runTracedJobConsumer<TPayload>(\n  envelope: TracedJobEnvelope<TPayload>,\n  handler: (payload: TPayload) => Promise<void>,\n): Promise<void> {\n  const parentCtx = propagation.extract(ROOT_CONTEXT, envelope.carrier);\n  const startedAt = performance.now();\n  let outcome: 'success' | 'error' = 'success';\n\n  await tracer.startActiveSpan(\n    `process ${envelope.queueName}`,\n    {\n      kind: SpanKind.CONSUMER,\n      // High-cardinality IDs belong on SPANS and LOGS, NEVER on metric labels!\n      attributes: {\n        'messaging.system': 'bullmq',\n        'messaging.destination.name': envelope.queueName,\n        'messaging.message.id': envelope.jobId,\n      },\n    },\n    parentCtx,\n    async (span) => {\n      try {\n        await handler(envelope.payload);\n        span.setStatus({ code: SpanStatusCode.OK });\n      } catch (err) {\n        outcome = 'error';\n        span.recordException(err instanceof Error ? err : new Error(String(err)));\n        span.setStatus({ code: SpanStatusCode.ERROR, message: 'job_execution_failed' });\n        logger.error({ err, jobId: envelope.jobId, queueName: envelope.queueName }, 'job_failed');\n        throw err;\n      } finally {\n        const elapsedSec = (performance.now() - startedAt) / 1000;\n        jobDurationSeconds.record(elapsedSec, {\n          'messaging.destination.name': envelope.queueName,\n          'job.outcome': outcome,\n        });\n        span.end();\n      }\n    },\n  );\n}\n```\n\n### 3. RED Metrics & Multi-Window SLO Burn-Rate Alerting\nTrack **R**ate, **E**rrors, and **D**uration on every ingress boundary using normalized route templates (`/v1/orders/:id`), and page humans only when error budgets burn across **both** short and long windows (e.g., `14.4x` burn rate over `1h` AND `5m` = 2% of 30-day 99.9% SLO budget consumed in 1 hour), cutting false-positive pages from transient 10-second blips.\n\n## Hard Rules (NEVER)\n- **NEVER put unbounded or high-cardinality values into metric attributes/labels** (`user_id`, `tenant_id`, `email`, `request_id`, `ip_address`, raw `url.pathname` with UUIDs, or raw error message strings). Keep every metric's total label-combination product `< 500`; store high-cardinality IDs exclusively on **trace spans** and **structured JSON logs**.\n- **NEVER log raw `Authorization` headers, cookies, session tokens, API keys, passwords, full credit card numbers, or raw request bodies on auth/billing routes.** Configure centralized logger field redaction.\n- **NEVER use `console.log` / `print` in production application modules** once the structured logger is initialized, and never format variable values via string concatenation instead of structured JSON key-value fields (`logger.info({ orderId, cents }, 'order_created')`).\n- **NEVER start a manual OpenTelemetry span without guaranteeing `span.end()` inside a `finally` block** and flushing `sdk.shutdown()` on `SIGTERM` so final crash spans reach the OTLP collector.\n- **NEVER enable 100% head-based trace sampling on high-RPS health-check endpoints (`/healthz`, `/metrics`).** Drop health probes at ingress/sampler config and apply tail sampling (100% of errors + slow `>p99` traces, 5–10% of healthy baseline traffic).\n\n## Verification Gate\n1. Trigger one HTTP request that enqueues an async worker job and confirm both the HTTP server span and worker consumer span share the **exact same 32-hex-char `trace_id`** and appear in every emitted JSON log line.\n2. Send a request containing an `Authorization: Bearer secret-test-value` header and a thrown `Error` and verify logs emit `\"[REDACTED]\"` for the header while preserving the full `err.stack`.\n3. Inspect exported `/metrics` or OTLP metric attributes to confirm `http.route` contains parameterized templates (`/v1/users/:id`) and zero UUIDs or user identifiers appear in metric labels.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Instrument production services with OpenTelemetry traces, W3C traceparent context propagation across HTTP and queues, PII-redacted JSON logs correlated by trace_id, bounded-cardinality metrics, and SLO burn-rate alerts.\"\nglobs: **/instrumentation.ts, **/telemetry.ts, **/logger.ts, **/otel*.yml, **/*.ts\nalwaysApply: false\n---\n\n# OpenTelemetry & Structured Observability\n\n## When to Activate\n- Setting up or auditing OpenTelemetry (`@opentelemetry/sdk-node`, Python OTel SDK), structured JSON logging (`pino` / `structlog`), Prometheus/OTLP metrics, or production alerting rules.\n- Connecting distributed traces across HTTP gateways, background queue workers (BullMQ, SQS, Kafka), and outbound RPCs via W3C `traceparent`.\n- Eliminating PII/token leaks in logs and preventing high-cardinality metric explosions in Prometheus, Datadog, or Grafana Cloud.\n\n## Why Default LLM Output Fails\n- **Unstructured string logs & swallowed stack traces:** Emitting `console.log(\\`Payment failed for \\${email}: \\${err}\\`)` loses machine queryability, leaks raw customer PII, and serializes `JSON.stringify(err)` as `{}` without `.stack` or `.cause`.\n- **Broken async queue trace continuity:** Enqueuing a background job without injecting W3C `traceparent` headers splits every async workflow into orphan spans, making end-to-end latency debugging impossible.\n- **Unbounded metric cardinality bombs:** Passing `user_id`, `organization_id`, or raw request URLs (`/v1/orders/91f4a2...`) as Prometheus/OTel metric attributes creates millions of active time series, crashing collectors and multiplying observability bills 50x.\n- **Noisy cause-based alerting:** Paging on-call engineers whenever CPU hits 75% for 1 minute instead of alerting on multi-window user-facing **SLO error-budget burn rates**.\n\n## Production Patterns\n\n### 1. PII-Redacted Structured JSON Logger Auto-Injected with OTel `trace_id`\nEvery JSON log record automatically carries the active OpenTelemetry `trace_id` and `span_id` so clicking any error log jumps straight to its distributed waterfall trace—while sensitive headers and credential paths are redacted before serialization.\n\n```ts\n// src/observability/logger.ts\nimport pino from 'pino';\nimport { trace, context } from '@opentelemetry/api';\n\nexport const logger = pino({\n  level: process.env.LOG_LEVEL ?? 'info',\n  base: {\n    service: process.env.OTEL_SERVICE_NAME ?? 'acme-api',\n    version: process.env.APP_VERSION ?? 'dev',\n  },\n  redact: {\n    paths: [\n      'req.headers.authorization',\n      'req.headers.cookie',\n      'req.headers[\"x-api-key\"]',\n      '*.password',\n      '*.passwordHash',\n      '*.secret',\n      '*.accessToken',\n      '*.refreshToken',\n      '*.ssn',\n      '*.cardNumber',\n    ],\n    censor: '[REDACTED]',\n  },\n  serializers: {\n    err: pino.stdSerializers.err,\n  },\n  mixin() {\n    const activeSpan = trace.getSpan(context.active());\n    if (!activeSpan) return {};\n    const { traceId, spanId, traceFlags } = activeSpan.spanContext();\n    return { trace_id: traceId, span_id: spanId, trace_flags: traceFlags };\n  },\n});\n```\n\n### 2. W3C `traceparent` Context Propagation Across Queue Boundaries + Bounded RED Metrics\nPropagate trace context explicitly into queue job metadata, record exceptions + `SpanStatusCode.ERROR` before always calling `span.end()` in `finally`, and normalize metric attributes strictly to finite route templates (`http.route`).\n\n```ts\n// src/observability/queue-tracing.ts\nimport {\n  context,\n  metrics,\n  propagation,\n  ROOT_CONTEXT,\n  SpanKind,\n  SpanStatusCode,\n  trace,\n} from '@opentelemetry/api';\nimport { logger } from './logger';\n\nconst tracer = trace.getTracer('acme.jobs', '1.0.0');\nconst meter = metrics.getMeter('acme.jobs', '1.0.0');\n\n// LOW-CARDINALITY ONLY: queueName & outcome have < 20 distinct values combined\nconst jobDurationSeconds = meter.createHistogram('queue.job.duration', {\n  description: 'Background job processing latency in seconds',\n  unit: 's',\n  advice: { explicitBucketBoundaries: [0.01, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30] },\n});\n\nexport interface TracedJobEnvelope<TPayload> {\n  jobId: string;\n  queueName: 'invoice.pdf' | 'webhook.deliver' | 'email.transactional';\n  carrier: Record<string, string>;\n  payload: TPayload;\n}\n\nexport function buildTracedJob<TPayload>(\n  queueName: TracedJobEnvelope<TPayload>['queueName'],\n  jobId: string,\n  payload: TPayload,\n): TracedJobEnvelope<TPayload> {\n  const carrier: Record<string, string> = {};\n  propagation.inject(context.active(), carrier); // Injects W3C traceparent + tracestate\n  return { jobId, queueName, carrier, payload };\n}\n\nexport async function runTracedJobConsumer<TPayload>(\n  envelope: TracedJobEnvelope<TPayload>,\n  handler: (payload: TPayload) => Promise<void>,\n): Promise<void> {\n  const parentCtx = propagation.extract(ROOT_CONTEXT, envelope.carrier);\n  const startedAt = performance.now();\n  let outcome: 'success' | 'error' = 'success';\n\n  await tracer.startActiveSpan(\n    `process ${envelope.queueName}`,\n    {\n      kind: SpanKind.CONSUMER,\n      // High-cardinality IDs belong on SPANS and LOGS, NEVER on metric labels!\n      attributes: {\n        'messaging.system': 'bullmq',\n        'messaging.destination.name': envelope.queueName,\n        'messaging.message.id': envelope.jobId,\n      },\n    },\n    parentCtx,\n    async (span) => {\n      try {\n        await handler(envelope.payload);\n        span.setStatus({ code: SpanStatusCode.OK });\n      } catch (err) {\n        outcome = 'error';\n        span.recordException(err instanceof Error ? err : new Error(String(err)));\n        span.setStatus({ code: SpanStatusCode.ERROR, message: 'job_execution_failed' });\n        logger.error({ err, jobId: envelope.jobId, queueName: envelope.queueName }, 'job_failed');\n        throw err;\n      } finally {\n        const elapsedSec = (performance.now() - startedAt) / 1000;\n        jobDurationSeconds.record(elapsedSec, {\n          'messaging.destination.name': envelope.queueName,\n          'job.outcome': outcome,\n        });\n        span.end();\n      }\n    },\n  );\n}\n```\n\n### 3. RED Metrics & Multi-Window SLO Burn-Rate Alerting\nTrack **R**ate, **E**rrors, and **D**uration on every ingress boundary using normalized route templates (`/v1/orders/:id`), and page humans only when error budgets burn across **both** short and long windows (e.g., `14.4x` burn rate over `1h` AND `5m` = 2% of 30-day 99.9% SLO budget consumed in 1 hour), cutting false-positive pages from transient 10-second blips.\n\n## Hard Rules (NEVER)\n- **NEVER put unbounded or high-cardinality values into metric attributes/labels** (`user_id`, `tenant_id`, `email`, `request_id`, `ip_address`, raw `url.pathname` with UUIDs, or raw error message strings). Keep every metric's total label-combination product `< 500`; store high-cardinality IDs exclusively on **trace spans** and **structured JSON logs**.\n- **NEVER log raw `Authorization` headers, cookies, session tokens, API keys, passwords, full credit card numbers, or raw request bodies on auth/billing routes.** Configure centralized logger field redaction.\n- **NEVER use `console.log` / `print` in production application modules** once the structured logger is initialized, and never format variable values via string concatenation instead of structured JSON key-value fields (`logger.info({ orderId, cents }, 'order_created')`).\n- **NEVER start a manual OpenTelemetry span without guaranteeing `span.end()` inside a `finally` block** and flushing `sdk.shutdown()` on `SIGTERM` so final crash spans reach the OTLP collector.\n- **NEVER enable 100% head-based trace sampling on high-RPS health-check endpoints (`/healthz`, `/metrics`).** Drop health probes at ingress/sampler config and apply tail sampling (100% of errors + slow `>p99` traces, 5–10% of healthy baseline traffic).\n\n## Verification Gate\n1. Trigger one HTTP request that enqueues an async worker job and confirm both the HTTP server span and worker consumer span share the **exact same 32-hex-char `trace_id`** and appear in every emitted JSON log line.\n2. Send a request containing an `Authorization: Bearer secret-test-value` header and a thrown `Error` and verify logs emit `\"[REDACTED]\"` for the header while preserving the full `err.stack`.\n3. Inspect exported `/metrics` or OTLP metric attributes to confirm `http.route` contains parameterized templates (`/v1/users/:id`) and zero UUIDs or user identifiers appear in metric labels.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

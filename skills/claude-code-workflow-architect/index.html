@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agentic Repository &amp; CLAUDE.md Workflow Architecture — Claude Code, Cursor &amp; Codex Skill (claude-code-workflow-architect) | Makary Pro</title>
+  <meta name="description" content="Design lean CLAUDE.md and AGENTS.md repositories under 16KB using progressive context disclosure, git worktree isolation for parallel coding agents, and deterministic PreToolUse/PostToolUse verification hooks.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/claude-code-workflow-architect/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/claude-code-workflow-architect/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Agentic Repository &amp; CLAUDE.md Workflow Architecture — Production AI Agent Skill">
+  <meta property="og:description" content="Design lean CLAUDE.md and AGENTS.md repositories under 16KB using progressive context disclosure, git worktree isolation for parallel coding agents, and deterministic PreToolUse/PostToolUse verification hooks.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/claude-code-workflow-architect/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/claude-code-workflow-architect/#skill","name":"Agentic Repository & CLAUDE.md Workflow Architecture (claude-code-workflow-architect)","description":"Design lean CLAUDE.md and AGENTS.md repositories under 16KB using progressive context disclosure, git worktree isolation for parallel coding agents, and deterministic PreToolUse/PostToolUse verification hooks.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/claude-code-workflow-architect/","license":"https://opensource.org/licenses/MIT","keywords":"claude-code, agents-md, git-worktree, context-engineering, hooks, agent-dx","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"AI Agents, MCP & Multi-Agent Orchestration","item":"https://makpromak.github.io/?cat=01-ai-agents-mcp"},{"@type":"ListItem","position":3,"name":"Agentic Repository & CLAUDE.md Workflow Architecture","item":"https://makpromak.github.io/skills/claude-code-workflow-architect/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">01-ai-agents-mcp · v1.0.0 · ~1998 tokens</div>
+      <h1 id="agentic-repository-claude-md-workflow-architecture">Agentic Repository &amp; CLAUDE.md Workflow Architecture</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<p>Activate this skill when bootstrapping or refactoring <code>CLAUDE.md</code>, <code>AGENTS.md</code>, <code>GEMINI.md</code>, <code>.claude/settings.json</code> hooks, <code>.agents/skills/</code> hierarchies, progressive documentation trees, or parallel multi-agent <code>git worktree</code> development workflows.</p>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ul>
+<li><strong>Monolithic root prompt bloat:</strong> Teams dump 60 KB of architecture essays, API tables, and style guides into <code>CLAUDE.md</code>. Every turn pays the full token tax while middle-context attention dilution causes the agent to ignore critical safety rules.</li>
+<li><strong>Divergent instruction drift:</strong> Maintaining separate copies of <code>CLAUDE.md</code>, <code>AGENTS.md</code>, and <code>.cursorrules</code> guarantees contradictory commands within weeks as engineers update one file and forget the others.</li>
+<li><strong>Prose wishes instead of deterministic hooks:</strong> Writing &quot;ALWAYS run typecheck and never edit <code>.env</code>&quot; in prose fails under long-horizon context compaction; only exit-code <code>2</code> tool hooks deterministically block unsafe edits and enforce checks.</li>
+<li><strong>Shared working-tree collisions:</strong> Running 2+ coding agents concurrently in one working copy causes <code>.git/index.lock</code> crashes, interleaved uncommitted diffs, port clashes, and corrupted <code>.next</code> / <code>dist</code> build artifacts.</li>
+</ul>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-canonical-16kb-root-brain-progressive-disclosure-worktree-isolation">1. Canonical <code>&lt;16KB</code> Root Brain + Progressive Disclosure + Worktree Isolation</h3>
+<p>Keep <code>CLAUDE.md</code> strictly under <code>16 KB</code> (<code>&lt; 180 lines</code>) containing only universal build/test commands, repository map pointers, and non-negotiable invariants. Symlink <code>AGENTS.md -&gt; CLAUDE.md</code> and <code>GEMINI.md -&gt; CLAUDE.md</code>, and route domain depth through <code>docs/00-index.md</code> and <code>.agents/skills/*/SKILL.md</code>.</p>
+<div class="code-card"><div class="code-head"><span>bash</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-bash">#!/usr/bin/env bash
+# scripts/agent-worktree.sh — Spawn an isolated parallel worktree with deterministic port offset
+set -euo pipefail
+
+TASK_SLUG=&quot;${1:?Usage: scripts/agent-worktree.sh &lt;task-slug&gt; [base-branch]}&quot;
+BASE_BRANCH=&quot;${2:-main}&quot;
+REPO_ROOT=&quot;$(git rev-parse --show-toplevel)&quot;
+REPO_NAME=&quot;$(basename &quot;$REPO_ROOT&quot;)&quot;
+WT_DIR=&quot;$(dirname &quot;$REPO_ROOT&quot;)/${REPO_NAME}-wt-${TASK_SLUG}&quot;
+BRANCH_NAME=&quot;feat/${TASK_SLUG}&quot;
+
+# Enforce single-source root instructions before branching
+for alias_file in AGENTS.md GEMINI.md; do
+  if [[ -f &quot;${REPO_ROOT}/CLAUDE.md&quot; &amp;&amp; ! -L &quot;${REPO_ROOT}/${alias_file}&quot; ]]; then
+    ln -sf CLAUDE.md &quot;${REPO_ROOT}/${alias_file}&quot;
+  fi
+done
+
+ROOT_BYTES=&quot;$(wc -c &lt; &quot;${REPO_ROOT}/CLAUDE.md&quot; | tr -d ' ')&quot;
+if (( ROOT_BYTES &gt; 16384 )); then
+  echo &quot;ERROR: CLAUDE.md is ${ROOT_BYTES} bytes (&gt;16384 cap). Move domain rules to .agents/skills/.&quot; &gt;&amp;2
+  exit 1
+fi
+
+git worktree add -b &quot;$BRANCH_NAME&quot; &quot;$WT_DIR&quot; &quot;$BASE_BRANCH&quot;
+
+# Derive a deterministic dev port (3100..3899) from slug hash so parallel agents never collide
+HASH_HEX=&quot;$(printf '%s' &quot;$TASK_SLUG&quot; | shasum -a 256 | cut -c1-4)&quot;
+PORT_OFFSET=$(( 16#${HASH_HEX} % 800 ))
+DEV_PORT=$(( 3100 + PORT_OFFSET ))
+
+cat &gt; &quot;${WT_DIR}/.env.agent.local&quot; &lt;&lt;EOF
+PORT=${DEV_PORT}
+AGENT_WORKTREE_SLUG=${TASK_SLUG}
+EOF
+
+echo &quot;Ready: worktree=${WT_DIR} branch=${BRANCH_NAME} port=${DEV_PORT}&quot;</code></pre></div>
+<p>Pair the lean root <code>CLAUDE.md</code> with a router table in <code>docs/00-index.md</code> so agents load only the 1-2 files relevant to their current task:</p>
+<div class="code-card"><div class="code-head"><span>markdown</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-markdown"># Repository Context Router (Load On Demand Only)
+
+| Task Domain | Read Before Editing | Verification Command |
+| :--- | :--- | :--- |
+| Database &amp; Migrations | `docs/db-invariants.md`, `.agents/skills/db/SKILL.md` | `pnpm db:check` |
+| Auth &amp; Billing Webhooks | `docs/security-boundaries.md` | `pnpm test --filter auth` |
+| UI &amp; Design Tokens | `docs/design-tokens.md` | `pnpm typecheck &amp;&amp; pnpm test:a11y` |</code></pre></div>
+<h3 id="2-deterministic-pretooluse-posttooluse-guardrail-hooks-exit-code-2">2. Deterministic <code>PreToolUse</code> &amp; <code>PostToolUse</code> Guardrail Hooks (Exit Code <code>2</code>)</h3>
+<p>Configure <code>.claude/settings.json</code> to invoke a zero-dependency Node verification script that blocks secret/migration tampering (<code>exit 2</code> surfaces <code>stderr</code> directly back to the model as a hard block) and runs fast file-scoped checks after edits.</p>
+<div class="code-card"><div class="code-head"><span>javascript</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-javascript">#!/usr/bin/env node
+// scripts/agent-hook-guard.mjs — Wire into PreToolUse (Edit|Write|MultiEdit) &amp; PostToolUse
+import { execFileSync } from &quot;node:child_process&quot;;
+import fs from &quot;node:fs&quot;;
+import path from &quot;node:path&quot;;
+
+const event = JSON.parse(fs.readFileSync(0, &quot;utf8&quot;));
+const hookName = event.hook_event_name ?? &quot;&quot;;
+const filePath = event.tool_input?.file_path ?? event.tool_input?.path ?? &quot;&quot;;
+const relPath = filePath ? path.relative(process.cwd(), path.resolve(filePath)) : &quot;&quot;;
+
+const PROTECTED_PATTERNS = [
+  /^\.env($|\.(?!example$))/,
+  /^private\//,
+  /\.pem$|\.key$/,
+  /^drizzle\/migrations\/.*_applied\.sql$/,
+];
+
+if (hookName === &quot;PreToolUse&quot; &amp;&amp; relPath) {
+  if ( relPath.startsWith(&quot;..&quot;) || PROTECTED_PATTERNS.some((re) =&gt; re.test(relPath)) ) {
+    process.stderr.write(
+      `BLOCKED BY HOOK: &quot;${relPath}&quot; is protected. Edit .env.example or create a new migration instead.\n`,
+    );
+    process.exit(2);
+  }
+}
+
+if (hookName === &quot;PostToolUse&quot; &amp;&amp; /\.(ts|tsx)$/.test(relPath) &amp;&amp; fs.existsSync(relPath)) {
+  try {
+    execFileSync(&quot;npx&quot;, [&quot;tsc&quot;, &quot;--noEmit&quot;, &quot;--pretty&quot;, &quot;false&quot;], {
+      stdio: [&quot;ignore&quot;, &quot;pipe&quot;, &quot;pipe&quot;],
+      timeout: 25_000,
+    });
+  } catch (err) {
+    const out = Buffer.concat([err.stdout ?? Buffer.alloc(0), err.stderr ?? Buffer.alloc(0)])
+      .toString(&quot;utf8&quot;)
+      .split(&quot;\n&quot;)
+      .slice(0, 25)
+      .join(&quot;\n&quot;);
+    process.stderr.write(`TYPECHECK FAILED after editing ${relPath}:\n${out}\n`);
+    process.exit(2);
+  }
+}</code></pre></div>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ol>
+<li><strong>NEVER</strong> allow root <code>CLAUDE.md</code> to exceed <code>16,384</code> bytes (<code>16 KB</code>) — extract domain playbooks into <code>.agents/skills/&lt;slug&gt;/SKILL.md</code> or <code>docs/</code> indexed via <code>docs/00-index.md</code>.</li>
+<li><strong>NEVER</strong> maintain duplicate hand-edited <code>CLAUDE.md</code>, <code>AGENTS.md</code>, and <code>GEMINI.md</code> files; keep one canonical file and symlink the aliases.</li>
+<li><strong>NEVER</strong> run parallel coding agents inside the same git working directory; isolate every concurrent feature or subagent batch in its own <code>git worktree</code> with isolated dev ports.</li>
+<li><strong>NEVER</strong> rely solely on prose instructions for secret protection, locked migrations, or type safety when a deterministic <code>PreToolUse</code> / <code>PostToolUse</code> hook (<code>exit 2</code>) can enforce the invariant automatically.</li>
+<li><strong>NEVER</strong> instruct agents to load every file in <code>docs/</code> at session startup; enforce on-demand progressive loading matched strictly to the active task scope.</li>
+</ol>
+<h2 id="verification-gate">Verification Gate</h2>
+<ul>
+<li>Run <code>wc -c CLAUDE.md</code> and confirm byte count is <code>&lt; 16384</code>, and <code>readlink AGENTS.md</code> resolves cleanly to <code>CLAUDE.md</code>.</li>
+<li>Pipe a simulated <code>PreToolUse</code> payload targeting <code>.env.production</code> into <code>node scripts/agent-hook-guard.mjs</code> and assert exit code <code>2</code> with a clear <code>stderr</code> remediation message.</li>
+<li>Verify every path listed in <code>docs/00-index.md</code> and <code>.agents/skills/*/SKILL.md</code> resolves to an existing file on disk (<code>0</code> broken links).</li>
+<li>Spawn a test worktree via <code>scripts/agent-worktree.sh</code> and confirm clean isolation (<code>git worktree list</code>) and cleanup (<code>git worktree remove</code>).</li>
+</ul>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/claude-code-workflow-architect/SKILL.md">/skills/claude-code-workflow-architect/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/01-ai-agents-mcp/claude-code-workflow-architect/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">claude-code</span><span class="tag">agents-md</span><span class="tag">git-worktree</span><span class="tag">context-engineering</span><span class="tag">hooks</span><span class="tag">agent-dx</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">CLAUDE.md</span><span class="tag">AGENTS.md</span><span class="tag">.claude/**/*</span><span class="tag">.agents/**/*</span><span class="tag">docs/00-index.md</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in Agents &amp; MCP</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/blind-10-point-qa-auditor/">Blind 10-Point Quality Gate &amp; Author-Auditor Separation</a></li><li style="margin-bottom:6px;"><a href="/skills/mcp-server-architect/">Production MCP Server Architecture (TypeScript &amp; Python)</a></li><li style="margin-bottom:6px;"><a href="/skills/multi-agent-debate-orchestrator/">5-Role Multi-Agent Debate &amp; Model-Routed Orchestration</a></li><li style="margin-bottom:6px;"><a href="/skills/prompt-structured-outputs/">Deterministic Structured Outputs &amp; Prompt-Caching Engineering</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- claude-code-workflow-architect","rawSkill":"---\nname: \"claude-code-workflow-architect\"\ndescription: \"Design lean CLAUDE.md and AGENTS.md repositories under 16KB using progressive context disclosure, git worktree isolation for parallel coding agents, and deterministic PreToolUse/PostToolUse verification hooks.\"\nversion: \"1.0.0\"\ncategory: \"01-ai-agents-mcp\"\ntags: [\"claude-code\", \"agents-md\", \"git-worktree\", \"context-engineering\", \"hooks\", \"agent-dx\"]\nglobs: [\"CLAUDE.md\", \"AGENTS.md\", \".claude/**/*\", \".agents/**/*\", \"docs/00-index.md\"]\n---\n\n# Agentic Repository & CLAUDE.md Workflow Architecture\n\n## When to Activate\nActivate this skill when bootstrapping or refactoring `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.claude/settings.json` hooks, `.agents/skills/` hierarchies, progressive documentation trees, or parallel multi-agent `git worktree` development workflows.\n\n## Why Default LLM Output Fails\n- **Monolithic root prompt bloat:** Teams dump 60 KB of architecture essays, API tables, and style guides into `CLAUDE.md`. Every turn pays the full token tax while middle-context attention dilution causes the agent to ignore critical safety rules.\n- **Divergent instruction drift:** Maintaining separate copies of `CLAUDE.md`, `AGENTS.md`, and `.cursorrules` guarantees contradictory commands within weeks as engineers update one file and forget the others.\n- **Prose wishes instead of deterministic hooks:** Writing \"ALWAYS run typecheck and never edit `.env`\" in prose fails under long-horizon context compaction; only exit-code `2` tool hooks deterministically block unsafe edits and enforce checks.\n- **Shared working-tree collisions:** Running 2+ coding agents concurrently in one working copy causes `.git/index.lock` crashes, interleaved uncommitted diffs, port clashes, and corrupted `.next` / `dist` build artifacts.\n\n## Production Patterns\n\n### 1. Canonical `<16KB` Root Brain + Progressive Disclosure + Worktree Isolation\nKeep `CLAUDE.md` strictly under `16 KB` (`< 180 lines`) containing only universal build/test commands, repository map pointers, and non-negotiable invariants. Symlink `AGENTS.md -> CLAUDE.md` and `GEMINI.md -> CLAUDE.md`, and route domain depth through `docs/00-index.md` and `.agents/skills/*/SKILL.md`.\n\n```bash\n#!/usr/bin/env bash\n# scripts/agent-worktree.sh — Spawn an isolated parallel worktree with deterministic port offset\nset -euo pipefail\n\nTASK_SLUG=\"${1:?Usage: scripts/agent-worktree.sh <task-slug> [base-branch]}\"\nBASE_BRANCH=\"${2:-main}\"\nREPO_ROOT=\"$(git rev-parse --show-toplevel)\"\nREPO_NAME=\"$(basename \"$REPO_ROOT\")\"\nWT_DIR=\"$(dirname \"$REPO_ROOT\")/${REPO_NAME}-wt-${TASK_SLUG}\"\nBRANCH_NAME=\"feat/${TASK_SLUG}\"\n\n# Enforce single-source root instructions before branching\nfor alias_file in AGENTS.md GEMINI.md; do\n  if [[ -f \"${REPO_ROOT}/CLAUDE.md\" && ! -L \"${REPO_ROOT}/${alias_file}\" ]]; then\n    ln -sf CLAUDE.md \"${REPO_ROOT}/${alias_file}\"\n  fi\ndone\n\nROOT_BYTES=\"$(wc -c < \"${REPO_ROOT}/CLAUDE.md\" | tr -d ' ')\"\nif (( ROOT_BYTES > 16384 )); then\n  echo \"ERROR: CLAUDE.md is ${ROOT_BYTES} bytes (>16384 cap). Move domain rules to .agents/skills/.\" >&2\n  exit 1\nfi\n\ngit worktree add -b \"$BRANCH_NAME\" \"$WT_DIR\" \"$BASE_BRANCH\"\n\n# Derive a deterministic dev port (3100..3899) from slug hash so parallel agents never collide\nHASH_HEX=\"$(printf '%s' \"$TASK_SLUG\" | shasum -a 256 | cut -c1-4)\"\nPORT_OFFSET=$(( 16#${HASH_HEX} % 800 ))\nDEV_PORT=$(( 3100 + PORT_OFFSET ))\n\ncat > \"${WT_DIR}/.env.agent.local\" <<EOF\nPORT=${DEV_PORT}\nAGENT_WORKTREE_SLUG=${TASK_SLUG}\nEOF\n\necho \"Ready: worktree=${WT_DIR} branch=${BRANCH_NAME} port=${DEV_PORT}\"\n```\n\nPair the lean root `CLAUDE.md` with a router table in `docs/00-index.md` so agents load only the 1-2 files relevant to their current task:\n\n```markdown\n# Repository Context Router (Load On Demand Only)\n\n| Task Domain | Read Before Editing | Verification Command |\n| :--- | :--- | :--- |\n| Database & Migrations | `docs/db-invariants.md`, `.agents/skills/db/SKILL.md` | `pnpm db:check` |\n| Auth & Billing Webhooks | `docs/security-boundaries.md` | `pnpm test --filter auth` |\n| UI & Design Tokens | `docs/design-tokens.md` | `pnpm typecheck && pnpm test:a11y` |\n```\n\n### 2. Deterministic `PreToolUse` & `PostToolUse` Guardrail Hooks (Exit Code `2`)\nConfigure `.claude/settings.json` to invoke a zero-dependency Node verification script that blocks secret/migration tampering (`exit 2` surfaces `stderr` directly back to the model as a hard block) and runs fast file-scoped checks after edits.\n\n```javascript\n#!/usr/bin/env node\n// scripts/agent-hook-guard.mjs — Wire into PreToolUse (Edit|Write|MultiEdit) & PostToolUse\nimport { execFileSync } from \"node:child_process\";\nimport fs from \"node:fs\";\nimport path from \"node:path\";\n\nconst event = JSON.parse(fs.readFileSync(0, \"utf8\"));\nconst hookName = event.hook_event_name ?? \"\";\nconst filePath = event.tool_input?.file_path ?? event.tool_input?.path ?? \"\";\nconst relPath = filePath ? path.relative(process.cwd(), path.resolve(filePath)) : \"\";\n\nconst PROTECTED_PATTERNS = [\n  /^\\.env($|\\.(?!example$))/,\n  /^private\\//,\n  /\\.pem$|\\.key$/,\n  /^drizzle\\/migrations\\/.*_applied\\.sql$/,\n];\n\nif (hookName === \"PreToolUse\" && relPath) {\n  if ( relPath.startsWith(\"..\") || PROTECTED_PATTERNS.some((re) => re.test(relPath)) ) {\n    process.stderr.write(\n      `BLOCKED BY HOOK: \"${relPath}\" is protected. Edit .env.example or create a new migration instead.\\n`,\n    );\n    process.exit(2);\n  }\n}\n\nif (hookName === \"PostToolUse\" && /\\.(ts|tsx)$/.test(relPath) && fs.existsSync(relPath)) {\n  try {\n    execFileSync(\"npx\", [\"tsc\", \"--noEmit\", \"--pretty\", \"false\"], {\n      stdio: [\"ignore\", \"pipe\", \"pipe\"],\n      timeout: 25_000,\n    });\n  } catch (err) {\n    const out = Buffer.concat([err.stdout ?? Buffer.alloc(0), err.stderr ?? Buffer.alloc(0)])\n      .toString(\"utf8\")\n      .split(\"\\n\")\n      .slice(0, 25)\n      .join(\"\\n\");\n    process.stderr.write(`TYPECHECK FAILED after editing ${relPath}:\\n${out}\\n`);\n    process.exit(2);\n  }\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER** allow root `CLAUDE.md` to exceed `16,384` bytes (`16 KB`) — extract domain playbooks into `.agents/skills/<slug>/SKILL.md` or `docs/` indexed via `docs/00-index.md`.\n2. **NEVER** maintain duplicate hand-edited `CLAUDE.md`, `AGENTS.md`, and `GEMINI.md` files; keep one canonical file and symlink the aliases.\n3. **NEVER** run parallel coding agents inside the same git working directory; isolate every concurrent feature or subagent batch in its own `git worktree` with isolated dev ports.\n4. **NEVER** rely solely on prose instructions for secret protection, locked migrations, or type safety when a deterministic `PreToolUse` / `PostToolUse` hook (`exit 2`) can enforce the invariant automatically.\n5. **NEVER** instruct agents to load every file in `docs/` at session startup; enforce on-demand progressive loading matched strictly to the active task scope.\n\n## Verification Gate\n- Run `wc -c CLAUDE.md` and confirm byte count is `< 16384`, and `readlink AGENTS.md` resolves cleanly to `CLAUDE.md`.\n- Pipe a simulated `PreToolUse` payload targeting `.env.production` into `node scripts/agent-hook-guard.mjs` and assert exit code `2` with a clear `stderr` remediation message.\n- Verify every path listed in `docs/00-index.md` and `.agents/skills/*/SKILL.md` resolves to an existing file on disk (`0` broken links).\n- Spawn a test worktree via `scripts/agent-worktree.sh` and confirm clean isolation (`git worktree list`) and cleanup (`git worktree remove`).\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Design lean CLAUDE.md and AGENTS.md repositories under 16KB using progressive context disclosure, git worktree isolation for parallel coding agents, and deterministic PreToolUse/PostToolUse verification hooks.\"\nglobs: CLAUDE.md, AGENTS.md, .claude/**/*, .agents/**/*, docs/00-index.md\nalwaysApply: false\n---\n\n# Agentic Repository & CLAUDE.md Workflow Architecture\n\n## When to Activate\nActivate this skill when bootstrapping or refactoring `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.claude/settings.json` hooks, `.agents/skills/` hierarchies, progressive documentation trees, or parallel multi-agent `git worktree` development workflows.\n\n## Why Default LLM Output Fails\n- **Monolithic root prompt bloat:** Teams dump 60 KB of architecture essays, API tables, and style guides into `CLAUDE.md`. Every turn pays the full token tax while middle-context attention dilution causes the agent to ignore critical safety rules.\n- **Divergent instruction drift:** Maintaining separate copies of `CLAUDE.md`, `AGENTS.md`, and `.cursorrules` guarantees contradictory commands within weeks as engineers update one file and forget the others.\n- **Prose wishes instead of deterministic hooks:** Writing \"ALWAYS run typecheck and never edit `.env`\" in prose fails under long-horizon context compaction; only exit-code `2` tool hooks deterministically block unsafe edits and enforce checks.\n- **Shared working-tree collisions:** Running 2+ coding agents concurrently in one working copy causes `.git/index.lock` crashes, interleaved uncommitted diffs, port clashes, and corrupted `.next` / `dist` build artifacts.\n\n## Production Patterns\n\n### 1. Canonical `<16KB` Root Brain + Progressive Disclosure + Worktree Isolation\nKeep `CLAUDE.md` strictly under `16 KB` (`< 180 lines`) containing only universal build/test commands, repository map pointers, and non-negotiable invariants. Symlink `AGENTS.md -> CLAUDE.md` and `GEMINI.md -> CLAUDE.md`, and route domain depth through `docs/00-index.md` and `.agents/skills/*/SKILL.md`.\n\n```bash\n#!/usr/bin/env bash\n# scripts/agent-worktree.sh — Spawn an isolated parallel worktree with deterministic port offset\nset -euo pipefail\n\nTASK_SLUG=\"${1:?Usage: scripts/agent-worktree.sh <task-slug> [base-branch]}\"\nBASE_BRANCH=\"${2:-main}\"\nREPO_ROOT=\"$(git rev-parse --show-toplevel)\"\nREPO_NAME=\"$(basename \"$REPO_ROOT\")\"\nWT_DIR=\"$(dirname \"$REPO_ROOT\")/${REPO_NAME}-wt-${TASK_SLUG}\"\nBRANCH_NAME=\"feat/${TASK_SLUG}\"\n\n# Enforce single-source root instructions before branching\nfor alias_file in AGENTS.md GEMINI.md; do\n  if [[ -f \"${REPO_ROOT}/CLAUDE.md\" && ! -L \"${REPO_ROOT}/${alias_file}\" ]]; then\n    ln -sf CLAUDE.md \"${REPO_ROOT}/${alias_file}\"\n  fi\ndone\n\nROOT_BYTES=\"$(wc -c < \"${REPO_ROOT}/CLAUDE.md\" | tr -d ' ')\"\nif (( ROOT_BYTES > 16384 )); then\n  echo \"ERROR: CLAUDE.md is ${ROOT_BYTES} bytes (>16384 cap). Move domain rules to .agents/skills/.\" >&2\n  exit 1\nfi\n\ngit worktree add -b \"$BRANCH_NAME\" \"$WT_DIR\" \"$BASE_BRANCH\"\n\n# Derive a deterministic dev port (3100..3899) from slug hash so parallel agents never collide\nHASH_HEX=\"$(printf '%s' \"$TASK_SLUG\" | shasum -a 256 | cut -c1-4)\"\nPORT_OFFSET=$(( 16#${HASH_HEX} % 800 ))\nDEV_PORT=$(( 3100 + PORT_OFFSET ))\n\ncat > \"${WT_DIR}/.env.agent.local\" <<EOF\nPORT=${DEV_PORT}\nAGENT_WORKTREE_SLUG=${TASK_SLUG}\nEOF\n\necho \"Ready: worktree=${WT_DIR} branch=${BRANCH_NAME} port=${DEV_PORT}\"\n```\n\nPair the lean root `CLAUDE.md` with a router table in `docs/00-index.md` so agents load only the 1-2 files relevant to their current task:\n\n```markdown\n# Repository Context Router (Load On Demand Only)\n\n| Task Domain | Read Before Editing | Verification Command |\n| :--- | :--- | :--- |\n| Database & Migrations | `docs/db-invariants.md`, `.agents/skills/db/SKILL.md` | `pnpm db:check` |\n| Auth & Billing Webhooks | `docs/security-boundaries.md` | `pnpm test --filter auth` |\n| UI & Design Tokens | `docs/design-tokens.md` | `pnpm typecheck && pnpm test:a11y` |\n```\n\n### 2. Deterministic `PreToolUse` & `PostToolUse` Guardrail Hooks (Exit Code `2`)\nConfigure `.claude/settings.json` to invoke a zero-dependency Node verification script that blocks secret/migration tampering (`exit 2` surfaces `stderr` directly back to the model as a hard block) and runs fast file-scoped checks after edits.\n\n```javascript\n#!/usr/bin/env node\n// scripts/agent-hook-guard.mjs — Wire into PreToolUse (Edit|Write|MultiEdit) & PostToolUse\nimport { execFileSync } from \"node:child_process\";\nimport fs from \"node:fs\";\nimport path from \"node:path\";\n\nconst event = JSON.parse(fs.readFileSync(0, \"utf8\"));\nconst hookName = event.hook_event_name ?? \"\";\nconst filePath = event.tool_input?.file_path ?? event.tool_input?.path ?? \"\";\nconst relPath = filePath ? path.relative(process.cwd(), path.resolve(filePath)) : \"\";\n\nconst PROTECTED_PATTERNS = [\n  /^\\.env($|\\.(?!example$))/,\n  /^private\\//,\n  /\\.pem$|\\.key$/,\n  /^drizzle\\/migrations\\/.*_applied\\.sql$/,\n];\n\nif (hookName === \"PreToolUse\" && relPath) {\n  if ( relPath.startsWith(\"..\") || PROTECTED_PATTERNS.some((re) => re.test(relPath)) ) {\n    process.stderr.write(\n      `BLOCKED BY HOOK: \"${relPath}\" is protected. Edit .env.example or create a new migration instead.\\n`,\n    );\n    process.exit(2);\n  }\n}\n\nif (hookName === \"PostToolUse\" && /\\.(ts|tsx)$/.test(relPath) && fs.existsSync(relPath)) {\n  try {\n    execFileSync(\"npx\", [\"tsc\", \"--noEmit\", \"--pretty\", \"false\"], {\n      stdio: [\"ignore\", \"pipe\", \"pipe\"],\n      timeout: 25_000,\n    });\n  } catch (err) {\n    const out = Buffer.concat([err.stdout ?? Buffer.alloc(0), err.stderr ?? Buffer.alloc(0)])\n      .toString(\"utf8\")\n      .split(\"\\n\")\n      .slice(0, 25)\n      .join(\"\\n\");\n    process.stderr.write(`TYPECHECK FAILED after editing ${relPath}:\\n${out}\\n`);\n    process.exit(2);\n  }\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER** allow root `CLAUDE.md` to exceed `16,384` bytes (`16 KB`) — extract domain playbooks into `.agents/skills/<slug>/SKILL.md` or `docs/` indexed via `docs/00-index.md`.\n2. **NEVER** maintain duplicate hand-edited `CLAUDE.md`, `AGENTS.md`, and `GEMINI.md` files; keep one canonical file and symlink the aliases.\n3. **NEVER** run parallel coding agents inside the same git working directory; isolate every concurrent feature or subagent batch in its own `git worktree` with isolated dev ports.\n4. **NEVER** rely solely on prose instructions for secret protection, locked migrations, or type safety when a deterministic `PreToolUse` / `PostToolUse` hook (`exit 2`) can enforce the invariant automatically.\n5. **NEVER** instruct agents to load every file in `docs/` at session startup; enforce on-demand progressive loading matched strictly to the active task scope.\n\n## Verification Gate\n- Run `wc -c CLAUDE.md` and confirm byte count is `< 16384`, and `readlink AGENTS.md` resolves cleanly to `CLAUDE.md`.\n- Pipe a simulated `PreToolUse` payload targeting `.env.production` into `node scripts/agent-hook-guard.mjs` and assert exit code `2` with a clear `stderr` remediation message.\n- Verify every path listed in `docs/00-index.md` and `.agents/skills/*/SKILL.md` resolves to an existing file on disk (`0` broken links).\n- Spawn a test worktree via `scripts/agent-worktree.sh` and confirm clean isolation (`git worktree list`) and cleanup (`git worktree remove`).\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

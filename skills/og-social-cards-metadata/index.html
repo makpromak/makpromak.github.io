@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>High-CTR OpenGraph &amp; Dynamic Social Cards (`1200x630`) — Claude Code, Cursor &amp; Codex Skill (og-social-cards-metadata) | Makary Pro</title>
+  <meta name="description" content="Ship high-CTR 1200x630 OpenGraph and X summary_large_image unfurls across Telegram, Slack, Discord, LinkedIn, and iMessage using absolute HTTPS image URLs, fast cached Edge ImageResponse Satori cards, and bot user-agent verification.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/og-social-cards-metadata/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/og-social-cards-metadata/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="High-CTR OpenGraph &amp; Dynamic Social Cards (`1200x630`) — Production AI Agent Skill">
+  <meta property="og:description" content="Ship high-CTR 1200x630 OpenGraph and X summary_large_image unfurls across Telegram, Slack, Discord, LinkedIn, and iMessage using absolute HTTPS image URLs, fast cached Edge ImageResponse Satori cards, and bot user-agent verification.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/og-social-cards-metadata/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/og-social-cards-metadata/#skill","name":"High-CTR OpenGraph & Dynamic Social Cards (`1200x630`) (og-social-cards-metadata)","description":"Ship high-CTR 1200x630 OpenGraph and X summary_large_image unfurls across Telegram, Slack, Discord, LinkedIn, and iMessage using absolute HTTPS image URLs, fast cached Edge ImageResponse Satori cards, and bot user-agent verification.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/og-social-cards-metadata/","license":"https://opensource.org/licenses/MIT","keywords":"opengraph, social-cards, twitter-cards, satori, imageresponse, seo-metadata, telegram-preview","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"GEO (AI Search), Technical SEO & Conversion","item":"https://makpromak.github.io/?cat=04-seo-geo-growth"},{"@type":"ListItem","position":3,"name":"High-CTR OpenGraph & Dynamic Social Cards (`1200x630`)","item":"https://makpromak.github.io/skills/og-social-cards-metadata/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">04-seo-geo-growth · v1.0.0 · ~2053 tokens</div>
+      <h1 id="high-ctr-opengraph-dynamic-social-cards-1200x630">High-CTR OpenGraph &amp; Dynamic Social Cards (<code>1200x630</code>)</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<ul>
+<li>Configuring link previews (unfurls) for websites, blog posts, changelogs, docs, or user-shared artifacts across X/Twitter, Telegram, Slack, Discord, LinkedIn, WhatsApp, and iMessage.</li>
+<li>Building dynamic <code>1200x630</code> social card generators using <code>next/og</code> (<code>ImageResponse</code> / Satori).</li>
+<li>Debugging blank, cropped, broken, or stale social previews when pasting links into chat apps.</li>
+</ul>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ul>
+<li><strong>Relative <code>/og.png</code> URLs:</strong> LLMs often output <code>&lt;meta property=&quot;og:image&quot; content=&quot;/og.png&quot; /&gt;</code> or leave <code>metadataBase</code> unset (defaulting to <code>http://localhost:3000</code> during build). X, Telegram, Slack, and LinkedIn crawlers strictly require absolute <code>https://</code> image URLs and silently drop relative paths.</li>
+<li><strong>Unsupported CSS inside <code>ImageResponse</code> (Satori):</strong> Models write CSS Grid (<code>display: 'grid'</code>), Tailwind responsive breakpoints, or multi-child <code>&lt;div&gt;</code> blocks without explicit <code>display: 'flex'</code>, crashing Satori at runtime with a <code>500</code> error that turns every shared link blank.</li>
+<li><strong>Uncached, oversized (<code>&gt;1MB</code>), slow (<code>&gt;2.5s</code>) dynamic OG routes:</strong> Unfurl bots enforce aggressive <code>2–3s</code> timeouts, and WhatsApp ignores images larger than <code>~300–600KB</code>. Fetching live uncached DB rows + full 2MB CJK fonts on every bot hit causes intermittent empty cards.</li>
+<li><strong>Tiny illegible typography:</strong> Reusing desktop webpage screenshots with <code>18px</code> font renders completely unreadable inside a <code>320px</code>-wide mobile Telegram or Slack chat bubble.</li>
+</ul>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-lossless-absolute-https-opengraph-x-summary-large-image-metadata-helper">1. Lossless Absolute HTTPS OpenGraph + X <code>summary_large_image</code> Metadata Helper</h3>
+<p>Centralize <code>metadataBase</code> and emit complete <code>og:image</code>, <code>og:image:width</code>, <code>og:image:height</code>, <code>og:image:alt</code>, <code>og:image:type</code>, and <code>twitter:card</code> tags guaranteed to resolve to absolute <code>https://</code> URLs.</p>
+<div class="code-card"><div class="code-head"><span>ts</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-ts">// src/lib/seo/social-metadata.ts
+import type { Metadata } from 'next';
+
+const PUBLIC_ORIGIN = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://acme.dev';
+
+export function buildSocialMetadata(opts: {
+  path: string;
+  title: string;
+  description: string;
+  eyebrow?: string;
+}): Metadata {
+  const pageUrl = new URL(opts.path, PUBLIC_ORIGIN).toString();
+  const ogUrl = new URL('/api/og', PUBLIC_ORIGIN);
+  ogUrl.searchParams.set('title', opts.title.slice(0, 90));
+  if (opts.eyebrow) ogUrl.searchParams.set('eyebrow', opts.eyebrow.slice(0, 36));
+
+  const absoluteImageUrl = ogUrl.toString(); // Strictly https://... — never relative!
+
+  return {
+    metadataBase: new URL(PUBLIC_ORIGIN),
+    title: opts.title,
+    description: opts.description,
+    openGraph: {
+      type: 'website',
+      url: pageUrl,
+      siteName: 'Acme Platform',
+      title: opts.title,
+      description: opts.description,
+      images: [
+        {
+          url: absoluteImageUrl,
+          secureUrl: absoluteImageUrl,
+          width: 1200,
+          height: 630,
+          alt: `${opts.title} — Acme Platform`,
+          type: 'image/png',
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      site: '@acmedev',
+      title: opts.title,
+      description: opts.description,
+      images: [absoluteImageUrl],
+    },
+  };
+}</code></pre></div>
+<h3 id="2-satori-safe-edge-cached-1200x630-dynamic-imageresponse-route-400ms">2. Satori-Safe, Edge-Cached <code>1200x630</code> Dynamic <code>ImageResponse</code> Route (<code>&lt;400ms</code>)</h3>
+<p>Use explicit <code>display: 'flex'</code> on every container with <code>&gt;1</code> child, enforce a <code>64px</code> safe inset against platform corner rounding, size headlines at <code>56–68px</code> for mobile readability, and attach immutable CDN <code>Cache-Control</code> headers.</p>
+<div class="code-card"><div class="code-head"><span>tsx</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-tsx">// app/api/og/route.tsx
+import { ImageResponse } from 'next/og';
+import type { NextRequest } from 'next/server';
+
+export const runtime = 'edge';
+
+const fontSemiBoldPromise = fetch(
+  new URL('./Geist-SemiBold-Latin.ttf', import.meta.url),
+).then((res) =&gt; res.arrayBuffer());
+
+export async function GET(req: NextRequest) {
+  const { searchParams } = new URL(req.url);
+  const title = (searchParams.get('title') ?? 'Production AI Agent Guardrails').slice(0, 90);
+  const eyebrow = (searchParams.get('eyebrow') ?? 'OPEN SOURCE · v1.0').slice(0, 36);
+  const fontData = await fontSemiBoldPromise;
+
+  return new ImageResponse(
+    (
+      &lt;div
+        style={{
+          width: '1200px',
+          height: '630px',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          padding: '64px 72px',
+          backgroundColor: '#0f1115',
+          color: '#f4f5f8',
+          border: '1px solid #262a33',
+          fontFamily: 'Geist',
+        }}
+      &gt;
+        &lt;div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}&gt;
+          &lt;span style={{ fontSize: '22px', letterSpacing: '0.12em', textTransform: 'uppercase', color: '#97dbd1' }}&gt;
+            {eyebrow}
+          &lt;/span&gt;
+          &lt;span style={{ fontSize: '24px', color: '#8b92a2' }}&gt;acme.dev&lt;/span&gt;
+        &lt;/div&gt;
+
+        &lt;div style={{ display: 'flex', flexDirection: 'column', maxWidth: '980px' }}&gt;
+          &lt;div style={{ fontSize: title.length &gt; 55 ? '54px' : '66px', lineHeight: 1.12, letterSpacing: '-0.03em', fontWeight: 600 }}&gt;
+            {title}
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid #262a33', paddingTop: '24px', fontSize: '24px', color: '#a3aab8' }}&gt;
+          &lt;span&gt;Zero-waterfall Next.js · Postgres · GEO&lt;/span&gt;
+          &lt;span style={{ color: '#f4f5f8' }}&gt;MIT License →&lt;/span&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    ),
+    {
+      width: 1200,
+      height: 630,
+      fonts: [{ name: 'Geist', data: fontData, style: 'normal', weight: 600 }],
+      headers: {
+        'Cache-Control': 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400',
+      },
+    },
+  );
+}</code></pre></div>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ol>
+<li><strong>NEVER emit relative <code>og:image</code> or <code>twitter:image</code> paths (<code>/og.png</code>) or allow <code>http://localhost</code> to leak into production <code>metadataBase</code></strong>; every social image URL must be an absolute <code>https://</code> URI.</li>
+<li><strong>NEVER use <code>display: 'grid'</code> or multi-child <code>&lt;div&gt;</code> elements without <code>display: 'flex'</code> inside <code>ImageResponse</code> (Satori)</strong>, and never pass <code>.woff2</code> files to Satori (<code>ImageResponse</code> requires <code>.ttf</code>, <code>.otf</code>, or <code>.woff</code>).</li>
+<li><strong>NEVER serve OG images behind authentication cookies, bot-challenge WAF rules, or slow (<code>&gt;1.5s</code>) uncached endpoints</strong>, and keep payload size <code>&lt; 300KB</code> so WhatsApp and mobile unfurlers never drop the preview.</li>
+<li><strong>NEVER set card headline text smaller than <code>48px</code> on a <code>1200x630</code> canvas</strong> or place critical text within <code>48px</code> of outer edges where chat apps crop or overlay badges.</li>
+</ol>
+<h2 id="verification-gate">Verification Gate</h2>
+<ol>
+<li>Emulate real unfurl crawlers against the HTML page:</li>
+</ol>
+<p><code>curl -s -A &quot;Twitterbot/1.0&quot; https://localhost:3000/ | rg 'og:image|twitter:card|twitter:image'</code></p>
+<p>and verify <code>twitter:card</code> is <code>summary_large_image</code> and <code>og:image</code> begins with <code>https://</code>.</p>
+<ol>
+<li>Fetch the resolved <code>og:image</code> URL directly with <code>curl -sI -A &quot;TelegramBot (like TwitterBot)&quot; &quot;&lt;og_image_url&gt;&quot;</code> and confirm <code>HTTP 200</code>, <code>content-type: image/png</code>, <code>content-length &lt; 307200</code>, <code>Cache-Control: public</code>, and TTFB <code>&lt; 500ms</code>.</li>
+</ol>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/og-social-cards-metadata/SKILL.md">/skills/og-social-cards-metadata/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/04-seo-geo-growth/og-social-cards-metadata/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">opengraph</span><span class="tag">social-cards</span><span class="tag">twitter-cards</span><span class="tag">satori</span><span class="tag">imageresponse</span><span class="tag">seo-metadata</span><span class="tag">telegram-preview</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">app/**/opengraph-image.*</span><span class="tag">app/api/og/**/route.tsx</span><span class="tag">app/**/layout.tsx</span><span class="tag">app/**/page.tsx</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in GEO &amp; SEO</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/core-web-vitals-lcp-inp/">Core Web Vitals Engineering (`LCP &lt; 1.8s`, `INP &lt; 100ms`, `CLS &lt; 0.02`)</a></li><li style="margin-bottom:6px;"><a href="/skills/geo-llms-txt-ai-search/">Generative Engine Optimization (GEO) &amp; `llms.txt` Architecture</a></li><li style="margin-bottom:6px;"><a href="/skills/high-converting-saas-landing/">High-Converting SaaS &amp; Developer Tool Landing Page Engineering</a></li><li style="margin-bottom:6px;"><a href="/skills/technical-seo-jsonld-schema/">Technical SEO &amp; Unified `@graph` JSON-LD Schema</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- og-social-cards-metadata","rawSkill":"---\nname: \"og-social-cards-metadata\"\ndescription: \"Ship high-CTR 1200x630 OpenGraph and X summary_large_image unfurls across Telegram, Slack, Discord, LinkedIn, and iMessage using absolute HTTPS image URLs, fast cached Edge ImageResponse Satori cards, and bot user-agent verification.\"\nversion: \"1.0.0\"\ncategory: \"04-seo-geo-growth\"\ntags: [\"opengraph\", \"social-cards\", \"twitter-cards\", \"satori\", \"imageresponse\", \"seo-metadata\", \"telegram-preview\"]\nglobs: [\"app/**/opengraph-image.*\", \"app/api/og/**/route.tsx\", \"app/**/layout.tsx\", \"app/**/page.tsx\"]\n---\n\n# High-CTR OpenGraph & Dynamic Social Cards (`1200x630`)\n\n## When to Activate\n- Configuring link previews (unfurls) for websites, blog posts, changelogs, docs, or user-shared artifacts across X/Twitter, Telegram, Slack, Discord, LinkedIn, WhatsApp, and iMessage.\n- Building dynamic `1200x630` social card generators using `next/og` (`ImageResponse` / Satori).\n- Debugging blank, cropped, broken, or stale social previews when pasting links into chat apps.\n\n## Why Default LLM Output Fails\n- **Relative `/og.png` URLs:** LLMs often output `<meta property=\"og:image\" content=\"/og.png\" />` or leave `metadataBase` unset (defaulting to `http://localhost:3000` during build). X, Telegram, Slack, and LinkedIn crawlers strictly require absolute `https://` image URLs and silently drop relative paths.\n- **Unsupported CSS inside `ImageResponse` (Satori):** Models write CSS Grid (`display: 'grid'`), Tailwind responsive breakpoints, or multi-child `<div>` blocks without explicit `display: 'flex'`, crashing Satori at runtime with a `500` error that turns every shared link blank.\n- **Uncached, oversized (`>1MB`), slow (`>2.5s`) dynamic OG routes:** Unfurl bots enforce aggressive `2–3s` timeouts, and WhatsApp ignores images larger than `~300–600KB`. Fetching live uncached DB rows + full 2MB CJK fonts on every bot hit causes intermittent empty cards.\n- **Tiny illegible typography:** Reusing desktop webpage screenshots with `18px` font renders completely unreadable inside a `320px`-wide mobile Telegram or Slack chat bubble.\n\n## Production Patterns\n\n### 1. Lossless Absolute HTTPS OpenGraph + X `summary_large_image` Metadata Helper\nCentralize `metadataBase` and emit complete `og:image`, `og:image:width`, `og:image:height`, `og:image:alt`, `og:image:type`, and `twitter:card` tags guaranteed to resolve to absolute `https://` URLs.\n\n```ts\n// src/lib/seo/social-metadata.ts\nimport type { Metadata } from 'next';\n\nconst PUBLIC_ORIGIN = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://acme.dev';\n\nexport function buildSocialMetadata(opts: {\n  path: string;\n  title: string;\n  description: string;\n  eyebrow?: string;\n}): Metadata {\n  const pageUrl = new URL(opts.path, PUBLIC_ORIGIN).toString();\n  const ogUrl = new URL('/api/og', PUBLIC_ORIGIN);\n  ogUrl.searchParams.set('title', opts.title.slice(0, 90));\n  if (opts.eyebrow) ogUrl.searchParams.set('eyebrow', opts.eyebrow.slice(0, 36));\n\n  const absoluteImageUrl = ogUrl.toString(); // Strictly https://... — never relative!\n\n  return {\n    metadataBase: new URL(PUBLIC_ORIGIN),\n    title: opts.title,\n    description: opts.description,\n    openGraph: {\n      type: 'website',\n      url: pageUrl,\n      siteName: 'Acme Platform',\n      title: opts.title,\n      description: opts.description,\n      images: [\n        {\n          url: absoluteImageUrl,\n          secureUrl: absoluteImageUrl,\n          width: 1200,\n          height: 630,\n          alt: `${opts.title} — Acme Platform`,\n          type: 'image/png',\n        },\n      ],\n    },\n    twitter: {\n      card: 'summary_large_image',\n      site: '@acmedev',\n      title: opts.title,\n      description: opts.description,\n      images: [absoluteImageUrl],\n    },\n  };\n}\n```\n\n### 2. Satori-Safe, Edge-Cached `1200x630` Dynamic `ImageResponse` Route (`<400ms`)\nUse explicit `display: 'flex'` on every container with `>1` child, enforce a `64px` safe inset against platform corner rounding, size headlines at `56–68px` for mobile readability, and attach immutable CDN `Cache-Control` headers.\n\n```tsx\n// app/api/og/route.tsx\nimport { ImageResponse } from 'next/og';\nimport type { NextRequest } from 'next/server';\n\nexport const runtime = 'edge';\n\nconst fontSemiBoldPromise = fetch(\n  new URL('./Geist-SemiBold-Latin.ttf', import.meta.url),\n).then((res) => res.arrayBuffer());\n\nexport async function GET(req: NextRequest) {\n  const { searchParams } = new URL(req.url);\n  const title = (searchParams.get('title') ?? 'Production AI Agent Guardrails').slice(0, 90);\n  const eyebrow = (searchParams.get('eyebrow') ?? 'OPEN SOURCE · v1.0').slice(0, 36);\n  const fontData = await fontSemiBoldPromise;\n\n  return new ImageResponse(\n    (\n      <div\n        style={{\n          width: '1200px',\n          height: '630px',\n          display: 'flex',\n          flexDirection: 'column',\n          justifyContent: 'space-between',\n          padding: '64px 72px',\n          backgroundColor: '#0f1115',\n          color: '#f4f5f8',\n          border: '1px solid #262a33',\n          fontFamily: 'Geist',\n        }}\n      >\n        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>\n          <span style={{ fontSize: '22px', letterSpacing: '0.12em', textTransform: 'uppercase', color: '#97dbd1' }}>\n            {eyebrow}\n          <\/span>\n          <span style={{ fontSize: '24px', color: '#8b92a2' }}>acme.dev<\/span>\n        <\/div>\n\n        <div style={{ display: 'flex', flexDirection: 'column', maxWidth: '980px' }}>\n          <div style={{ fontSize: title.length > 55 ? '54px' : '66px', lineHeight: 1.12, letterSpacing: '-0.03em', fontWeight: 600 }}>\n            {title}\n          <\/div>\n        <\/div>\n\n        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid #262a33', paddingTop: '24px', fontSize: '24px', color: '#a3aab8' }}>\n          <span>Zero-waterfall Next.js · Postgres · GEO<\/span>\n          <span style={{ color: '#f4f5f8' }}>MIT License →<\/span>\n        <\/div>\n      <\/div>\n    ),\n    {\n      width: 1200,\n      height: 630,\n      fonts: [{ name: 'Geist', data: fontData, style: 'normal', weight: 600 }],\n      headers: {\n        'Cache-Control': 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400',\n      },\n    },\n  );\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER emit relative `og:image` or `twitter:image` paths (`/og.png`) or allow `http://localhost` to leak into production `metadataBase`**; every social image URL must be an absolute `https://` URI.\n2. **NEVER use `display: 'grid'` or multi-child `<div>` elements without `display: 'flex'` inside `ImageResponse` (Satori)**, and never pass `.woff2` files to Satori (`ImageResponse` requires `.ttf`, `.otf`, or `.woff`).\n3. **NEVER serve OG images behind authentication cookies, bot-challenge WAF rules, or slow (`>1.5s`) uncached endpoints**, and keep payload size `< 300KB` so WhatsApp and mobile unfurlers never drop the preview.\n4. **NEVER set card headline text smaller than `48px` on a `1200x630` canvas** or place critical text within `48px` of outer edges where chat apps crop or overlay badges.\n\n## Verification Gate\n1. Emulate real unfurl crawlers against the HTML page:\n   `curl -s -A \"Twitterbot/1.0\" https://localhost:3000/ | rg 'og:image|twitter:card|twitter:image'`\n   and verify `twitter:card` is `summary_large_image` and `og:image` begins with `https://`.\n2. Fetch the resolved `og:image` URL directly with `curl -sI -A \"TelegramBot (like TwitterBot)\" \"<og_image_url>\"` and confirm `HTTP 200`, `content-type: image/png`, `content-length < 307200`, `Cache-Control: public`, and TTFB `< 500ms`.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Ship high-CTR 1200x630 OpenGraph and X summary_large_image unfurls across Telegram, Slack, Discord, LinkedIn, and iMessage using absolute HTTPS image URLs, fast cached Edge ImageResponse Satori cards, and bot user-agent verification.\"\nglobs: app/**/opengraph-image.*, app/api/og/**/route.tsx, app/**/layout.tsx, app/**/page.tsx\nalwaysApply: false\n---\n\n# High-CTR OpenGraph & Dynamic Social Cards (`1200x630`)\n\n## When to Activate\n- Configuring link previews (unfurls) for websites, blog posts, changelogs, docs, or user-shared artifacts across X/Twitter, Telegram, Slack, Discord, LinkedIn, WhatsApp, and iMessage.\n- Building dynamic `1200x630` social card generators using `next/og` (`ImageResponse` / Satori).\n- Debugging blank, cropped, broken, or stale social previews when pasting links into chat apps.\n\n## Why Default LLM Output Fails\n- **Relative `/og.png` URLs:** LLMs often output `<meta property=\"og:image\" content=\"/og.png\" />` or leave `metadataBase` unset (defaulting to `http://localhost:3000` during build). X, Telegram, Slack, and LinkedIn crawlers strictly require absolute `https://` image URLs and silently drop relative paths.\n- **Unsupported CSS inside `ImageResponse` (Satori):** Models write CSS Grid (`display: 'grid'`), Tailwind responsive breakpoints, or multi-child `<div>` blocks without explicit `display: 'flex'`, crashing Satori at runtime with a `500` error that turns every shared link blank.\n- **Uncached, oversized (`>1MB`), slow (`>2.5s`) dynamic OG routes:** Unfurl bots enforce aggressive `2–3s` timeouts, and WhatsApp ignores images larger than `~300–600KB`. Fetching live uncached DB rows + full 2MB CJK fonts on every bot hit causes intermittent empty cards.\n- **Tiny illegible typography:** Reusing desktop webpage screenshots with `18px` font renders completely unreadable inside a `320px`-wide mobile Telegram or Slack chat bubble.\n\n## Production Patterns\n\n### 1. Lossless Absolute HTTPS OpenGraph + X `summary_large_image` Metadata Helper\nCentralize `metadataBase` and emit complete `og:image`, `og:image:width`, `og:image:height`, `og:image:alt`, `og:image:type`, and `twitter:card` tags guaranteed to resolve to absolute `https://` URLs.\n\n```ts\n// src/lib/seo/social-metadata.ts\nimport type { Metadata } from 'next';\n\nconst PUBLIC_ORIGIN = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://acme.dev';\n\nexport function buildSocialMetadata(opts: {\n  path: string;\n  title: string;\n  description: string;\n  eyebrow?: string;\n}): Metadata {\n  const pageUrl = new URL(opts.path, PUBLIC_ORIGIN).toString();\n  const ogUrl = new URL('/api/og', PUBLIC_ORIGIN);\n  ogUrl.searchParams.set('title', opts.title.slice(0, 90));\n  if (opts.eyebrow) ogUrl.searchParams.set('eyebrow', opts.eyebrow.slice(0, 36));\n\n  const absoluteImageUrl = ogUrl.toString(); // Strictly https://... — never relative!\n\n  return {\n    metadataBase: new URL(PUBLIC_ORIGIN),\n    title: opts.title,\n    description: opts.description,\n    openGraph: {\n      type: 'website',\n      url: pageUrl,\n      siteName: 'Acme Platform',\n      title: opts.title,\n      description: opts.description,\n      images: [\n        {\n          url: absoluteImageUrl,\n          secureUrl: absoluteImageUrl,\n          width: 1200,\n          height: 630,\n          alt: `${opts.title} — Acme Platform`,\n          type: 'image/png',\n        },\n      ],\n    },\n    twitter: {\n      card: 'summary_large_image',\n      site: '@acmedev',\n      title: opts.title,\n      description: opts.description,\n      images: [absoluteImageUrl],\n    },\n  };\n}\n```\n\n### 2. Satori-Safe, Edge-Cached `1200x630` Dynamic `ImageResponse` Route (`<400ms`)\nUse explicit `display: 'flex'` on every container with `>1` child, enforce a `64px` safe inset against platform corner rounding, size headlines at `56–68px` for mobile readability, and attach immutable CDN `Cache-Control` headers.\n\n```tsx\n// app/api/og/route.tsx\nimport { ImageResponse } from 'next/og';\nimport type { NextRequest } from 'next/server';\n\nexport const runtime = 'edge';\n\nconst fontSemiBoldPromise = fetch(\n  new URL('./Geist-SemiBold-Latin.ttf', import.meta.url),\n).then((res) => res.arrayBuffer());\n\nexport async function GET(req: NextRequest) {\n  const { searchParams } = new URL(req.url);\n  const title = (searchParams.get('title') ?? 'Production AI Agent Guardrails').slice(0, 90);\n  const eyebrow = (searchParams.get('eyebrow') ?? 'OPEN SOURCE · v1.0').slice(0, 36);\n  const fontData = await fontSemiBoldPromise;\n\n  return new ImageResponse(\n    (\n      <div\n        style={{\n          width: '1200px',\n          height: '630px',\n          display: 'flex',\n          flexDirection: 'column',\n          justifyContent: 'space-between',\n          padding: '64px 72px',\n          backgroundColor: '#0f1115',\n          color: '#f4f5f8',\n          border: '1px solid #262a33',\n          fontFamily: 'Geist',\n        }}\n      >\n        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>\n          <span style={{ fontSize: '22px', letterSpacing: '0.12em', textTransform: 'uppercase', color: '#97dbd1' }}>\n            {eyebrow}\n          <\/span>\n          <span style={{ fontSize: '24px', color: '#8b92a2' }}>acme.dev<\/span>\n        <\/div>\n\n        <div style={{ display: 'flex', flexDirection: 'column', maxWidth: '980px' }}>\n          <div style={{ fontSize: title.length > 55 ? '54px' : '66px', lineHeight: 1.12, letterSpacing: '-0.03em', fontWeight: 600 }}>\n            {title}\n          <\/div>\n        <\/div>\n\n        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid #262a33', paddingTop: '24px', fontSize: '24px', color: '#a3aab8' }}>\n          <span>Zero-waterfall Next.js · Postgres · GEO<\/span>\n          <span style={{ color: '#f4f5f8' }}>MIT License →<\/span>\n        <\/div>\n      <\/div>\n    ),\n    {\n      width: 1200,\n      height: 630,\n      fonts: [{ name: 'Geist', data: fontData, style: 'normal', weight: 600 }],\n      headers: {\n        'Cache-Control': 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400',\n      },\n    },\n  );\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER emit relative `og:image` or `twitter:image` paths (`/og.png`) or allow `http://localhost` to leak into production `metadataBase`**; every social image URL must be an absolute `https://` URI.\n2. **NEVER use `display: 'grid'` or multi-child `<div>` elements without `display: 'flex'` inside `ImageResponse` (Satori)**, and never pass `.woff2` files to Satori (`ImageResponse` requires `.ttf`, `.otf`, or `.woff`).\n3. **NEVER serve OG images behind authentication cookies, bot-challenge WAF rules, or slow (`>1.5s`) uncached endpoints**, and keep payload size `< 300KB` so WhatsApp and mobile unfurlers never drop the preview.\n4. **NEVER set card headline text smaller than `48px` on a `1200x630` canvas** or place critical text within `48px` of outer edges where chat apps crop or overlay badges.\n\n## Verification Gate\n1. Emulate real unfurl crawlers against the HTML page:\n   `curl -s -A \"Twitterbot/1.0\" https://localhost:3000/ | rg 'og:image|twitter:card|twitter:image'`\n   and verify `twitter:card` is `summary_large_image` and `og:image` begins with `https://`.\n2. Fetch the resolved `og:image` URL directly with `curl -sI -A \"TelegramBot (like TwitterBot)\" \"<og_image_url>\"` and confirm `HTTP 200`, `content-type: image/png`, `content-length < 307200`, `Cache-Control: public`, and TTFB `< 500ms`.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

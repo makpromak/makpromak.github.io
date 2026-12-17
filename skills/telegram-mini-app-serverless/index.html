@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Telegram Mini Apps &amp; Idempotent Serverless Bots — Claude Code, Cursor &amp; Codex Skill (telegram-mini-app-serverless) | Makary Pro</title>
+  <meta name="description" content="Build secure Telegram Mini Apps and idempotent serverless bots with server-side WebAppData HMAC-SHA256 initData validation, auth_date freshness, update_id deduplication, sub-2s ACKs, and Stars ledgers.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/telegram-mini-app-serverless/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/telegram-mini-app-serverless/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Telegram Mini Apps &amp; Idempotent Serverless Bots — Production AI Agent Skill">
+  <meta property="og:description" content="Build secure Telegram Mini Apps and idempotent serverless bots with server-side WebAppData HMAC-SHA256 initData validation, auth_date freshness, update_id deduplication, sub-2s ACKs, and Stars ledgers.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/telegram-mini-app-serverless/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/telegram-mini-app-serverless/#skill","name":"Telegram Mini Apps & Idempotent Serverless Bots (telegram-mini-app-serverless)","description":"Build secure Telegram Mini Apps and idempotent serverless bots with server-side WebAppData HMAC-SHA256 initData validation, auth_date freshness, update_id deduplication, sub-2s ACKs, and Stars ledgers.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/telegram-mini-app-serverless/","license":"https://opensource.org/licenses/MIT","keywords":"telegram-mini-app, tma, telegram-bot, serverless-webhooks, hmac-sha256, telegram-stars","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"RAG, Hybrid Search, Streaming & Telegram Mini Apps","item":"https://makpromak.github.io/?cat=02-rag-voice-telegram"},{"@type":"ListItem","position":3,"name":"Telegram Mini Apps & Idempotent Serverless Bots","item":"https://makpromak.github.io/skills/telegram-mini-app-serverless/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">02-rag-voice-telegram · v1.0.0 · ~2483 tokens</div>
+      <h1 id="telegram-mini-apps-idempotent-serverless-bots">Telegram Mini Apps &amp; Idempotent Serverless Bots</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<p>Activate this skill when building Telegram Mini Apps (TMA / WebApps), serverless Telegram Bot webhook handlers (Next.js Route Handlers, Cloudflare Workers, FastAPI), <code>initData</code> authentication middleware, or Telegram Stars (<code>XTR</code>) digital payment flows.</p>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ul>
+<li><strong>Forged <code>initDataUnsafe</code> auth bypass:</strong> Default tutorials send <code>window.Telegram.WebApp.initDataUnsafe.user.id</code> in JSON POST bodies and trust it on the server, allowing anyone with <code>curl</code> to impersonate any Telegram user ID.</li>
+<li><strong>Reversed HMAC key derivation:</strong> LLMs frequently swap the key and message in Telegram's two-step WebApp signature spec (<code>HMAC_SHA256(key=&quot;WebAppData&quot;, msg=BOT_TOKEN)</code> — <code>&quot;WebAppData&quot;</code> is the <strong>key</strong>, not the message!), use non-constant-time <code>===</code> string comparison, or skip <code>auth_date</code> freshness checks (enabling infinite replay of leaked tokens).</li>
+<li><strong>Webhook retry storms (<code>&gt; 2s</code> synchronous LLM work):</strong> Running slow LLM completions synchronously inside a Telegram webhook delays the HTTP <code>200</code> ACK, triggering Telegram's retry loop and sending duplicate bot messages or double-crediting purchases.</li>
+<li><strong>Broken iOS/Android fullscreen safe areas:</strong> Hardcoding <code>100vh</code> instead of <code>--tg-viewport-stable-height</code> and ignoring <code>--tg-safe-area-inset-*</code> + <code>--tg-content-safe-area-inset-top</code> clips headers behind the Telegram close pill and dynamic island.</li>
+</ul>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-constant-time-initdata-webappdata-hmac-sha256-replay-window-validator">1. Constant-Time <code>initData</code> <code>WebAppData</code> HMAC-SHA256 &amp; Replay-Window Validator</h3>
+<div class="code-card"><div class="code-head"><span>typescript</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-typescript">import crypto from &quot;node:crypto&quot;;
+
+export interface VerifiedTelegramUser {
+  id: number;
+  first_name: string;
+  username?: string;
+  language_code?: string;
+  is_premium?: boolean;
+}
+
+export function verifyTelegramWebAppInitData(
+  rawInitData: string,
+  botToken: string,
+  maxAgeSeconds = 3600,
+  nowUnixSeconds = Math.floor(Date.now() / 1000),
+): { user: VerifiedTelegramUser; authDate: number; queryId: string | null } {
+  if (!rawInitData || !botToken) throw new Error(&quot;Missing rawInitData or botToken.&quot;);
+  const params = new URLSearchParams(rawInitData);
+  const receivedHash = params.get(&quot;hash&quot;);
+  if (!receivedHash || !/^[0-9a-f]{64}$/i.test(receivedHash)) throw new Error(&quot;Missing or malformed initData hash.&quot;);
+
+  const authDate = Number(params.get(&quot;auth_date&quot;));
+  if (!Number.isInteger(authDate) || authDate &lt;= 0) throw new Error(&quot;Invalid auth_date in initData.&quot;);
+  if (nowUnixSeconds - authDate &gt; maxAgeSeconds || authDate - nowUnixSeconds &gt; 60) {
+    throw new Error(&quot;Expired or clock-skewed initData auth_date.&quot;);
+  }
+
+  // Build alphabetically sorted key=value lines excluding ONLY &quot;hash&quot; (keep &quot;signature&quot; for Ed25519 compat).
+  const dataCheckString = [...params.entries()]
+    .filter(([k]) =&gt; k !== &quot;hash&quot;)
+    .sort(([a], [b]) =&gt; (a &lt; b ? -1 : a &gt; b ? 1 : 0))
+    .map(([k, v]) =&gt; `${k}=${v}`)
+    .join(&quot;\n&quot;);
+
+  // CRITICAL SPEC ORDER: HMAC-SHA256 with key = &quot;WebAppData&quot; and message = botToken!
+  const secretKey = crypto.createHmac(&quot;sha256&quot;, &quot;WebAppData&quot;).update(botToken).digest();
+  const computedHash = crypto.createHmac(&quot;sha256&quot;, secretKey).update(dataCheckString).digest();
+  const receivedBuf = Buffer.from(receivedHash, &quot;hex&quot;);
+
+  if (computedHash.length !== receivedBuf.length || !crypto.timingSafeEqual(computedHash, receivedBuf)) {
+    throw new Error(&quot;Telegram initData HMAC signature mismatch.&quot;);
+  }
+
+  const rawUser = params.get(&quot;user&quot;);
+  if (!rawUser) throw new Error(&quot;Verified initData contains no user object.&quot;);
+  const user = JSON.parse(rawUser) as VerifiedTelegramUser;
+  if (typeof user.id !== &quot;number&quot;) throw new Error(&quot;Malformed Telegram user.id.&quot;);
+
+  return { user, authDate, queryId: params.get(&quot;query_id&quot;) };
+}</code></pre></div>
+<h3 id="2-sub-2s-idempotent-webhook-handler-update-id-dedup-telegram-stars-xtr-ledger">2. Sub-2s Idempotent Webhook Handler (<code>update_id</code> Dedup + Telegram Stars <code>XTR</code> Ledger)</h3>
+<p>Verify <code>X-Telegram-Bot-Api-Secret-Token</code> in constant time, deduplicate <code>update_id</code> atomically before executing side effects, answer <code>pre_checkout_query</code> within <code>&lt; 10s</code>, record <code>telegram_payment_charge_id</code> idempotently, and offload slow AI work via edge <code>waitUntil</code> or a durable queue.</p>
+<div class="code-card"><div class="code-head"><span>typescript</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-typescript">import crypto from &quot;node:crypto&quot;;
+
+export interface BotPersistence {
+  /** Atomic INSERT ... ON CONFLICT (update_id) DO NOTHING RETURNING true (or SET NX EX 86400). */
+  claimUpdateIdOnce(updateId: number): Promise&lt;boolean&gt;;
+  /** Atomic unique ledger insert on telegram_payment_charge_id before granting Stars entitlement. */
+  grantStarsPurchaseOnce(chargeId: string, userId: number, payload: string, starsAmount: number): Promise&lt;void&gt;;
+}
+
+export interface ExecutionContextLike {
+  waitUntil(promise: Promise&lt;unknown&gt;): void;
+}
+
+function verifyWebhookSecretHeader(headerVal: string | null, expectedSecret: string): boolean {
+  if (!headerVal || !expectedSecret) return false;
+  const a = Buffer.from(headerVal);
+  const b = Buffer.from(expectedSecret);
+  return a.length === b.length &amp;&amp; crypto.timingSafeEqual(a, b);
+}
+
+export async function handleTelegramWebhook(
+  req: Request,
+  env: { TELEGRAM_BOT_TOKEN: string; TELEGRAM_WEBHOOK_SECRET: string },
+  store: BotPersistence,
+  ctx: ExecutionContextLike,
+  runSlowAiReply: (chatId: number, text: string) =&gt; Promise&lt;void&gt;,
+): Promise&lt;Response&gt; {
+  if (!verifyWebhookSecretHeader(req.headers.get(&quot;X-Telegram-Bot-Api-Secret-Token&quot;), env.TELEGRAM_WEBHOOK_SECRET)) {
+    return new Response(&quot;Unauthorized webhook secret&quot;, { status: 401 });
+  }
+
+  const update = await req.json();
+  const claimed = await store.claimUpdateIdOnce(Number(update.update_id));
+  if (!claimed) {
+    // Duplicate retry from Telegram — ACK 200 immediately without re-running side effects!
+    return Response.json({ ok: true, deduplicated: true });
+  }
+
+  const tgApi = (method: string, body: unknown) =&gt;
+    fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/${method}`, {
+      method: &quot;POST&quot;,
+      headers: { &quot;Content-Type&quot;: &quot;application/json&quot; },
+      body: JSON.stringify(body),
+    });
+
+  // Telegram Stars: pre_checkout_query MUST receive answerPreCheckoutQuery within 10 seconds.
+  if (update.pre_checkout_query) {
+    await tgApi(&quot;answerPreCheckoutQuery&quot;, { pre_checkout_query_id: update.pre_checkout_query.id, ok: true });
+    return Response.json({ ok: true });
+  }
+
+  // Telegram Stars: idempotent fulfillment keyed on telegram_payment_charge_id.
+  if (update.message?.successful_payment) {
+    const sp = update.message.successful_payment;
+    await store.grantStarsPurchaseOnce(
+      sp.telegram_payment_charge_id,
+      update.message.from.id,
+      sp.invoice_payload,
+      sp.total_amount,
+    );
+    return Response.json({ ok: true });
+  }
+
+  if (update.message?.text &amp;&amp; update.message?.chat?.id) {
+    // Dispatch slow LLM generation asynchronously and ACK HTTP 200 in &lt;200ms.
+    ctx.waitUntil(runSlowAiReply(update.message.chat.id, update.message.text));
+  }
+
+  return Response.json({ ok: true });
+}</code></pre></div>
+<p>In the Mini App frontend stylesheet, bind layout height and top/bottom clearances to Telegram's runtime CSS variables (<code>height: var(--tg-viewport-stable-height, 100dvh)</code> and <code>padding-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px))</code>) and call <code>Telegram.WebApp.ready()</code> immediately on hydration.</p>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ol>
+<li><strong>NEVER</strong> authenticate Mini App API calls using <code>initDataUnsafe</code> fields — always transmit the raw <code>Telegram.WebApp.initData</code> query string in an <code>Authorization: tma &lt;rawInitData&gt;</code> header and verify HMAC-SHA256 + <code>auth_date</code> server-side.</li>
+<li><strong>NEVER</strong> compute the WebApp secret key with <code>botToken</code> as the HMAC key — the spec strictly requires <code>HMAC_SHA256(key = &quot;WebAppData&quot;, message = botToken)</code> compared via <code>crypto.timingSafeEqual</code>.</li>
+<li><strong>NEVER</strong> accept webhook POSTs without validating <code>X-Telegram-Bot-Api-Secret-Token</code> (configured via <code>setWebhook</code> <code>secret_token</code>) and atomically deduplicating <code>update_id</code>.</li>
+<li><strong>NEVER</strong> block a Telegram webhook HTTP response for <code>&gt; 2,000ms</code> on LLM streaming or external I/O, and never credit a Telegram Stars purchase without uniqueness enforcement on <code>telegram_payment_charge_id</code>.</li>
+<li><strong>NEVER</strong> expose <code>TELEGRAM_BOT_TOKEN</code> to client bundles (<code>NEXT_PUBLIC_<em></code> / <code>VITE_</em></code>) or hardcode <code>100vh</code> without <code>--tg-viewport-stable-height</code> and safe-area insets.</li>
+</ol>
+<h2 id="verification-gate">Verification Gate</h2>
+<ul>
+<li>Unit-test <code>verifyTelegramWebAppInitData</code> against official Telegram test vectors, tampered <code>user.id</code> strings, and stale <code>auth_date</code> (<code>now - 7200</code>), asserting immediate rejection on tampering or expiry.</li>
+<li>Replay the exact same webhook JSON payload (<code>update_id: 9001</code>) twice and verify <code>runSlowAiReply</code> / <code>grantStarsPurchaseOnce</code> executes once while both HTTP calls return <code>200 OK</code> in <code>&lt; 200ms</code>.</li>
+<li>Confirm missing/wrong <code>X-Telegram-Bot-Api-Secret-Token</code> returns <code>401</code> before parsing JSON.</li>
+</ul>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/telegram-mini-app-serverless/SKILL.md">/skills/telegram-mini-app-serverless/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/02-rag-voice-telegram/telegram-mini-app-serverless/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">telegram-mini-app</span><span class="tag">tma</span><span class="tag">telegram-bot</span><span class="tag">serverless-webhooks</span><span class="tag">hmac-sha256</span><span class="tag">telegram-stars</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/telegram/**/*.ts</span><span class="tag">**/tma/**/*.tsx</span><span class="tag">**/tma/**/*.ts</span><span class="tag">**/bot/**/*.ts</span><span class="tag">**/bot/**/*.py</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in RAG, Voice &amp; TG</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/ai-streaming-chat-ui/">Resilient AI Streaming Chat UI &amp; Tool-Call State</a></li><li style="margin-bottom:6px;"><a href="/skills/hybrid-rag-pgvector/">Hybrid pgvector + BM25 RRF Retrieval &amp; Reranking</a></li><li style="margin-bottom:6px;"><a href="/skills/llm-evals-regression-gate/">CI-Gated LLM Evaluation &amp; Regression Harness</a></li><li style="margin-bottom:6px;"><a href="/skills/realtime-voice-webrtc-agent/">Sub-500ms WebRTC &amp; WebSocket Realtime Voice Agents</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- telegram-mini-app-serverless","rawSkill":"---\nname: \"telegram-mini-app-serverless\"\ndescription: \"Build secure Telegram Mini Apps and idempotent serverless bots with server-side WebAppData HMAC-SHA256 initData validation, auth_date freshness, update_id deduplication, sub-2s ACKs, and Stars ledgers.\"\nversion: \"1.0.0\"\ncategory: \"02-rag-voice-telegram\"\ntags: [\"telegram-mini-app\", \"tma\", \"telegram-bot\", \"serverless-webhooks\", \"hmac-sha256\", \"telegram-stars\"]\nglobs: [\"**/telegram/**/*.ts\", \"**/tma/**/*.tsx\", \"**/tma/**/*.ts\", \"**/bot/**/*.ts\", \"**/bot/**/*.py\"]\n---\n\n# Telegram Mini Apps & Idempotent Serverless Bots\n\n## When to Activate\nActivate this skill when building Telegram Mini Apps (TMA / WebApps), serverless Telegram Bot webhook handlers (Next.js Route Handlers, Cloudflare Workers, FastAPI), `initData` authentication middleware, or Telegram Stars (`XTR`) digital payment flows.\n\n## Why Default LLM Output Fails\n- **Forged `initDataUnsafe` auth bypass:** Default tutorials send `window.Telegram.WebApp.initDataUnsafe.user.id` in JSON POST bodies and trust it on the server, allowing anyone with `curl` to impersonate any Telegram user ID.\n- **Reversed HMAC key derivation:** LLMs frequently swap the key and message in Telegram's two-step WebApp signature spec (`HMAC_SHA256(key=\"WebAppData\", msg=BOT_TOKEN)` — `\"WebAppData\"` is the **key**, not the message!), use non-constant-time `===` string comparison, or skip `auth_date` freshness checks (enabling infinite replay of leaked tokens).\n- **Webhook retry storms (`> 2s` synchronous LLM work):** Running slow LLM completions synchronously inside a Telegram webhook delays the HTTP `200` ACK, triggering Telegram's retry loop and sending duplicate bot messages or double-crediting purchases.\n- **Broken iOS/Android fullscreen safe areas:** Hardcoding `100vh` instead of `--tg-viewport-stable-height` and ignoring `--tg-safe-area-inset-*` + `--tg-content-safe-area-inset-top` clips headers behind the Telegram close pill and dynamic island.\n\n## Production Patterns\n\n### 1. Constant-Time `initData` `WebAppData` HMAC-SHA256 & Replay-Window Validator\n```typescript\nimport crypto from \"node:crypto\";\n\nexport interface VerifiedTelegramUser {\n  id: number;\n  first_name: string;\n  username?: string;\n  language_code?: string;\n  is_premium?: boolean;\n}\n\nexport function verifyTelegramWebAppInitData(\n  rawInitData: string,\n  botToken: string,\n  maxAgeSeconds = 3600,\n  nowUnixSeconds = Math.floor(Date.now() / 1000),\n): { user: VerifiedTelegramUser; authDate: number; queryId: string | null } {\n  if (!rawInitData || !botToken) throw new Error(\"Missing rawInitData or botToken.\");\n  const params = new URLSearchParams(rawInitData);\n  const receivedHash = params.get(\"hash\");\n  if (!receivedHash || !/^[0-9a-f]{64}$/i.test(receivedHash)) throw new Error(\"Missing or malformed initData hash.\");\n\n  const authDate = Number(params.get(\"auth_date\"));\n  if (!Number.isInteger(authDate) || authDate <= 0) throw new Error(\"Invalid auth_date in initData.\");\n  if (nowUnixSeconds - authDate > maxAgeSeconds || authDate - nowUnixSeconds > 60) {\n    throw new Error(\"Expired or clock-skewed initData auth_date.\");\n  }\n\n  // Build alphabetically sorted key=value lines excluding ONLY \"hash\" (keep \"signature\" for Ed25519 compat).\n  const dataCheckString = [...params.entries()]\n    .filter(([k]) => k !== \"hash\")\n    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))\n    .map(([k, v]) => `${k}=${v}`)\n    .join(\"\\n\");\n\n  // CRITICAL SPEC ORDER: HMAC-SHA256 with key = \"WebAppData\" and message = botToken!\n  const secretKey = crypto.createHmac(\"sha256\", \"WebAppData\").update(botToken).digest();\n  const computedHash = crypto.createHmac(\"sha256\", secretKey).update(dataCheckString).digest();\n  const receivedBuf = Buffer.from(receivedHash, \"hex\");\n\n  if (computedHash.length !== receivedBuf.length || !crypto.timingSafeEqual(computedHash, receivedBuf)) {\n    throw new Error(\"Telegram initData HMAC signature mismatch.\");\n  }\n\n  const rawUser = params.get(\"user\");\n  if (!rawUser) throw new Error(\"Verified initData contains no user object.\");\n  const user = JSON.parse(rawUser) as VerifiedTelegramUser;\n  if (typeof user.id !== \"number\") throw new Error(\"Malformed Telegram user.id.\");\n\n  return { user, authDate, queryId: params.get(\"query_id\") };\n}\n```\n\n### 2. Sub-2s Idempotent Webhook Handler (`update_id` Dedup + Telegram Stars `XTR` Ledger)\nVerify `X-Telegram-Bot-Api-Secret-Token` in constant time, deduplicate `update_id` atomically before executing side effects, answer `pre_checkout_query` within `< 10s`, record `telegram_payment_charge_id` idempotently, and offload slow AI work via edge `waitUntil` or a durable queue.\n\n```typescript\nimport crypto from \"node:crypto\";\n\nexport interface BotPersistence {\n  /** Atomic INSERT ... ON CONFLICT (update_id) DO NOTHING RETURNING true (or SET NX EX 86400). */\n  claimUpdateIdOnce(updateId: number): Promise<boolean>;\n  /** Atomic unique ledger insert on telegram_payment_charge_id before granting Stars entitlement. */\n  grantStarsPurchaseOnce(chargeId: string, userId: number, payload: string, starsAmount: number): Promise<void>;\n}\n\nexport interface ExecutionContextLike {\n  waitUntil(promise: Promise<unknown>): void;\n}\n\nfunction verifyWebhookSecretHeader(headerVal: string | null, expectedSecret: string): boolean {\n  if (!headerVal || !expectedSecret) return false;\n  const a = Buffer.from(headerVal);\n  const b = Buffer.from(expectedSecret);\n  return a.length === b.length && crypto.timingSafeEqual(a, b);\n}\n\nexport async function handleTelegramWebhook(\n  req: Request,\n  env: { TELEGRAM_BOT_TOKEN: string; TELEGRAM_WEBHOOK_SECRET: string },\n  store: BotPersistence,\n  ctx: ExecutionContextLike,\n  runSlowAiReply: (chatId: number, text: string) => Promise<void>,\n): Promise<Response> {\n  if (!verifyWebhookSecretHeader(req.headers.get(\"X-Telegram-Bot-Api-Secret-Token\"), env.TELEGRAM_WEBHOOK_SECRET)) {\n    return new Response(\"Unauthorized webhook secret\", { status: 401 });\n  }\n\n  const update = await req.json();\n  const claimed = await store.claimUpdateIdOnce(Number(update.update_id));\n  if (!claimed) {\n    // Duplicate retry from Telegram — ACK 200 immediately without re-running side effects!\n    return Response.json({ ok: true, deduplicated: true });\n  }\n\n  const tgApi = (method: string, body: unknown) =>\n    fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/${method}`, {\n      method: \"POST\",\n      headers: { \"Content-Type\": \"application/json\" },\n      body: JSON.stringify(body),\n    });\n\n  // Telegram Stars: pre_checkout_query MUST receive answerPreCheckoutQuery within 10 seconds.\n  if (update.pre_checkout_query) {\n    await tgApi(\"answerPreCheckoutQuery\", { pre_checkout_query_id: update.pre_checkout_query.id, ok: true });\n    return Response.json({ ok: true });\n  }\n\n  // Telegram Stars: idempotent fulfillment keyed on telegram_payment_charge_id.\n  if (update.message?.successful_payment) {\n    const sp = update.message.successful_payment;\n    await store.grantStarsPurchaseOnce(\n      sp.telegram_payment_charge_id,\n      update.message.from.id,\n      sp.invoice_payload,\n      sp.total_amount,\n    );\n    return Response.json({ ok: true });\n  }\n\n  if (update.message?.text && update.message?.chat?.id) {\n    // Dispatch slow LLM generation asynchronously and ACK HTTP 200 in <200ms.\n    ctx.waitUntil(runSlowAiReply(update.message.chat.id, update.message.text));\n  }\n\n  return Response.json({ ok: true });\n}\n```\n\nIn the Mini App frontend stylesheet, bind layout height and top/bottom clearances to Telegram's runtime CSS variables (`height: var(--tg-viewport-stable-height, 100dvh)` and `padding-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px))`) and call `Telegram.WebApp.ready()` immediately on hydration.\n\n## Hard Rules (NEVER)\n1. **NEVER** authenticate Mini App API calls using `initDataUnsafe` fields — always transmit the raw `Telegram.WebApp.initData` query string in an `Authorization: tma <rawInitData>` header and verify HMAC-SHA256 + `auth_date` server-side.\n2. **NEVER** compute the WebApp secret key with `botToken` as the HMAC key — the spec strictly requires `HMAC_SHA256(key = \"WebAppData\", message = botToken)` compared via `crypto.timingSafeEqual`.\n3. **NEVER** accept webhook POSTs without validating `X-Telegram-Bot-Api-Secret-Token` (configured via `setWebhook` `secret_token`) and atomically deduplicating `update_id`.\n4. **NEVER** block a Telegram webhook HTTP response for `> 2,000ms` on LLM streaming or external I/O, and never credit a Telegram Stars purchase without uniqueness enforcement on `telegram_payment_charge_id`.\n5. **NEVER** expose `TELEGRAM_BOT_TOKEN` to client bundles (`NEXT_PUBLIC_*` / `VITE_*`) or hardcode `100vh` without `--tg-viewport-stable-height` and safe-area insets.\n\n## Verification Gate\n- Unit-test `verifyTelegramWebAppInitData` against official Telegram test vectors, tampered `user.id` strings, and stale `auth_date` (`now - 7200`), asserting immediate rejection on tampering or expiry.\n- Replay the exact same webhook JSON payload (`update_id: 9001`) twice and verify `runSlowAiReply` / `grantStarsPurchaseOnce` executes once while both HTTP calls return `200 OK` in `< 200ms`.\n- Confirm missing/wrong `X-Telegram-Bot-Api-Secret-Token` returns `401` before parsing JSON.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Build secure Telegram Mini Apps and idempotent serverless bots with server-side WebAppData HMAC-SHA256 initData validation, auth_date freshness, update_id deduplication, sub-2s ACKs, and Stars ledgers.\"\nglobs: **/telegram/**/*.ts, **/tma/**/*.tsx, **/tma/**/*.ts, **/bot/**/*.ts, **/bot/**/*.py\nalwaysApply: false\n---\n\n# Telegram Mini Apps & Idempotent Serverless Bots\n\n## When to Activate\nActivate this skill when building Telegram Mini Apps (TMA / WebApps), serverless Telegram Bot webhook handlers (Next.js Route Handlers, Cloudflare Workers, FastAPI), `initData` authentication middleware, or Telegram Stars (`XTR`) digital payment flows.\n\n## Why Default LLM Output Fails\n- **Forged `initDataUnsafe` auth bypass:** Default tutorials send `window.Telegram.WebApp.initDataUnsafe.user.id` in JSON POST bodies and trust it on the server, allowing anyone with `curl` to impersonate any Telegram user ID.\n- **Reversed HMAC key derivation:** LLMs frequently swap the key and message in Telegram's two-step WebApp signature spec (`HMAC_SHA256(key=\"WebAppData\", msg=BOT_TOKEN)` — `\"WebAppData\"` is the **key**, not the message!), use non-constant-time `===` string comparison, or skip `auth_date` freshness checks (enabling infinite replay of leaked tokens).\n- **Webhook retry storms (`> 2s` synchronous LLM work):** Running slow LLM completions synchronously inside a Telegram webhook delays the HTTP `200` ACK, triggering Telegram's retry loop and sending duplicate bot messages or double-crediting purchases.\n- **Broken iOS/Android fullscreen safe areas:** Hardcoding `100vh` instead of `--tg-viewport-stable-height` and ignoring `--tg-safe-area-inset-*` + `--tg-content-safe-area-inset-top` clips headers behind the Telegram close pill and dynamic island.\n\n## Production Patterns\n\n### 1. Constant-Time `initData` `WebAppData` HMAC-SHA256 & Replay-Window Validator\n```typescript\nimport crypto from \"node:crypto\";\n\nexport interface VerifiedTelegramUser {\n  id: number;\n  first_name: string;\n  username?: string;\n  language_code?: string;\n  is_premium?: boolean;\n}\n\nexport function verifyTelegramWebAppInitData(\n  rawInitData: string,\n  botToken: string,\n  maxAgeSeconds = 3600,\n  nowUnixSeconds = Math.floor(Date.now() / 1000),\n): { user: VerifiedTelegramUser; authDate: number; queryId: string | null } {\n  if (!rawInitData || !botToken) throw new Error(\"Missing rawInitData or botToken.\");\n  const params = new URLSearchParams(rawInitData);\n  const receivedHash = params.get(\"hash\");\n  if (!receivedHash || !/^[0-9a-f]{64}$/i.test(receivedHash)) throw new Error(\"Missing or malformed initData hash.\");\n\n  const authDate = Number(params.get(\"auth_date\"));\n  if (!Number.isInteger(authDate) || authDate <= 0) throw new Error(\"Invalid auth_date in initData.\");\n  if (nowUnixSeconds - authDate > maxAgeSeconds || authDate - nowUnixSeconds > 60) {\n    throw new Error(\"Expired or clock-skewed initData auth_date.\");\n  }\n\n  // Build alphabetically sorted key=value lines excluding ONLY \"hash\" (keep \"signature\" for Ed25519 compat).\n  const dataCheckString = [...params.entries()]\n    .filter(([k]) => k !== \"hash\")\n    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))\n    .map(([k, v]) => `${k}=${v}`)\n    .join(\"\\n\");\n\n  // CRITICAL SPEC ORDER: HMAC-SHA256 with key = \"WebAppData\" and message = botToken!\n  const secretKey = crypto.createHmac(\"sha256\", \"WebAppData\").update(botToken).digest();\n  const computedHash = crypto.createHmac(\"sha256\", secretKey).update(dataCheckString).digest();\n  const receivedBuf = Buffer.from(receivedHash, \"hex\");\n\n  if (computedHash.length !== receivedBuf.length || !crypto.timingSafeEqual(computedHash, receivedBuf)) {\n    throw new Error(\"Telegram initData HMAC signature mismatch.\");\n  }\n\n  const rawUser = params.get(\"user\");\n  if (!rawUser) throw new Error(\"Verified initData contains no user object.\");\n  const user = JSON.parse(rawUser) as VerifiedTelegramUser;\n  if (typeof user.id !== \"number\") throw new Error(\"Malformed Telegram user.id.\");\n\n  return { user, authDate, queryId: params.get(\"query_id\") };\n}\n```\n\n### 2. Sub-2s Idempotent Webhook Handler (`update_id` Dedup + Telegram Stars `XTR` Ledger)\nVerify `X-Telegram-Bot-Api-Secret-Token` in constant time, deduplicate `update_id` atomically before executing side effects, answer `pre_checkout_query` within `< 10s`, record `telegram_payment_charge_id` idempotently, and offload slow AI work via edge `waitUntil` or a durable queue.\n\n```typescript\nimport crypto from \"node:crypto\";\n\nexport interface BotPersistence {\n  /** Atomic INSERT ... ON CONFLICT (update_id) DO NOTHING RETURNING true (or SET NX EX 86400). */\n  claimUpdateIdOnce(updateId: number): Promise<boolean>;\n  /** Atomic unique ledger insert on telegram_payment_charge_id before granting Stars entitlement. */\n  grantStarsPurchaseOnce(chargeId: string, userId: number, payload: string, starsAmount: number): Promise<void>;\n}\n\nexport interface ExecutionContextLike {\n  waitUntil(promise: Promise<unknown>): void;\n}\n\nfunction verifyWebhookSecretHeader(headerVal: string | null, expectedSecret: string): boolean {\n  if (!headerVal || !expectedSecret) return false;\n  const a = Buffer.from(headerVal);\n  const b = Buffer.from(expectedSecret);\n  return a.length === b.length && crypto.timingSafeEqual(a, b);\n}\n\nexport async function handleTelegramWebhook(\n  req: Request,\n  env: { TELEGRAM_BOT_TOKEN: string; TELEGRAM_WEBHOOK_SECRET: string },\n  store: BotPersistence,\n  ctx: ExecutionContextLike,\n  runSlowAiReply: (chatId: number, text: string) => Promise<void>,\n): Promise<Response> {\n  if (!verifyWebhookSecretHeader(req.headers.get(\"X-Telegram-Bot-Api-Secret-Token\"), env.TELEGRAM_WEBHOOK_SECRET)) {\n    return new Response(\"Unauthorized webhook secret\", { status: 401 });\n  }\n\n  const update = await req.json();\n  const claimed = await store.claimUpdateIdOnce(Number(update.update_id));\n  if (!claimed) {\n    // Duplicate retry from Telegram — ACK 200 immediately without re-running side effects!\n    return Response.json({ ok: true, deduplicated: true });\n  }\n\n  const tgApi = (method: string, body: unknown) =>\n    fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/${method}`, {\n      method: \"POST\",\n      headers: { \"Content-Type\": \"application/json\" },\n      body: JSON.stringify(body),\n    });\n\n  // Telegram Stars: pre_checkout_query MUST receive answerPreCheckoutQuery within 10 seconds.\n  if (update.pre_checkout_query) {\n    await tgApi(\"answerPreCheckoutQuery\", { pre_checkout_query_id: update.pre_checkout_query.id, ok: true });\n    return Response.json({ ok: true });\n  }\n\n  // Telegram Stars: idempotent fulfillment keyed on telegram_payment_charge_id.\n  if (update.message?.successful_payment) {\n    const sp = update.message.successful_payment;\n    await store.grantStarsPurchaseOnce(\n      sp.telegram_payment_charge_id,\n      update.message.from.id,\n      sp.invoice_payload,\n      sp.total_amount,\n    );\n    return Response.json({ ok: true });\n  }\n\n  if (update.message?.text && update.message?.chat?.id) {\n    // Dispatch slow LLM generation asynchronously and ACK HTTP 200 in <200ms.\n    ctx.waitUntil(runSlowAiReply(update.message.chat.id, update.message.text));\n  }\n\n  return Response.json({ ok: true });\n}\n```\n\nIn the Mini App frontend stylesheet, bind layout height and top/bottom clearances to Telegram's runtime CSS variables (`height: var(--tg-viewport-stable-height, 100dvh)` and `padding-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px))`) and call `Telegram.WebApp.ready()` immediately on hydration.\n\n## Hard Rules (NEVER)\n1. **NEVER** authenticate Mini App API calls using `initDataUnsafe` fields — always transmit the raw `Telegram.WebApp.initData` query string in an `Authorization: tma <rawInitData>` header and verify HMAC-SHA256 + `auth_date` server-side.\n2. **NEVER** compute the WebApp secret key with `botToken` as the HMAC key — the spec strictly requires `HMAC_SHA256(key = \"WebAppData\", message = botToken)` compared via `crypto.timingSafeEqual`.\n3. **NEVER** accept webhook POSTs without validating `X-Telegram-Bot-Api-Secret-Token` (configured via `setWebhook` `secret_token`) and atomically deduplicating `update_id`.\n4. **NEVER** block a Telegram webhook HTTP response for `> 2,000ms` on LLM streaming or external I/O, and never credit a Telegram Stars purchase without uniqueness enforcement on `telegram_payment_charge_id`.\n5. **NEVER** expose `TELEGRAM_BOT_TOKEN` to client bundles (`NEXT_PUBLIC_*` / `VITE_*`) or hardcode `100vh` without `--tg-viewport-stable-height` and safe-area insets.\n\n## Verification Gate\n- Unit-test `verifyTelegramWebAppInitData` against official Telegram test vectors, tampered `user.id` strings, and stale `auth_date` (`now - 7200`), asserting immediate rejection on tampering or expiry.\n- Replay the exact same webhook JSON payload (`update_id: 9001`) twice and verify `runSlowAiReply` / `grantStarsPurchaseOnce` executes once while both HTTP calls return `200 OK` in `< 200ms`.\n- Confirm missing/wrong `X-Telegram-Bot-Api-Secret-Token` returns `401` before parsing JSON.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anti-Slop Editorial UI Craft — Claude Code, Cursor &amp; Codex Skill (anti-slop-editorial-ui) | Makary Pro</title>
+  <meta name="description" content="Eliminate generic AI-generated frontend cliches by enforcing editorial typography pairing, asymmetric layout rhythm, tabular-nums data precision, hairline structural grids, and complete 4-state UI coverage (loading, empty, error, populated).">
+  <link rel="canonical" href="https://makpromak.github.io/skills/anti-slop-editorial-ui/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/anti-slop-editorial-ui/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Anti-Slop Editorial UI Craft — Production AI Agent Skill">
+  <meta property="og:description" content="Eliminate generic AI-generated frontend cliches by enforcing editorial typography pairing, asymmetric layout rhythm, tabular-nums data precision, hairline structural grids, and complete 4-state UI coverage (loading, empty, error, populated).">
+  <meta property="og:url" content="https://makpromak.github.io/skills/anti-slop-editorial-ui/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/anti-slop-editorial-ui/#skill","name":"Anti-Slop Editorial UI Craft (anti-slop-editorial-ui)","description":"Eliminate generic AI-generated frontend cliches by enforcing editorial typography pairing, asymmetric layout rhythm, tabular-nums data precision, hairline structural grids, and complete 4-state UI coverage (loading, empty, error, populated).","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/anti-slop-editorial-ui/","license":"https://opensource.org/licenses/MIT","keywords":"ui-design, editorial-ui, anti-slop, typography, empty-states, frontend-craft, ux","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"Next.js 15, React 19, Design Systems & Motion","item":"https://makpromak.github.io/?cat=03-frontend-react-nextjs"},{"@type":"ListItem","position":3,"name":"Anti-Slop Editorial UI Craft","item":"https://makpromak.github.io/skills/anti-slop-editorial-ui/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">03-frontend-react-nextjs · v1.0.0 · ~2491 tokens</div>
+      <h1 id="anti-slop-editorial-ui-craft">Anti-Slop Editorial UI Craft</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<ul>
+<li>Designing or redesigning web apps, SaaS dashboards, developer tools, admin consoles, or marketing interfaces from scratch.</li>
+<li>Reviewing AI-generated UI code that looks unmistakably synthetic (&quot;purple neon glow + 3 centered sparkle icon cards + fake stats&quot;).</li>
+<li>Hardening production views to ensure complete resilience across loading, empty, error, and overflow data states.</li>
+</ul>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ul>
+<li><strong>Statistical average &quot;AI slop&quot; palette &amp; layout:</strong> Left unchecked, LLMs default to <code>from-indigo-500 via-purple-500 to-pink-500</code> gradients, glowing blurred orbs, pill badges with sparkle emojis, centered hero stacks followed by three identical rounded cards, and fabricated vanity metrics (<code>99.99% AI Accuracy</code>, <code>10,000+ Happy Teams</code>).</li>
+<li><strong>Typographic flatness:</strong> Models render headlines, prose, and numeric tables in one uncalibrated system sans weight without tight display tracking, constrained reading measure (<code>60–72ch</code>), or <code>tabular-nums</code> alignment for changing digits.</li>
+<li><strong>Happy-path-only rendering:</strong> Models ship only the populated state with idealized 12-character strings, crashing visually when data is empty, slow, errored, zero-valued, or contains 90-character real customer filenames.</li>
+</ul>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-asymmetric-editorial-header-hairline-structural-grid-zero-neon-clich-s">1. Asymmetric Editorial Header + Hairline Structural Grid (Zero Neon Clichés)</h3>
+<p>Anchor layouts along a crisp left reading axis with high-contrast ink hierarchy, <code>1px</code> structural borders instead of floating drop-shadow cards, and monospace <code>tabular-nums</code> telemetry.</p>
+<div class="code-card"><div class="code-head"><span>tsx</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-tsx">// src/components/ledger/settlement-overview.tsx
+interface SettlementSummary {
+  periodLabel: string;
+  clearedCents: number;
+  pendingCents: number;
+  disputeRateBps: number;
+}
+
+const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+
+export function SettlementOverview({ data }: { data: SettlementSummary }) {
+  return (
+    &lt;section aria-labelledby=&quot;settlement-heading&quot; className=&quot;border-y border-border-subtle bg-surface-raised&quot;&gt;
+      &lt;div className=&quot;mx-auto grid max-w-6xl grid-cols-1 lg:grid-cols-12&quot;&gt;
+        {/* Asymmetric 5/7 split replaces centered symmetric card monotony */}
+        &lt;div className=&quot;border-b border-border-subtle p-6 lg:col-span-5 lg:border-r lg:border-b-0 lg:p-8&quot;&gt;
+          &lt;p className=&quot;font-mono text-xs uppercase tracking-widest text-ink-muted&quot;&gt;
+            Window · {data.periodLabel}
+          &lt;/p&gt;
+          &lt;h2 id=&quot;settlement-heading&quot; className=&quot;mt-2 text-2xl font-semibold tracking-tight text-balance text-ink-primary&quot;&gt;
+            Cleared volume &amp;amp; reserve exposure
+          &lt;/h2&gt;
+          &lt;p className=&quot;mt-3 max-w-[54ch] text-sm leading-relaxed text-pretty text-ink-secondary&quot;&gt;
+            Figures reconcile directly against bank settlement batches at 00:00 UTC without rounding estimates.
+          &lt;/p&gt;
+        &lt;/div&gt;
+
+        &lt;dl className=&quot;grid grid-cols-1 divide-y divide-border-subtle sm:grid-cols-3 sm:divide-x sm:divide-y-0 lg:col-span-7&quot;&gt;
+          &lt;div className=&quot;p-6 lg:p-8&quot;&gt;
+            &lt;dt className=&quot;text-xs font-medium text-ink-secondary&quot;&gt;Cleared net&lt;/dt&gt;
+            &lt;dd className=&quot;mt-2 font-mono text-2xl font-semibold tracking-tight text-ink-primary tabular-nums&quot;&gt;{usd.format(data.clearedCents / 100)}&lt;/dd&gt;
+          &lt;/div&gt;
+          &lt;div className=&quot;p-6 lg:p-8&quot;&gt;
+            &lt;dt className=&quot;text-xs font-medium text-ink-secondary&quot;&gt;In rolling hold&lt;/dt&gt;
+            &lt;dd className=&quot;mt-2 font-mono text-2xl font-semibold tracking-tight text-ink-primary tabular-nums&quot;&gt;{usd.format(data.pendingCents / 100)}&lt;/dd&gt;
+          &lt;/div&gt;
+          &lt;div className=&quot;p-6 lg:p-8&quot;&gt;
+            &lt;dt className=&quot;text-xs font-medium text-ink-secondary&quot;&gt;Dispute ratio&lt;/dt&gt;
+            &lt;dd className=&quot;mt-2 font-mono text-2xl font-semibold tracking-tight text-ink-primary tabular-nums&quot;&gt;{(data.disputeRateBps / 100).toFixed(2)}%&lt;/dd&gt;
+          &lt;/div&gt;
+        &lt;/dl&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+  );
+}</code></pre></div>
+<h3 id="2-mandatory-4-state-view-contract-loading-error-empty-populated">2. Mandatory 4-State View Contract (<code>loading</code> | <code>error</code> | <code>empty</code> | <code>populated</code>)</h3>
+<p>Every asynchronous collection or widget must handle all four operational states with geometry-preserving skeletons and actionable recovery.</p>
+<div class="code-card"><div class="code-head"><span>tsx</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-tsx">// src/components/webhooks/webhook-endpoints-list.tsx
+export interface WebhookEndpoint {
+  id: string;
+  url: string;
+  lastStatus: number | null;
+}
+
+type EndpointsViewState =
+  | { kind: 'loading' }
+  | { kind: 'error'; reason: string; requestId: string; onRetry: () =&gt; void }
+  | { kind: 'populated'; items: WebhookEndpoint[]; onCreate: () =&gt; void };
+
+export function WebhookEndpointsList({ state }: { state: EndpointsViewState }) {
+  // 1. LOADING: Geometry-matched skeleton rows (never a jarring full-page spinner)
+  if (state.kind === 'loading') {
+    return (
+      &lt;div role=&quot;status&quot; aria-label=&quot;Loading webhook endpoints&quot; className=&quot;divide-y divide-border-subtle border border-border-subtle&quot;&gt;
+        {[0, 1, 2].map((row) =&gt; (
+          &lt;div key={row} className=&quot;flex items-center justify-between p-4&quot;&gt;
+            &lt;div className=&quot;h-4 w-64 animate-pulse rounded bg-surface-sunken&quot; /&gt;
+            &lt;div className=&quot;h-4 w-16 animate-pulse rounded bg-surface-sunken&quot; /&gt;
+          &lt;/div&gt;
+        ))}
+      &lt;/div&gt;
+    );
+  }
+
+  // 2. ERROR: Honest failure reason, support request ID, and direct retry button
+  if (state.kind === 'error') {
+    return (
+      &lt;div role=&quot;alert&quot; className=&quot;rounded-card border border-status-danger/40 bg-surface-raised p-6&quot;&gt;
+        &lt;h3 className=&quot;text-sm font-semibold text-ink-primary&quot;&gt;Unable to load webhook endpoints&lt;/h3&gt;
+        &lt;p className=&quot;mt-1 text-sm text-ink-secondary&quot;&gt;{state.reason}&lt;/p&gt;
+        &lt;div className=&quot;mt-4 flex items-center gap-4&quot;&gt;
+          &lt;button type=&quot;button&quot; onClick={state.onRetry} className=&quot;rounded bg-ink-primary px-3 py-1.5 text-xs font-medium text-surface-raised&quot;&gt;
+            Retry request
+          &lt;/button&gt;
+          &lt;span className=&quot;font-mono text-xs text-ink-muted&quot;&gt;ref: {state.requestId}&lt;/span&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    );
+  }
+
+  // 3. EMPTY: Explain what belongs here and offer the exact primary creation trigger
+  if (state.items.length === 0) {
+    return (
+      &lt;div className=&quot;rounded-card border border-dashed border-border-strong bg-surface-sunken/50 p-8 text-left&quot;&gt;
+        &lt;h3 className=&quot;text-sm font-semibold text-ink-primary&quot;&gt;No webhook destinations configured&lt;/h3&gt;
+        &lt;p className=&quot;mt-1 max-w-[52ch] text-sm text-ink-secondary&quot;&gt;
+          Receive signed HTTP POST events whenever invoices settle or subscriptions renew.
+        &lt;/p&gt;
+        &lt;button type=&quot;button&quot; onClick={state.onCreate} className=&quot;mt-4 rounded bg-accent-brand px-3.5 py-2 text-xs font-medium text-accent-brand-ink&quot;&gt;
+          Add HTTPS endpoint
+        &lt;/button&gt;
+      &lt;/div&gt;
+    );
+  }
+
+  // 4. POPULATED: Overflow-safe truncation (`min-w-0 truncate`) for real-world long URLs
+  return (
+    &lt;ul className=&quot;divide-y divide-border-subtle border border-border-subtle bg-surface-raised&quot;&gt;
+      {state.items.map((ep) =&gt; (
+        &lt;li key={ep.id} className=&quot;flex items-center justify-between gap-4 p-4&quot;&gt;
+          &lt;span className=&quot;min-w-0 truncate font-mono text-xs text-ink-primary&quot; title={ep.url}&gt;
+            {ep.url}
+          &lt;/span&gt;
+          &lt;span className=&quot;shrink-0 font-mono text-xs text-ink-secondary tabular-nums&quot;&gt;
+            {ep.lastStatus ? `HTTP ${ep.lastStatus}` : 'Never triggered'}
+          &lt;/span&gt;
+        &lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+  );
+}</code></pre></div>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ol>
+<li><strong>NEVER ship default AI-cliché aesthetics</strong>: unprompted indigo/violet/magenta neon gradients, floating blurred background blobs, decorative sparkle icons, or symmetric 3-equal-card feature rows with vague adjectives.</li>
+<li><strong>NEVER invent fake statistics, fake testimonials, or dummy Latin filler text</strong> (<code>+340% Productivity</code>, <code>Trusted by 50,000+ developers</code>, or synthetic copy); use real domain examples or ask for verified numbers.</li>
+<li><strong>NEVER render numbers, prices, counters, durations, or table columns without <code>tabular-nums</code></strong> (<code>font-variant-numeric: tabular-nums</code>).</li>
+<li><strong>NEVER ship a data-driven component that omits <code>loading</code>, <code>empty</code>, or <code>error</code> states</strong>, or fails horizontally when given a 100-character unspaced string (<code>min-w-0</code> + <code>truncate</code> is mandatory inside flex/grid children).</li>
+<li><strong>NEVER center-align body paragraphs longer than two lines</strong> or allow prose line length to exceed <code>75ch</code>.</li>
+</ol>
+<h2 id="verification-gate">Verification Gate</h2>
+<ol>
+<li>Scan for AI-slop gradient defaults: <code>rg &quot;from-(indigo|purple|violet|fuchsia)-&quot; src/</code> and remove any unrequested neon gradient decoration.</li>
+<li>Verify numeric alignment: inspect every currency, counter, percentage, and timestamp element to confirm <code>tabular-nums</code> is applied.</li>
+<li>Stress-test all 4 states (<code>loading</code>, <code>empty</code>, <code>error</code>, <code>populated</code> with 120-char strings and <code>0</code> values) at <code>375px</code> mobile and <code>1440px</code> desktop widths with zero horizontal scrollbar overflow.</li>
+</ol>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/anti-slop-editorial-ui/SKILL.md">/skills/anti-slop-editorial-ui/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/03-frontend-react-nextjs/anti-slop-editorial-ui/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">ui-design</span><span class="tag">editorial-ui</span><span class="tag">anti-slop</span><span class="tag">typography</span><span class="tag">empty-states</span><span class="tag">frontend-craft</span><span class="tag">ux</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/*.tsx</span><span class="tag">**/*.jsx</span><span class="tag">**/*.css</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in Frontend &amp; UI</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/nextjs-15-app-router/">Next.js 15 App Router Architecture</a></li><li style="margin-bottom:6px;"><a href="/skills/purposeful-ui-motion/">Purposeful 60fps UI Motion &amp; Micro-Interactions</a></li><li style="margin-bottom:6px;"><a href="/skills/react-19-composition-perf/">React 19 Composition &amp; Rendering Performance</a></li><li style="margin-bottom:6px;"><a href="/skills/tailwind-v4-design-tokens/">Tailwind CSS v4 &amp; OKLCH Design Tokens</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- anti-slop-editorial-ui","rawSkill":"---\nname: \"anti-slop-editorial-ui\"\ndescription: \"Eliminate generic AI-generated frontend cliches by enforcing editorial typography pairing, asymmetric layout rhythm, tabular-nums data precision, hairline structural grids, and complete 4-state UI coverage (loading, empty, error, populated).\"\nversion: \"1.0.0\"\ncategory: \"03-frontend-react-nextjs\"\ntags: [\"ui-design\", \"editorial-ui\", \"anti-slop\", \"typography\", \"empty-states\", \"frontend-craft\", \"ux\"]\nglobs: [\"**/*.tsx\", \"**/*.jsx\", \"**/*.css\"]\n---\n\n# Anti-Slop Editorial UI Craft\n\n## When to Activate\n- Designing or redesigning web apps, SaaS dashboards, developer tools, admin consoles, or marketing interfaces from scratch.\n- Reviewing AI-generated UI code that looks unmistakably synthetic (\"purple neon glow + 3 centered sparkle icon cards + fake stats\").\n- Hardening production views to ensure complete resilience across loading, empty, error, and overflow data states.\n\n## Why Default LLM Output Fails\n- **Statistical average \"AI slop\" palette & layout:** Left unchecked, LLMs default to `from-indigo-500 via-purple-500 to-pink-500` gradients, glowing blurred orbs, pill badges with sparkle emojis, centered hero stacks followed by three identical rounded cards, and fabricated vanity metrics (`99.99% AI Accuracy`, `10,000+ Happy Teams`).\n- **Typographic flatness:** Models render headlines, prose, and numeric tables in one uncalibrated system sans weight without tight display tracking, constrained reading measure (`60–72ch`), or `tabular-nums` alignment for changing digits.\n- **Happy-path-only rendering:** Models ship only the populated state with idealized 12-character strings, crashing visually when data is empty, slow, errored, zero-valued, or contains 90-character real customer filenames.\n\n## Production Patterns\n\n### 1. Asymmetric Editorial Header + Hairline Structural Grid (Zero Neon Clichés)\nAnchor layouts along a crisp left reading axis with high-contrast ink hierarchy, `1px` structural borders instead of floating drop-shadow cards, and monospace `tabular-nums` telemetry.\n\n```tsx\n// src/components/ledger/settlement-overview.tsx\ninterface SettlementSummary {\n  periodLabel: string;\n  clearedCents: number;\n  pendingCents: number;\n  disputeRateBps: number;\n}\n\nconst usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });\n\nexport function SettlementOverview({ data }: { data: SettlementSummary }) {\n  return (\n    <section aria-labelledby=\"settlement-heading\" className=\"border-y border-border-subtle bg-surface-raised\">\n      <div className=\"mx-auto grid max-w-6xl grid-cols-1 lg:grid-cols-12\">\n        {/* Asymmetric 5/7 split replaces centered symmetric card monotony */}\n        <div className=\"border-b border-border-subtle p-6 lg:col-span-5 lg:border-r lg:border-b-0 lg:p-8\">\n          <p className=\"font-mono text-xs uppercase tracking-widest text-ink-muted\">\n            Window · {data.periodLabel}\n          <\/p>\n          <h2 id=\"settlement-heading\" className=\"mt-2 text-2xl font-semibold tracking-tight text-balance text-ink-primary\">\n            Cleared volume &amp; reserve exposure\n          <\/h2>\n          <p className=\"mt-3 max-w-[54ch] text-sm leading-relaxed text-pretty text-ink-secondary\">\n            Figures reconcile directly against bank settlement batches at 00:00 UTC without rounding estimates.\n          <\/p>\n        <\/div>\n\n        <dl className=\"grid grid-cols-1 divide-y divide-border-subtle sm:grid-cols-3 sm:divide-x sm:divide-y-0 lg:col-span-7\">\n          <div className=\"p-6 lg:p-8\">\n            <dt className=\"text-xs font-medium text-ink-secondary\">Cleared net<\/dt>\n            <dd className=\"mt-2 font-mono text-2xl font-semibold tracking-tight text-ink-primary tabular-nums\">{usd.format(data.clearedCents / 100)}<\/dd>\n          <\/div>\n          <div className=\"p-6 lg:p-8\">\n            <dt className=\"text-xs font-medium text-ink-secondary\">In rolling hold<\/dt>\n            <dd className=\"mt-2 font-mono text-2xl font-semibold tracking-tight text-ink-primary tabular-nums\">{usd.format(data.pendingCents / 100)}<\/dd>\n          <\/div>\n          <div className=\"p-6 lg:p-8\">\n            <dt className=\"text-xs font-medium text-ink-secondary\">Dispute ratio<\/dt>\n            <dd className=\"mt-2 font-mono text-2xl font-semibold tracking-tight text-ink-primary tabular-nums\">{(data.disputeRateBps / 100).toFixed(2)}%<\/dd>\n          <\/div>\n        <\/dl>\n      <\/div>\n    <\/section>\n  );\n}\n```\n\n### 2. Mandatory 4-State View Contract (`loading` | `error` | `empty` | `populated`)\nEvery asynchronous collection or widget must handle all four operational states with geometry-preserving skeletons and actionable recovery.\n\n```tsx\n// src/components/webhooks/webhook-endpoints-list.tsx\nexport interface WebhookEndpoint {\n  id: string;\n  url: string;\n  lastStatus: number | null;\n}\n\ntype EndpointsViewState =\n  | { kind: 'loading' }\n  | { kind: 'error'; reason: string; requestId: string; onRetry: () => void }\n  | { kind: 'populated'; items: WebhookEndpoint[]; onCreate: () => void };\n\nexport function WebhookEndpointsList({ state }: { state: EndpointsViewState }) {\n  // 1. LOADING: Geometry-matched skeleton rows (never a jarring full-page spinner)\n  if (state.kind === 'loading') {\n    return (\n      <div role=\"status\" aria-label=\"Loading webhook endpoints\" className=\"divide-y divide-border-subtle border border-border-subtle\">\n        {[0, 1, 2].map((row) => (\n          <div key={row} className=\"flex items-center justify-between p-4\">\n            <div className=\"h-4 w-64 animate-pulse rounded bg-surface-sunken\" />\n            <div className=\"h-4 w-16 animate-pulse rounded bg-surface-sunken\" />\n          <\/div>\n        ))}\n      <\/div>\n    );\n  }\n\n  // 2. ERROR: Honest failure reason, support request ID, and direct retry button\n  if (state.kind === 'error') {\n    return (\n      <div role=\"alert\" className=\"rounded-card border border-status-danger/40 bg-surface-raised p-6\">\n        <h3 className=\"text-sm font-semibold text-ink-primary\">Unable to load webhook endpoints<\/h3>\n        <p className=\"mt-1 text-sm text-ink-secondary\">{state.reason}<\/p>\n        <div className=\"mt-4 flex items-center gap-4\">\n          <button type=\"button\" onClick={state.onRetry} className=\"rounded bg-ink-primary px-3 py-1.5 text-xs font-medium text-surface-raised\">\n            Retry request\n          <\/button>\n          <span className=\"font-mono text-xs text-ink-muted\">ref: {state.requestId}<\/span>\n        <\/div>\n      <\/div>\n    );\n  }\n\n  // 3. EMPTY: Explain what belongs here and offer the exact primary creation trigger\n  if (state.items.length === 0) {\n    return (\n      <div className=\"rounded-card border border-dashed border-border-strong bg-surface-sunken/50 p-8 text-left\">\n        <h3 className=\"text-sm font-semibold text-ink-primary\">No webhook destinations configured<\/h3>\n        <p className=\"mt-1 max-w-[52ch] text-sm text-ink-secondary\">\n          Receive signed HTTP POST events whenever invoices settle or subscriptions renew.\n        <\/p>\n        <button type=\"button\" onClick={state.onCreate} className=\"mt-4 rounded bg-accent-brand px-3.5 py-2 text-xs font-medium text-accent-brand-ink\">\n          Add HTTPS endpoint\n        <\/button>\n      <\/div>\n    );\n  }\n\n  // 4. POPULATED: Overflow-safe truncation (`min-w-0 truncate`) for real-world long URLs\n  return (\n    <ul className=\"divide-y divide-border-subtle border border-border-subtle bg-surface-raised\">\n      {state.items.map((ep) => (\n        <li key={ep.id} className=\"flex items-center justify-between gap-4 p-4\">\n          <span className=\"min-w-0 truncate font-mono text-xs text-ink-primary\" title={ep.url}>\n            {ep.url}\n          <\/span>\n          <span className=\"shrink-0 font-mono text-xs text-ink-secondary tabular-nums\">\n            {ep.lastStatus ? `HTTP ${ep.lastStatus}` : 'Never triggered'}\n          <\/span>\n        <\/li>\n      ))}\n    <\/ul>\n  );\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER ship default AI-cliché aesthetics**: unprompted indigo/violet/magenta neon gradients, floating blurred background blobs, decorative sparkle icons, or symmetric 3-equal-card feature rows with vague adjectives.\n2. **NEVER invent fake statistics, fake testimonials, or dummy Latin filler text** (`+340% Productivity`, `Trusted by 50,000+ developers`, or synthetic copy); use real domain examples or ask for verified numbers.\n3. **NEVER render numbers, prices, counters, durations, or table columns without `tabular-nums`** (`font-variant-numeric: tabular-nums`).\n4. **NEVER ship a data-driven component that omits `loading`, `empty`, or `error` states**, or fails horizontally when given a 100-character unspaced string (`min-w-0` + `truncate` is mandatory inside flex/grid children).\n5. **NEVER center-align body paragraphs longer than two lines** or allow prose line length to exceed `75ch`.\n\n## Verification Gate\n1. Scan for AI-slop gradient defaults: `rg \"from-(indigo|purple|violet|fuchsia)-\" src/` and remove any unrequested neon gradient decoration.\n2. Verify numeric alignment: inspect every currency, counter, percentage, and timestamp element to confirm `tabular-nums` is applied.\n3. Stress-test all 4 states (`loading`, `empty`, `error`, `populated` with 120-char strings and `0` values) at `375px` mobile and `1440px` desktop widths with zero horizontal scrollbar overflow.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Eliminate generic AI-generated frontend cliches by enforcing editorial typography pairing, asymmetric layout rhythm, tabular-nums data precision, hairline structural grids, and complete 4-state UI coverage (loading, empty, error, populated).\"\nglobs: **/*.tsx, **/*.jsx, **/*.css\nalwaysApply: false\n---\n\n# Anti-Slop Editorial UI Craft\n\n## When to Activate\n- Designing or redesigning web apps, SaaS dashboards, developer tools, admin consoles, or marketing interfaces from scratch.\n- Reviewing AI-generated UI code that looks unmistakably synthetic (\"purple neon glow + 3 centered sparkle icon cards + fake stats\").\n- Hardening production views to ensure complete resilience across loading, empty, error, and overflow data states.\n\n## Why Default LLM Output Fails\n- **Statistical average \"AI slop\" palette & layout:** Left unchecked, LLMs default to `from-indigo-500 via-purple-500 to-pink-500` gradients, glowing blurred orbs, pill badges with sparkle emojis, centered hero stacks followed by three identical rounded cards, and fabricated vanity metrics (`99.99% AI Accuracy`, `10,000+ Happy Teams`).\n- **Typographic flatness:** Models render headlines, prose, and numeric tables in one uncalibrated system sans weight without tight display tracking, constrained reading measure (`60–72ch`), or `tabular-nums` alignment for changing digits.\n- **Happy-path-only rendering:** Models ship only the populated state with idealized 12-character strings, crashing visually when data is empty, slow, errored, zero-valued, or contains 90-character real customer filenames.\n\n## Production Patterns\n\n### 1. Asymmetric Editorial Header + Hairline Structural Grid (Zero Neon Clichés)\nAnchor layouts along a crisp left reading axis with high-contrast ink hierarchy, `1px` structural borders instead of floating drop-shadow cards, and monospace `tabular-nums` telemetry.\n\n```tsx\n// src/components/ledger/settlement-overview.tsx\ninterface SettlementSummary {\n  periodLabel: string;\n  clearedCents: number;\n  pendingCents: number;\n  disputeRateBps: number;\n}\n\nconst usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });\n\nexport function SettlementOverview({ data }: { data: SettlementSummary }) {\n  return (\n    <section aria-labelledby=\"settlement-heading\" className=\"border-y border-border-subtle bg-surface-raised\">\n      <div className=\"mx-auto grid max-w-6xl grid-cols-1 lg:grid-cols-12\">\n        {/* Asymmetric 5/7 split replaces centered symmetric card monotony */}\n        <div className=\"border-b border-border-subtle p-6 lg:col-span-5 lg:border-r lg:border-b-0 lg:p-8\">\n          <p className=\"font-mono text-xs uppercase tracking-widest text-ink-muted\">\n            Window · {data.periodLabel}\n          <\/p>\n          <h2 id=\"settlement-heading\" className=\"mt-2 text-2xl font-semibold tracking-tight text-balance text-ink-primary\">\n            Cleared volume &amp; reserve exposure\n          <\/h2>\n          <p className=\"mt-3 max-w-[54ch] text-sm leading-relaxed text-pretty text-ink-secondary\">\n            Figures reconcile directly against bank settlement batches at 00:00 UTC without rounding estimates.\n          <\/p>\n        <\/div>\n\n        <dl className=\"grid grid-cols-1 divide-y divide-border-subtle sm:grid-cols-3 sm:divide-x sm:divide-y-0 lg:col-span-7\">\n          <div className=\"p-6 lg:p-8\">\n            <dt className=\"text-xs font-medium text-ink-secondary\">Cleared net<\/dt>\n            <dd className=\"mt-2 font-mono text-2xl font-semibold tracking-tight text-ink-primary tabular-nums\">{usd.format(data.clearedCents / 100)}<\/dd>\n          <\/div>\n          <div className=\"p-6 lg:p-8\">\n            <dt className=\"text-xs font-medium text-ink-secondary\">In rolling hold<\/dt>\n            <dd className=\"mt-2 font-mono text-2xl font-semibold tracking-tight text-ink-primary tabular-nums\">{usd.format(data.pendingCents / 100)}<\/dd>\n          <\/div>\n          <div className=\"p-6 lg:p-8\">\n            <dt className=\"text-xs font-medium text-ink-secondary\">Dispute ratio<\/dt>\n            <dd className=\"mt-2 font-mono text-2xl font-semibold tracking-tight text-ink-primary tabular-nums\">{(data.disputeRateBps / 100).toFixed(2)}%<\/dd>\n          <\/div>\n        <\/dl>\n      <\/div>\n    <\/section>\n  );\n}\n```\n\n### 2. Mandatory 4-State View Contract (`loading` | `error` | `empty` | `populated`)\nEvery asynchronous collection or widget must handle all four operational states with geometry-preserving skeletons and actionable recovery.\n\n```tsx\n// src/components/webhooks/webhook-endpoints-list.tsx\nexport interface WebhookEndpoint {\n  id: string;\n  url: string;\n  lastStatus: number | null;\n}\n\ntype EndpointsViewState =\n  | { kind: 'loading' }\n  | { kind: 'error'; reason: string; requestId: string; onRetry: () => void }\n  | { kind: 'populated'; items: WebhookEndpoint[]; onCreate: () => void };\n\nexport function WebhookEndpointsList({ state }: { state: EndpointsViewState }) {\n  // 1. LOADING: Geometry-matched skeleton rows (never a jarring full-page spinner)\n  if (state.kind === 'loading') {\n    return (\n      <div role=\"status\" aria-label=\"Loading webhook endpoints\" className=\"divide-y divide-border-subtle border border-border-subtle\">\n        {[0, 1, 2].map((row) => (\n          <div key={row} className=\"flex items-center justify-between p-4\">\n            <div className=\"h-4 w-64 animate-pulse rounded bg-surface-sunken\" />\n            <div className=\"h-4 w-16 animate-pulse rounded bg-surface-sunken\" />\n          <\/div>\n        ))}\n      <\/div>\n    );\n  }\n\n  // 2. ERROR: Honest failure reason, support request ID, and direct retry button\n  if (state.kind === 'error') {\n    return (\n      <div role=\"alert\" className=\"rounded-card border border-status-danger/40 bg-surface-raised p-6\">\n        <h3 className=\"text-sm font-semibold text-ink-primary\">Unable to load webhook endpoints<\/h3>\n        <p className=\"mt-1 text-sm text-ink-secondary\">{state.reason}<\/p>\n        <div className=\"mt-4 flex items-center gap-4\">\n          <button type=\"button\" onClick={state.onRetry} className=\"rounded bg-ink-primary px-3 py-1.5 text-xs font-medium text-surface-raised\">\n            Retry request\n          <\/button>\n          <span className=\"font-mono text-xs text-ink-muted\">ref: {state.requestId}<\/span>\n        <\/div>\n      <\/div>\n    );\n  }\n\n  // 3. EMPTY: Explain what belongs here and offer the exact primary creation trigger\n  if (state.items.length === 0) {\n    return (\n      <div className=\"rounded-card border border-dashed border-border-strong bg-surface-sunken/50 p-8 text-left\">\n        <h3 className=\"text-sm font-semibold text-ink-primary\">No webhook destinations configured<\/h3>\n        <p className=\"mt-1 max-w-[52ch] text-sm text-ink-secondary\">\n          Receive signed HTTP POST events whenever invoices settle or subscriptions renew.\n        <\/p>\n        <button type=\"button\" onClick={state.onCreate} className=\"mt-4 rounded bg-accent-brand px-3.5 py-2 text-xs font-medium text-accent-brand-ink\">\n          Add HTTPS endpoint\n        <\/button>\n      <\/div>\n    );\n  }\n\n  // 4. POPULATED: Overflow-safe truncation (`min-w-0 truncate`) for real-world long URLs\n  return (\n    <ul className=\"divide-y divide-border-subtle border border-border-subtle bg-surface-raised\">\n      {state.items.map((ep) => (\n        <li key={ep.id} className=\"flex items-center justify-between gap-4 p-4\">\n          <span className=\"min-w-0 truncate font-mono text-xs text-ink-primary\" title={ep.url}>\n            {ep.url}\n          <\/span>\n          <span className=\"shrink-0 font-mono text-xs text-ink-secondary tabular-nums\">\n            {ep.lastStatus ? `HTTP ${ep.lastStatus}` : 'Never triggered'}\n          <\/span>\n        <\/li>\n      ))}\n    <\/ul>\n  );\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER ship default AI-cliché aesthetics**: unprompted indigo/violet/magenta neon gradients, floating blurred background blobs, decorative sparkle icons, or symmetric 3-equal-card feature rows with vague adjectives.\n2. **NEVER invent fake statistics, fake testimonials, or dummy Latin filler text** (`+340% Productivity`, `Trusted by 50,000+ developers`, or synthetic copy); use real domain examples or ask for verified numbers.\n3. **NEVER render numbers, prices, counters, durations, or table columns without `tabular-nums`** (`font-variant-numeric: tabular-nums`).\n4. **NEVER ship a data-driven component that omits `loading`, `empty`, or `error` states**, or fails horizontally when given a 100-character unspaced string (`min-w-0` + `truncate` is mandatory inside flex/grid children).\n5. **NEVER center-align body paragraphs longer than two lines** or allow prose line length to exceed `75ch`.\n\n## Verification Gate\n1. Scan for AI-slop gradient defaults: `rg \"from-(indigo|purple|violet|fuchsia)-\" src/` and remove any unrequested neon gradient decoration.\n2. Verify numeric alignment: inspect every currency, counter, percentage, and timestamp element to confirm `tabular-nums` is applied.\n3. Stress-test all 4 states (`loading`, `empty`, `error`, `populated` with 120-char strings and `0` values) at `375px` mobile and `1440px` desktop widths with zero horizontal scrollbar overflow.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

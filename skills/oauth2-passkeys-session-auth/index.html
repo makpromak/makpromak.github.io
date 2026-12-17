@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OAuth 2.1 PKCE, WebAuthn Passkeys &amp; Hardened Session Auth — Claude Code, Cursor &amp; Codex Skill (oauth2-passkeys-session-auth) | Makary Pro</title>
+  <meta name="description" content="Implement production WebAuthn Passkeys, OAuth 2.1 PKCE flows, opaque HttpOnly database/Redis sessions, refresh-token family rotation, and Origin CSRF checks with Better Auth or Auth.js. Use when building login, sessions, or token refresh.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/oauth2-passkeys-session-auth/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/oauth2-passkeys-session-auth/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="OAuth 2.1 PKCE, WebAuthn Passkeys &amp; Hardened Session Auth — Production AI Agent Skill">
+  <meta property="og:description" content="Implement production WebAuthn Passkeys, OAuth 2.1 PKCE flows, opaque HttpOnly database/Redis sessions, refresh-token family rotation, and Origin CSRF checks with Better Auth or Auth.js. Use when building login, sessions, or token refresh.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/oauth2-passkeys-session-auth/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/oauth2-passkeys-session-auth/#skill","name":"OAuth 2.1 PKCE, WebAuthn Passkeys & Hardened Session Auth (oauth2-passkeys-session-auth)","description":"Implement production WebAuthn Passkeys, OAuth 2.1 PKCE flows, opaque HttpOnly database/Redis sessions, refresh-token family rotation, and Origin CSRF checks with Better Auth or Auth.js. Use when building login, sessions, or token refresh.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/oauth2-passkeys-session-auth/","license":"https://opensource.org/licenses/MIT","keywords":"authentication, oauth2, pkce, passkeys, webauthn, sessions, csrf","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"Agent Security, Passkeys/OAuth, Stripe & OWASP","item":"https://makpromak.github.io/?cat=06-security-auth-payments"},{"@type":"ListItem","position":3,"name":"OAuth 2.1 PKCE, WebAuthn Passkeys & Hardened Session Auth","item":"https://makpromak.github.io/skills/oauth2-passkeys-session-auth/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">06-security-auth-payments · v1.0.0 · ~2002 tokens</div>
+      <h1 id="oauth-2-1-pkce-webauthn-passkeys-hardened-session-auth">OAuth 2.1 PKCE, WebAuthn Passkeys &amp; Hardened Session Auth</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<ul>
+<li>Implementing user authentication with Better Auth, Auth.js, Lucia-style custom sessions, OAuth 2.1 providers, or WebAuthn Passkeys (<code>@simplewebauthn/server</code>).</li>
+<li>Designing session cookie attributes, sliding session renewals, or mobile/SPA refresh-token rotation.</li>
+<li>Auditing login flows against authorization-code interception, CSRF login fixation, XSS token theft, or replay attacks.</li>
+</ul>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ul>
+<li><strong>Storing JWTs in <code>localStorage</code>:</strong> Default tutorials persist raw <code>access_token</code> and <code>refresh_token</code> strings in <code>localStorage</code>, handing instant full-account takeover to any XSS gadget or compromised third-party script.</li>
+<li><strong>OAuth without <code>S256</code> PKCE + cookie-bound <code>state</code>:</strong> Omitting <code>code_verifier</code> / <code>code_challenge</code> or failing to bind <code>state</code> to the caller's browser cookie enables login CSRF and authorization-code injection.</li>
+<li><strong>Unhashed session tokens in the database:</strong> Storing plaintext session IDs in <code>sessions.token</code> turns a read-only SQL injection or database backup leak into immediate impersonation of every active user; store <code>SHA-256(rawToken)</code> instead.</li>
+<li><strong>Static refresh tokens without reuse revocation:</strong> Issuing non-rotating refresh tokens—or rotating without tracking <code>family_id</code>—lets a stolen refresh token mint new access tokens indefinitely alongside the legitimate user.</li>
+</ul>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-opaque-sha-256-hashed-sessions-in-host-httponly-cookies-strict-origin-csrf-guard">1. Opaque <code>SHA-256</code> Hashed Sessions in <code>__Host-</code> <code>HttpOnly</code> Cookies + Strict <code>Origin</code> CSRF Guard</h3>
+<p>Generate <code>256</code> bits of cryptographic entropy, store only the SHA-256 digest in Postgres/Redis, set <code>__Host-session</code> with <code>HttpOnly; Secure; SameSite=Lax; Path=/</code>, and enforce <code>Origin</code> header matching on all state-changing requests.</p>
+<div class="code-card"><div class="code-head"><span>typescript</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-typescript">import { createHash, randomBytes, timingSafeEqual } from &quot;node:crypto&quot;;
+
+const SESSION_COOKIE = &quot;__Host-app_session&quot;;
+const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 14; // 14 days
+
+export function generateOpaqueToken(): { rawToken: string; tokenHash: string } {
+  const rawToken = randomBytes(32).toString(&quot;base64url&quot;);
+  const tokenHash = createHash(&quot;sha256&quot;).update(rawToken, &quot;utf8&quot;).digest(&quot;hex&quot;);
+  return { rawToken, tokenHash };
+}
+
+export function serializeSessionCookie(rawToken: string, expiresAt: Date): string {
+  return [
+    `${SESSION_COOKIE}=${rawToken}`,
+    &quot;Path=/&quot;,
+    &quot;HttpOnly&quot;,
+    &quot;Secure&quot;,
+    &quot;SameSite=Lax&quot;,
+    `Expires=${expiresAt.toUTCString()}`,
+  ].join(&quot;; &quot;);
+}
+
+export function assertValidCsrfOrigin(req: Request, allowedOrigins: ReadonlySet&lt;string&gt;): void {
+  if (req.method === &quot;GET&quot; || req.method === &quot;HEAD&quot; || req.method === &quot;OPTIONS&quot;) return;
+  const origin = req.headers.get(&quot;origin&quot;);
+  if (!origin || !allowedOrigins.has(origin)) {
+    throw new Response(&quot;Forbidden: Cross-origin state mutation blocked&quot;, { status: 403 });
+  }
+}
+
+export function verifyOAuthState(cookieState: string | null, queryState: string | null): boolean {
+  if (!cookieState || !queryState) return false;
+  const a = Buffer.from(cookieState, &quot;utf8&quot;);
+  const b = Buffer.from(queryState, &quot;utf8&quot;);
+  return a.length === b.length &amp;&amp; timingSafeEqual(a, b);
+}
+
+export function createPkcePair(): { codeVerifier: string; codeChallenge: string } {
+  const codeVerifier = randomBytes(32).toString(&quot;base64url&quot;);
+  const codeChallenge = createHash(&quot;sha256&quot;).update(codeVerifier).digest(&quot;base64url&quot;);
+  return { codeVerifier, codeChallenge };
+}</code></pre></div>
+<h3 id="2-refresh-token-family-rotation-with-automatic-reuse-revocation">2. Refresh-Token Family Rotation with Automatic Reuse Revocation</h3>
+<p>Track every refresh token inside a <code>family_id</code>. When a token is exchanged, mark it <code>consumed_at</code> atomically. If a previously consumed token is ever presented again, revoke the entire <code>family_id</code> immediately.</p>
+<div class="code-card"><div class="code-head"><span>typescript</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-typescript">export interface RefreshTokenRecord {
+  id: string;
+  userId: string;
+  familyId: string;
+  tokenHash: string;
+  consumedAt: Date | null;
+  revokedAt: Date | null;
+  expiresAt: Date;
+}
+
+export async function rotateRefreshToken(
+  rawPresentedToken: string,
+  store: {
+    findByHash: (hash: string) =&gt; Promise&lt;RefreshTokenRecord | null&gt;;
+    consumeAndInsertChild: (parentId: string, child: { familyId: string; userId: string; tokenHash: string; expiresAt: Date }) =&gt; Promise&lt;boolean&gt;;
+    revokeEntireFamily: (familyId: string) =&gt; Promise&lt;void&gt;;
+  }
+): Promise&lt;{ newRawRefreshToken: string; userId: string }&gt; {
+  const presentedHash = createHash(&quot;sha256&quot;).update(rawPresentedToken, &quot;utf8&quot;).digest(&quot;hex&quot;);
+  const record = await store.findByHash(presentedHash);
+
+  if (!record || record.revokedAt || record.expiresAt &lt;= new Date()) {
+    throw new Response(&quot;Invalid or expired refresh token&quot;, { status: 401 });
+  }
+
+  // REUSE DETECTED: Both attacker and victim hold tokens from the same lineage -&gt; nuke family!
+  if (record.consumedAt !== null) {
+    await store.revokeEntireFamily(record.familyId);
+    throw new Response(&quot;Compromised token family revoked&quot;, { status: 401 });
+  }
+
+  const { rawToken, tokenHash } = generateOpaqueToken();
+  const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
+  const rotated = await store.consumeAndInsertChild(record.id, {
+    familyId: record.familyId,
+    userId: record.userId,
+    tokenHash,
+    expiresAt,
+  });
+
+  if (!rotated) {
+    await store.revokeEntireFamily(record.familyId);
+    throw new Response(&quot;Concurrent refresh replay detected&quot;, { status: 401 });
+  }
+
+  return { newRawRefreshToken: rawToken, userId: record.userId };
+}</code></pre></div>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ol>
+<li><strong>NEVER</strong> store session tokens, OAuth access tokens, or refresh tokens in <code>localStorage</code> or <code>sessionStorage</code>; use <code>HttpOnly; Secure; SameSite=Lax</code> cookies (prefer the <code>__Host-</code> cookie prefix).</li>
+<li><strong>NEVER</strong> launch an OAuth 2.0/2.1 authorization redirect without generating both a random cookie-bound <code>state</code> and an <code>S256</code> PKCE <code>code_verifier</code>/<code>code_challenge</code> pair.</li>
+<li><strong>NEVER</strong> store raw unhashed session tokens, refresh tokens, magic-link tokens, or password-reset tokens in the database; always store their <code>SHA-256</code> hash.</li>
+<li><strong>NEVER</strong> accept WebAuthn Passkey assertions without verifying single-use server-stored <code>challenge</code>, exact <code>expectedOrigin</code>, exact <code>expectedRPID</code>, <code>requireUserVerification: true</code>, and updated authenticator <code>counter</code>.</li>
+<li><strong>NEVER</strong> allow cookie-authenticated <code>POST</code>/<code>PUT</code>/<code>PATCH</code>/<code>DELETE</code> routes without strict <code>Origin</code> header validation.</li>
+<li><strong>NEVER</strong> preserve the pre-login session ID after authentication or privilege elevation; always rotate the session token to defeat session fixation.</li>
+</ol>
+<h2 id="verification-gate">Verification Gate</h2>
+<ul>
+<li>Inspect <code>Set-Cookie</code> headers in integration tests: confirm <code>__Host-</code> prefix, <code>HttpOnly</code>, <code>Secure</code>, <code>SameSite=Lax</code>, <code>Path=/</code>, and zero <code>Domain=</code> attribute.</li>
+<li>Replay an already-used refresh token in an automated test and assert the newly minted child token in the same <code>familyId</code> immediately stops working (<code>401</code>).</li>
+<li>Test OAuth callback with mismatched <code>state</code> and missing <code>code_verifier</code>, asserting immediate <code>400</code>/<code>401</code> rejection without token exchange.</li>
+</ul>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/oauth2-passkeys-session-auth/SKILL.md">/skills/oauth2-passkeys-session-auth/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/06-security-auth-payments/oauth2-passkeys-session-auth/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">authentication</span><span class="tag">oauth2</span><span class="tag">pkce</span><span class="tag">passkeys</span><span class="tag">webauthn</span><span class="tag">sessions</span><span class="tag">csrf</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/auth/**/*.ts</span><span class="tag">**/api/auth/**/*.ts</span><span class="tag">**/middleware.ts</span><span class="tag">**/session*.ts</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in Security &amp; Billing</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/ai-agent-mcp-security-audit/">AI Coding Agent &amp; MCP Stack Security Audit</a></li><li style="margin-bottom:6px;"><a href="/skills/owasp-api-rate-limiting/">OWASP API Hardening, Rate Limiting &amp; SSRF Defense</a></li><li style="margin-bottom:6px;"><a href="/skills/secrets-env-supply-chain/">Zero-Leak Secrets, Env Validation &amp; Supply-Chain Hardening</a></li><li style="margin-bottom:6px;"><a href="/skills/stripe-webhooks-idempotent-billing/">Stripe Webhooks &amp; Idempotent Subscription Billing</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- oauth2-passkeys-session-auth","rawSkill":"---\nname: \"oauth2-passkeys-session-auth\"\ndescription: \"Implement production WebAuthn Passkeys, OAuth 2.1 PKCE flows, opaque HttpOnly database/Redis sessions, refresh-token family rotation, and Origin CSRF checks with Better Auth or Auth.js. Use when building login, sessions, or token refresh.\"\nversion: \"1.0.0\"\ncategory: \"06-security-auth-payments\"\ntags: [\"authentication\", \"oauth2\", \"pkce\", \"passkeys\", \"webauthn\", \"sessions\", \"csrf\"]\nglobs: [\"**/auth/**/*.ts\", \"**/api/auth/**/*.ts\", \"**/middleware.ts\", \"**/session*.ts\"]\n---\n\n# OAuth 2.1 PKCE, WebAuthn Passkeys & Hardened Session Auth\n\n## When to Activate\n- Implementing user authentication with Better Auth, Auth.js, Lucia-style custom sessions, OAuth 2.1 providers, or WebAuthn Passkeys (`@simplewebauthn/server`).\n- Designing session cookie attributes, sliding session renewals, or mobile/SPA refresh-token rotation.\n- Auditing login flows against authorization-code interception, CSRF login fixation, XSS token theft, or replay attacks.\n\n## Why Default LLM Output Fails\n- **Storing JWTs in `localStorage`:** Default tutorials persist raw `access_token` and `refresh_token` strings in `localStorage`, handing instant full-account takeover to any XSS gadget or compromised third-party script.\n- **OAuth without `S256` PKCE + cookie-bound `state`:** Omitting `code_verifier` / `code_challenge` or failing to bind `state` to the caller's browser cookie enables login CSRF and authorization-code injection.\n- **Unhashed session tokens in the database:** Storing plaintext session IDs in `sessions.token` turns a read-only SQL injection or database backup leak into immediate impersonation of every active user; store `SHA-256(rawToken)` instead.\n- **Static refresh tokens without reuse revocation:** Issuing non-rotating refresh tokens—or rotating without tracking `family_id`—lets a stolen refresh token mint new access tokens indefinitely alongside the legitimate user.\n\n## Production Patterns\n\n### 1. Opaque `SHA-256` Hashed Sessions in `__Host-` `HttpOnly` Cookies + Strict `Origin` CSRF Guard\nGenerate `256` bits of cryptographic entropy, store only the SHA-256 digest in Postgres/Redis, set `__Host-session` with `HttpOnly; Secure; SameSite=Lax; Path=/`, and enforce `Origin` header matching on all state-changing requests.\n\n```typescript\nimport { createHash, randomBytes, timingSafeEqual } from \"node:crypto\";\n\nconst SESSION_COOKIE = \"__Host-app_session\";\nconst SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 14; // 14 days\n\nexport function generateOpaqueToken(): { rawToken: string; tokenHash: string } {\n  const rawToken = randomBytes(32).toString(\"base64url\");\n  const tokenHash = createHash(\"sha256\").update(rawToken, \"utf8\").digest(\"hex\");\n  return { rawToken, tokenHash };\n}\n\nexport function serializeSessionCookie(rawToken: string, expiresAt: Date): string {\n  return [\n    `${SESSION_COOKIE}=${rawToken}`,\n    \"Path=/\",\n    \"HttpOnly\",\n    \"Secure\",\n    \"SameSite=Lax\",\n    `Expires=${expiresAt.toUTCString()}`,\n  ].join(\"; \");\n}\n\nexport function assertValidCsrfOrigin(req: Request, allowedOrigins: ReadonlySet<string>): void {\n  if (req.method === \"GET\" || req.method === \"HEAD\" || req.method === \"OPTIONS\") return;\n  const origin = req.headers.get(\"origin\");\n  if (!origin || !allowedOrigins.has(origin)) {\n    throw new Response(\"Forbidden: Cross-origin state mutation blocked\", { status: 403 });\n  }\n}\n\nexport function verifyOAuthState(cookieState: string | null, queryState: string | null): boolean {\n  if (!cookieState || !queryState) return false;\n  const a = Buffer.from(cookieState, \"utf8\");\n  const b = Buffer.from(queryState, \"utf8\");\n  return a.length === b.length && timingSafeEqual(a, b);\n}\n\nexport function createPkcePair(): { codeVerifier: string; codeChallenge: string } {\n  const codeVerifier = randomBytes(32).toString(\"base64url\");\n  const codeChallenge = createHash(\"sha256\").update(codeVerifier).digest(\"base64url\");\n  return { codeVerifier, codeChallenge };\n}\n```\n\n### 2. Refresh-Token Family Rotation with Automatic Reuse Revocation\nTrack every refresh token inside a `family_id`. When a token is exchanged, mark it `consumed_at` atomically. If a previously consumed token is ever presented again, revoke the entire `family_id` immediately.\n\n```typescript\nexport interface RefreshTokenRecord {\n  id: string;\n  userId: string;\n  familyId: string;\n  tokenHash: string;\n  consumedAt: Date | null;\n  revokedAt: Date | null;\n  expiresAt: Date;\n}\n\nexport async function rotateRefreshToken(\n  rawPresentedToken: string,\n  store: {\n    findByHash: (hash: string) => Promise<RefreshTokenRecord | null>;\n    consumeAndInsertChild: (parentId: string, child: { familyId: string; userId: string; tokenHash: string; expiresAt: Date }) => Promise<boolean>;\n    revokeEntireFamily: (familyId: string) => Promise<void>;\n  }\n): Promise<{ newRawRefreshToken: string; userId: string }> {\n  const presentedHash = createHash(\"sha256\").update(rawPresentedToken, \"utf8\").digest(\"hex\");\n  const record = await store.findByHash(presentedHash);\n\n  if (!record || record.revokedAt || record.expiresAt <= new Date()) {\n    throw new Response(\"Invalid or expired refresh token\", { status: 401 });\n  }\n\n  // REUSE DETECTED: Both attacker and victim hold tokens from the same lineage -> nuke family!\n  if (record.consumedAt !== null) {\n    await store.revokeEntireFamily(record.familyId);\n    throw new Response(\"Compromised token family revoked\", { status: 401 });\n  }\n\n  const { rawToken, tokenHash } = generateOpaqueToken();\n  const expiresAt = new Date(Date.now() + SESSION_TTL_MS);\n  const rotated = await store.consumeAndInsertChild(record.id, {\n    familyId: record.familyId,\n    userId: record.userId,\n    tokenHash,\n    expiresAt,\n  });\n\n  if (!rotated) {\n    await store.revokeEntireFamily(record.familyId);\n    throw new Response(\"Concurrent refresh replay detected\", { status: 401 });\n  }\n\n  return { newRawRefreshToken: rawToken, userId: record.userId };\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER** store session tokens, OAuth access tokens, or refresh tokens in `localStorage` or `sessionStorage`; use `HttpOnly; Secure; SameSite=Lax` cookies (prefer the `__Host-` cookie prefix).\n2. **NEVER** launch an OAuth 2.0/2.1 authorization redirect without generating both a random cookie-bound `state` and an `S256` PKCE `code_verifier`/`code_challenge` pair.\n3. **NEVER** store raw unhashed session tokens, refresh tokens, magic-link tokens, or password-reset tokens in the database; always store their `SHA-256` hash.\n4. **NEVER** accept WebAuthn Passkey assertions without verifying single-use server-stored `challenge`, exact `expectedOrigin`, exact `expectedRPID`, `requireUserVerification: true`, and updated authenticator `counter`.\n5. **NEVER** allow cookie-authenticated `POST`/`PUT`/`PATCH`/`DELETE` routes without strict `Origin` header validation.\n6. **NEVER** preserve the pre-login session ID after authentication or privilege elevation; always rotate the session token to defeat session fixation.\n\n## Verification Gate\n- Inspect `Set-Cookie` headers in integration tests: confirm `__Host-` prefix, `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, and zero `Domain=` attribute.\n- Replay an already-used refresh token in an automated test and assert the newly minted child token in the same `familyId` immediately stops working (`401`).\n- Test OAuth callback with mismatched `state` and missing `code_verifier`, asserting immediate `400`/`401` rejection without token exchange.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Implement production WebAuthn Passkeys, OAuth 2.1 PKCE flows, opaque HttpOnly database/Redis sessions, refresh-token family rotation, and Origin CSRF checks with Better Auth or Auth.js. Use when building login, sessions, or token refresh.\"\nglobs: **/auth/**/*.ts, **/api/auth/**/*.ts, **/middleware.ts, **/session*.ts\nalwaysApply: false\n---\n\n# OAuth 2.1 PKCE, WebAuthn Passkeys & Hardened Session Auth\n\n## When to Activate\n- Implementing user authentication with Better Auth, Auth.js, Lucia-style custom sessions, OAuth 2.1 providers, or WebAuthn Passkeys (`@simplewebauthn/server`).\n- Designing session cookie attributes, sliding session renewals, or mobile/SPA refresh-token rotation.\n- Auditing login flows against authorization-code interception, CSRF login fixation, XSS token theft, or replay attacks.\n\n## Why Default LLM Output Fails\n- **Storing JWTs in `localStorage`:** Default tutorials persist raw `access_token` and `refresh_token` strings in `localStorage`, handing instant full-account takeover to any XSS gadget or compromised third-party script.\n- **OAuth without `S256` PKCE + cookie-bound `state`:** Omitting `code_verifier` / `code_challenge` or failing to bind `state` to the caller's browser cookie enables login CSRF and authorization-code injection.\n- **Unhashed session tokens in the database:** Storing plaintext session IDs in `sessions.token` turns a read-only SQL injection or database backup leak into immediate impersonation of every active user; store `SHA-256(rawToken)` instead.\n- **Static refresh tokens without reuse revocation:** Issuing non-rotating refresh tokens—or rotating without tracking `family_id`—lets a stolen refresh token mint new access tokens indefinitely alongside the legitimate user.\n\n## Production Patterns\n\n### 1. Opaque `SHA-256` Hashed Sessions in `__Host-` `HttpOnly` Cookies + Strict `Origin` CSRF Guard\nGenerate `256` bits of cryptographic entropy, store only the SHA-256 digest in Postgres/Redis, set `__Host-session` with `HttpOnly; Secure; SameSite=Lax; Path=/`, and enforce `Origin` header matching on all state-changing requests.\n\n```typescript\nimport { createHash, randomBytes, timingSafeEqual } from \"node:crypto\";\n\nconst SESSION_COOKIE = \"__Host-app_session\";\nconst SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 14; // 14 days\n\nexport function generateOpaqueToken(): { rawToken: string; tokenHash: string } {\n  const rawToken = randomBytes(32).toString(\"base64url\");\n  const tokenHash = createHash(\"sha256\").update(rawToken, \"utf8\").digest(\"hex\");\n  return { rawToken, tokenHash };\n}\n\nexport function serializeSessionCookie(rawToken: string, expiresAt: Date): string {\n  return [\n    `${SESSION_COOKIE}=${rawToken}`,\n    \"Path=/\",\n    \"HttpOnly\",\n    \"Secure\",\n    \"SameSite=Lax\",\n    `Expires=${expiresAt.toUTCString()}`,\n  ].join(\"; \");\n}\n\nexport function assertValidCsrfOrigin(req: Request, allowedOrigins: ReadonlySet<string>): void {\n  if (req.method === \"GET\" || req.method === \"HEAD\" || req.method === \"OPTIONS\") return;\n  const origin = req.headers.get(\"origin\");\n  if (!origin || !allowedOrigins.has(origin)) {\n    throw new Response(\"Forbidden: Cross-origin state mutation blocked\", { status: 403 });\n  }\n}\n\nexport function verifyOAuthState(cookieState: string | null, queryState: string | null): boolean {\n  if (!cookieState || !queryState) return false;\n  const a = Buffer.from(cookieState, \"utf8\");\n  const b = Buffer.from(queryState, \"utf8\");\n  return a.length === b.length && timingSafeEqual(a, b);\n}\n\nexport function createPkcePair(): { codeVerifier: string; codeChallenge: string } {\n  const codeVerifier = randomBytes(32).toString(\"base64url\");\n  const codeChallenge = createHash(\"sha256\").update(codeVerifier).digest(\"base64url\");\n  return { codeVerifier, codeChallenge };\n}\n```\n\n### 2. Refresh-Token Family Rotation with Automatic Reuse Revocation\nTrack every refresh token inside a `family_id`. When a token is exchanged, mark it `consumed_at` atomically. If a previously consumed token is ever presented again, revoke the entire `family_id` immediately.\n\n```typescript\nexport interface RefreshTokenRecord {\n  id: string;\n  userId: string;\n  familyId: string;\n  tokenHash: string;\n  consumedAt: Date | null;\n  revokedAt: Date | null;\n  expiresAt: Date;\n}\n\nexport async function rotateRefreshToken(\n  rawPresentedToken: string,\n  store: {\n    findByHash: (hash: string) => Promise<RefreshTokenRecord | null>;\n    consumeAndInsertChild: (parentId: string, child: { familyId: string; userId: string; tokenHash: string; expiresAt: Date }) => Promise<boolean>;\n    revokeEntireFamily: (familyId: string) => Promise<void>;\n  }\n): Promise<{ newRawRefreshToken: string; userId: string }> {\n  const presentedHash = createHash(\"sha256\").update(rawPresentedToken, \"utf8\").digest(\"hex\");\n  const record = await store.findByHash(presentedHash);\n\n  if (!record || record.revokedAt || record.expiresAt <= new Date()) {\n    throw new Response(\"Invalid or expired refresh token\", { status: 401 });\n  }\n\n  // REUSE DETECTED: Both attacker and victim hold tokens from the same lineage -> nuke family!\n  if (record.consumedAt !== null) {\n    await store.revokeEntireFamily(record.familyId);\n    throw new Response(\"Compromised token family revoked\", { status: 401 });\n  }\n\n  const { rawToken, tokenHash } = generateOpaqueToken();\n  const expiresAt = new Date(Date.now() + SESSION_TTL_MS);\n  const rotated = await store.consumeAndInsertChild(record.id, {\n    familyId: record.familyId,\n    userId: record.userId,\n    tokenHash,\n    expiresAt,\n  });\n\n  if (!rotated) {\n    await store.revokeEntireFamily(record.familyId);\n    throw new Response(\"Concurrent refresh replay detected\", { status: 401 });\n  }\n\n  return { newRawRefreshToken: rawToken, userId: record.userId };\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER** store session tokens, OAuth access tokens, or refresh tokens in `localStorage` or `sessionStorage`; use `HttpOnly; Secure; SameSite=Lax` cookies (prefer the `__Host-` cookie prefix).\n2. **NEVER** launch an OAuth 2.0/2.1 authorization redirect without generating both a random cookie-bound `state` and an `S256` PKCE `code_verifier`/`code_challenge` pair.\n3. **NEVER** store raw unhashed session tokens, refresh tokens, magic-link tokens, or password-reset tokens in the database; always store their `SHA-256` hash.\n4. **NEVER** accept WebAuthn Passkey assertions without verifying single-use server-stored `challenge`, exact `expectedOrigin`, exact `expectedRPID`, `requireUserVerification: true`, and updated authenticator `counter`.\n5. **NEVER** allow cookie-authenticated `POST`/`PUT`/`PATCH`/`DELETE` routes without strict `Origin` header validation.\n6. **NEVER** preserve the pre-login session ID after authentication or privilege elevation; always rotate the session token to defeat session fixation.\n\n## Verification Gate\n- Inspect `Set-Cookie` headers in integration tests: confirm `__Host-` prefix, `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, and zero `Domain=` attribute.\n- Replay an already-used refresh token in an automated test and assert the newly minted child token in the same `familyId` immediately stops working (`401`).\n- Test OAuth callback with mismatched `state` and missing `code_verifier`, asserting immediate `400`/`401` rejection without token exchange.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

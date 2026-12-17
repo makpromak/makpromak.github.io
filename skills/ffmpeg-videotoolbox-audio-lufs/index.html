@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hardware-Accelerated FFmpeg &amp; EBU R128 Audio Mastering — Claude Code, Cursor &amp; Codex Skill (ffmpeg-videotoolbox-audio-lufs) | Makary Pro</title>
+  <meta name="description" content="Use when encoding video, mastering audio, or orchestrating FFmpeg and Remotion renders on Apple Silicon. Enforces h264_videotoolbox hardware flags, live CPU/GPU concurrency scaling, 2-pass linear -14 LUFS loudnorm, and 40ms qsin micro-fades.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/ffmpeg-videotoolbox-audio-lufs/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/ffmpeg-videotoolbox-audio-lufs/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Hardware-Accelerated FFmpeg &amp; EBU R128 Audio Mastering — Production AI Agent Skill">
+  <meta property="og:description" content="Use when encoding video, mastering audio, or orchestrating FFmpeg and Remotion renders on Apple Silicon. Enforces h264_videotoolbox hardware flags, live CPU/GPU concurrency scaling, 2-pass linear -14 LUFS loudnorm, and 40ms qsin micro-fades.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/ffmpeg-videotoolbox-audio-lufs/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/ffmpeg-videotoolbox-audio-lufs/#skill","name":"Hardware-Accelerated FFmpeg & EBU R128 Audio Mastering (ffmpeg-videotoolbox-audio-lufs)","description":"Use when encoding video, mastering audio, or orchestrating FFmpeg and Remotion renders on Apple Silicon. Enforces h264_videotoolbox hardware flags, live CPU/GPU concurrency scaling, 2-pass linear -14 LUFS loudnorm, and 40ms qsin micro-fades.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/ffmpeg-videotoolbox-audio-lufs/","license":"https://opensource.org/licenses/MIT","keywords":"ffmpeg, videotoolbox, apple-silicon, ebu-r128, lufs, audio-mastering","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"Remotion 4, FFmpeg GPU, Three.js, SVG & CDP","item":"https://makpromak.github.io/?cat=09-media-video-graphics"},{"@type":"ListItem","position":3,"name":"Hardware-Accelerated FFmpeg & EBU R128 Audio Mastering","item":"https://makpromak.github.io/skills/ffmpeg-videotoolbox-audio-lufs/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">09-media-video-graphics · v1.0.0 · ~1931 tokens</div>
+      <h1 id="hardware-accelerated-ffmpeg-ebu-r128-audio-mastering">Hardware-Accelerated FFmpeg &amp; EBU R128 Audio Mastering</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<p>Activate this skill whenever encoding H.264/HEVC deliverables on Apple Silicon, orchestrating batch <code>ffmpeg</code> or <code>remotion render</code> pipelines, splicing dialogue cuts, or mastering spoken-word/music audio to broadcast and streaming loudness targets (<code>-14.0 LUFS</code>, <code>-1.5 dBTP</code>).</p>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ol>
+<li><strong>Software CPU encoding burns cores and 4x wall time:</strong> Default tutorials emit <code>-c:v libx264 -crf 18 -preset slow</code>, pegging all performance cores at 100% while Apple Silicon's dedicated VideoToolbox Media Engine sits at 0%.</li>
+<li><strong>Remotion <code>--crf</code> silently kills hardware acceleration:</strong> Passing <code>--crf=18</code> with <code>--hardware-acceleration=if-possible</code> forces Remotion 4 off VideoToolbox back onto CPU <code>libx264</code> because hardware encoders require bitrate/quality targets (<code>--video-bitrate=12M</code>), not x264 CRF.</li>
+<li><strong>Single-pass <code>loudnorm</code> pumps dynamic range:</strong> Running <code> ffmpeg -af loudnorm=I=-14:TP=-1.5:LRA=11</code> in one pass engages an aggressive dynamic limiter/AGC that swells background room noise during pauses and crushes vocal transients.</li>
+<li><strong>Hard audio cuts produce DC/zero-crossing clicks:</strong> Concatenating trimmed speech segments without micro-fades leaves waveform discontinuities audible as sharp pops on headphones.</li>
+</ol>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-live-apple-silicon-cpu-gpu-auto-turbo-profile-selector">1. Live Apple Silicon CPU/GPU Auto-Turbo Profile Selector</h3>
+<p>Before launching any FFmpeg or Remotion job, sample live CPU load (<code>vm.loadavg / hw.ncpu</code>), live Apple GPU <code>IOAccelerator</code> utilization, and sibling render processes. Select <strong>Auto-Turbo</strong> when idle or fall back to <strong>E-Core Background</strong> so parallel tasks never thermally throttle the machine.</p>
+<div class="code-card"><div class="code-head"><span>bash</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-bash">#!/usr/bin/env bash
+set -euo pipefail
+
+select_apple_render_profile() {
+  local ncpu load1 cpu_pct gpu_pct active_renders
+  ncpu=&quot;$(sysctl -n hw.ncpu)&quot;
+  load1=&quot;$(sysctl -n vm.loadavg | awk '{print $2}')&quot;
+  cpu_pct=&quot;$(awk -v l=&quot;$load1&quot; -v n=&quot;$ncpu&quot; 'BEGIN { printf &quot;%.0f&quot;, (l / n) * 100 }')&quot;
+
+  gpu_pct=&quot;$(ioreg -r -d 1 -c IOAccelerator 2&gt;/dev/null \
+    | grep -Eo '&quot;Device Utilization %&quot;=([0-9]+)' \
+    | head -n1 | grep -Eo '[0-9]+' || echo 0)&quot;
+
+  active_renders=&quot;$(ps -eo pid,args | grep -E 'remotion.*render|mlx_whisper|ffmpeg .* -i ' \
+    | grep -vE 'grep|@remotion/compositor' | wc -l | tr -d ' ')&quot;
+
+  if (( active_renders == 0 &amp;&amp; cpu_pct &lt; 45 &amp;&amp; gpu_pct &lt; 50 )); then
+    export TASK_WRAPPER=&quot;taskpolicy -c utility nice -n 10&quot;
+    export REMOTION_CONCURRENCY=2
+    export FFMPEG_THREADS=4
+  elif (( active_renders &gt;= 2 || cpu_pct &gt; 75 )); then
+    export TASK_WRAPPER=&quot;taskpolicy -b nice -n 20&quot;
+    export REMOTION_CONCURRENCY=1
+    export FFMPEG_THREADS=1
+  else
+    export TASK_WRAPPER=&quot;taskpolicy -b nice -n 20&quot;
+    export REMOTION_CONCURRENCY=1
+    export FFMPEG_THREADS=2
+  fi
+}
+
+# Example Remotion 4 hardware render (NEVER pass --crf with hardware acceleration!)
+render_remotion_hw() {
+  local comp_id=&quot;$1&quot; out_mp4=&quot;$2&quot;
+  select_apple_render_profile
+  $TASK_WRAPPER npx remotion render &quot;$comp_id&quot; &quot;$out_mp4&quot; \
+    --hardware-acceleration=if-possible \
+    --video-bitrate=12M \
+    --gl=angle \
+    --concurrency=&quot;$REMOTION_CONCURRENCY&quot;
+}</code></pre></div>
+<h3 id="2-two-pass-linear-ebu-r128-14-lufs-40ms-qsin-micro-fades-h264-videotoolbox">2. Two-Pass Linear EBU R128 (<code>-14 LUFS</code>) + 40ms <code>qsin</code> Micro-Fades + <code>h264_videotoolbox</code></h3>
+<p>Measure exact integrated loudness in Pass 1, then apply a pure linear gain shift (<code>linear=true</code>) with quarter-sine <code>40ms</code> (<code>0.04s</code>) boundary micro-fades and Rec.709 color-tagged <code>h264_videotoolbox</code> encoding in Pass 2.</p>
+<div class="code-card"><div class="code-head"><span>mjs</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-mjs">import { spawnSync } from 'node:child_process';
+
+export function measureEbuR128Stats(inputPath) {
+  const res = spawnSync(
+    'ffmpeg',
+    ['-hide_banner', '-nostats', '-i', inputPath, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'],
+    { encoding: 'utf8' },
+  );
+  if (res.status !== 0) throw new Error(`FFmpeg loudnorm pass 1 failed: ${res.stderr}`);
+  const jsonMatch = res.stderr.match(/\{\s*&quot;input_i&quot;[\s\S]*?\}/);
+  if (!jsonMatch) throw new Error('Unable to parse loudnorm JSON block from FFmpeg stderr');
+  return JSON.parse(jsonMatch[0]);
+}
+
+export function masterVideoHardwareLufs(inputPath, outputPath, durationSec, threads = 4) {
+  const stats = measureEbuR128Stats(inputPath);
+  const pass2 = spawnSync('ffmpeg', buildPass2FfmpegArgs(inputPath, outputPath, durationSec, stats, threads), {
+    encoding: 'utf8',
+  });
+  if (pass2.status !== 0) throw new Error(`FFmpeg VideoToolbox pass 2 failed: ${pass2.stderr}`);
+}
+
+export function buildPass2FfmpegArgs(inputPath, outputPath, durationSec, stats, threads = 4) {
+  const fadeOutStart = Math.max(0, durationSec - 0.04).toFixed(3);
+  const audioFilter = [
+    'afade=t=in:st=0:d=0.04:curve=qsin',
+    `afade=t=out:st=${fadeOutStart}:d=0.04:curve=qsin`,
+    `loudnorm=I=-14:TP=-1.5:LRA=11:measured_I=${stats.input_i}:measured_TP=${stats.input_tp}:measured_LRA=${stats.input_lra}:measured_thresh=${stats.input_thresh}:offset=${stats.target_offset}:linear=true:print_format=summary`,
+    'aresample=48000',
+  ].join(',');
+
+  return [
+    '-y', '-threads', String(threads), '-i', inputPath,
+    '-af', audioFilter,
+    '-c:v', 'h264_videotoolbox', '-q:v', '68', '-profile:v', 'high',
+    '-pix_fmt', 'yuv420p',
+    '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
+    '-c:a', 'aac', '-b:a', '192k', '-ar', '48000',
+    '-movflags', '+faststart',
+    outputPath,
+  ];
+}</code></pre></div>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ul>
+<li><strong>NEVER</strong> combine <code>--crf</code> with <code>--hardware-acceleration</code> in Remotion CLI commands; always specify <code>--video-bitrate=12M</code> (or target bitrate) instead.</li>
+<li><strong>NEVER</strong> use single-pass <code>loudnorm</code> without <code>measured_I</code> and <code>linear=true</code> on clean dialogue or mixed music masters.</li>
+<li><strong>NEVER</strong> omit <code>-pix_fmt yuv420p</code> and explicit <code>bt709</code> color metadata (<code>-colorspace bt709 -color_primaries bt709 -color_trc bt709</code>), which causes washed-out gamma shifts in QuickTime, Safari, and iOS.</li>
+<li><strong>NEVER</strong> launch multiple concurrent renders from the same worker loop; process strictly <code>1</code> active render job per pipeline while adapting threads to live <code>IOAccelerator</code> load.</li>
+<li><strong>NEVER</strong> splice dialogue segments with raw hard cuts; apply <code>40ms</code> <code>qsin</code> micro-fades (<code>afade</code> / <code>acrossfade</code>) to eliminate zero-crossing pops.</li>
+</ul>
+<h2 id="verification-gate">Verification Gate</h2>
+<ol>
+<li>Inspect stream metadata with <code>ffprobe -v error -show_streams out.mp4</code> and verify <code>codec_name=h264</code>, <code>pix_fmt=yuv420p</code>, <code>color_space=bt709</code>, and <code>sample_rate=48000</code>.</li>
+<li>Verify final mastered loudness with <code>ffmpeg -nostats -i out.mp4 -filter_complex ebur128=peak=true -f null -</code> and confirm Integrated Loudness is <code>-14.0 +/- 0.4 LUFS</code> and True Peak is <code>&lt;= -1.5 dBTP</code>.</li>
+<li>Confirm <code>Normalization Type: Linear</code> appears in Pass 2 <code>loudnorm</code> summary logs (never <code>Dynamic</code>).</li>
+</ol>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/ffmpeg-videotoolbox-audio-lufs/SKILL.md">/skills/ffmpeg-videotoolbox-audio-lufs/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/09-media-video-graphics/ffmpeg-videotoolbox-audio-lufs/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">ffmpeg</span><span class="tag">videotoolbox</span><span class="tag">apple-silicon</span><span class="tag">ebu-r128</span><span class="tag">lufs</span><span class="tag">audio-mastering</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/*.sh</span><span class="tag">**/*.mjs</span><span class="tag">**/*.ts</span><span class="tag">**/*.py</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in Video &amp; Graphics</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/headless-chrome-cdp-extraction/">Pixel-Accurate Headless Chrome &amp; CDP Visual Harvesting</a></li><li style="margin-bottom:6px;"><a href="/skills/remotion-programmatic-video/">Remotion 4 Programmatic Video Engineering</a></li><li style="margin-bottom:6px;"><a href="/skills/svg-canvas-dataviz-engineering/">High-Precision SVG &amp; HTML5 Canvas Data Visualization</a></li><li style="margin-bottom:6px;"><a href="/skills/threejs-r3f-shader-perf/">Smooth 60fps Three.js, React Three Fiber &amp; GLSL Shaders</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- ffmpeg-videotoolbox-audio-lufs","rawSkill":"---\nname: \"ffmpeg-videotoolbox-audio-lufs\"\ndescription: \"Use when encoding video, mastering audio, or orchestrating FFmpeg and Remotion renders on Apple Silicon. Enforces h264_videotoolbox hardware flags, live CPU/GPU concurrency scaling, 2-pass linear -14 LUFS loudnorm, and 40ms qsin micro-fades.\"\nversion: \"1.0.0\"\ncategory: \"09-media-video-graphics\"\ntags: [\"ffmpeg\", \"videotoolbox\", \"apple-silicon\", \"ebu-r128\", \"lufs\", \"audio-mastering\"]\nglobs: [\"**/*.sh\", \"**/*.mjs\", \"**/*.ts\", \"**/*.py\"]\n---\n\n# Hardware-Accelerated FFmpeg & EBU R128 Audio Mastering\n\n## When to Activate\nActivate this skill whenever encoding H.264/HEVC deliverables on Apple Silicon, orchestrating batch `ffmpeg` or `remotion render` pipelines, splicing dialogue cuts, or mastering spoken-word/music audio to broadcast and streaming loudness targets (`-14.0 LUFS`, `-1.5 dBTP`).\n\n## Why Default LLM Output Fails\n1. **Software CPU encoding burns cores and 4x wall time:** Default tutorials emit `-c:v libx264 -crf 18 -preset slow`, pegging all performance cores at 100% while Apple Silicon's dedicated VideoToolbox Media Engine sits at 0%.\n2. **Remotion `--crf` silently kills hardware acceleration:** Passing `--crf=18` with `--hardware-acceleration=if-possible` forces Remotion 4 off VideoToolbox back onto CPU `libx264` because hardware encoders require bitrate/quality targets (`--video-bitrate=12M`), not x264 CRF.\n3. **Single-pass `loudnorm` pumps dynamic range:** Running ` ffmpeg -af loudnorm=I=-14:TP=-1.5:LRA=11` in one pass engages an aggressive dynamic limiter/AGC that swells background room noise during pauses and crushes vocal transients.\n4. **Hard audio cuts produce DC/zero-crossing clicks:** Concatenating trimmed speech segments without micro-fades leaves waveform discontinuities audible as sharp pops on headphones.\n\n## Production Patterns\n\n### 1. Live Apple Silicon CPU/GPU Auto-Turbo Profile Selector\nBefore launching any FFmpeg or Remotion job, sample live CPU load (`vm.loadavg / hw.ncpu`), live Apple GPU `IOAccelerator` utilization, and sibling render processes. Select **Auto-Turbo** when idle or fall back to **E-Core Background** so parallel tasks never thermally throttle the machine.\n\n```bash\n#!/usr/bin/env bash\nset -euo pipefail\n\nselect_apple_render_profile() {\n  local ncpu load1 cpu_pct gpu_pct active_renders\n  ncpu=\"$(sysctl -n hw.ncpu)\"\n  load1=\"$(sysctl -n vm.loadavg | awk '{print $2}')\"\n  cpu_pct=\"$(awk -v l=\"$load1\" -v n=\"$ncpu\" 'BEGIN { printf \"%.0f\", (l / n) * 100 }')\"\n\n  gpu_pct=\"$(ioreg -r -d 1 -c IOAccelerator 2>/dev/null \\\n    | grep -Eo '\"Device Utilization %\"=([0-9]+)' \\\n    | head -n1 | grep -Eo '[0-9]+' || echo 0)\"\n\n  active_renders=\"$(ps -eo pid,args | grep -E 'remotion.*render|mlx_whisper|ffmpeg .* -i ' \\\n    | grep -vE 'grep|@remotion/compositor' | wc -l | tr -d ' ')\"\n\n  if (( active_renders == 0 && cpu_pct < 45 && gpu_pct < 50 )); then\n    export TASK_WRAPPER=\"taskpolicy -c utility nice -n 10\"\n    export REMOTION_CONCURRENCY=2\n    export FFMPEG_THREADS=4\n  elif (( active_renders >= 2 || cpu_pct > 75 )); then\n    export TASK_WRAPPER=\"taskpolicy -b nice -n 20\"\n    export REMOTION_CONCURRENCY=1\n    export FFMPEG_THREADS=1\n  else\n    export TASK_WRAPPER=\"taskpolicy -b nice -n 20\"\n    export REMOTION_CONCURRENCY=1\n    export FFMPEG_THREADS=2\n  fi\n}\n\n# Example Remotion 4 hardware render (NEVER pass --crf with hardware acceleration!)\nrender_remotion_hw() {\n  local comp_id=\"$1\" out_mp4=\"$2\"\n  select_apple_render_profile\n  $TASK_WRAPPER npx remotion render \"$comp_id\" \"$out_mp4\" \\\n    --hardware-acceleration=if-possible \\\n    --video-bitrate=12M \\\n    --gl=angle \\\n    --concurrency=\"$REMOTION_CONCURRENCY\"\n}\n```\n\n### 2. Two-Pass Linear EBU R128 (`-14 LUFS`) + 40ms `qsin` Micro-Fades + `h264_videotoolbox`\nMeasure exact integrated loudness in Pass 1, then apply a pure linear gain shift (`linear=true`) with quarter-sine `40ms` (`0.04s`) boundary micro-fades and Rec.709 color-tagged `h264_videotoolbox` encoding in Pass 2.\n\n```mjs\nimport { spawnSync } from 'node:child_process';\n\nexport function measureEbuR128Stats(inputPath) {\n  const res = spawnSync(\n    'ffmpeg',\n    ['-hide_banner', '-nostats', '-i', inputPath, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'],\n    { encoding: 'utf8' },\n  );\n  if (res.status !== 0) throw new Error(`FFmpeg loudnorm pass 1 failed: ${res.stderr}`);\n  const jsonMatch = res.stderr.match(/\\{\\s*\"input_i\"[\\s\\S]*?\\}/);\n  if (!jsonMatch) throw new Error('Unable to parse loudnorm JSON block from FFmpeg stderr');\n  return JSON.parse(jsonMatch[0]);\n}\n\nexport function masterVideoHardwareLufs(inputPath, outputPath, durationSec, threads = 4) {\n  const stats = measureEbuR128Stats(inputPath);\n  const pass2 = spawnSync('ffmpeg', buildPass2FfmpegArgs(inputPath, outputPath, durationSec, stats, threads), {\n    encoding: 'utf8',\n  });\n  if (pass2.status !== 0) throw new Error(`FFmpeg VideoToolbox pass 2 failed: ${pass2.stderr}`);\n}\n\nexport function buildPass2FfmpegArgs(inputPath, outputPath, durationSec, stats, threads = 4) {\n  const fadeOutStart = Math.max(0, durationSec - 0.04).toFixed(3);\n  const audioFilter = [\n    'afade=t=in:st=0:d=0.04:curve=qsin',\n    `afade=t=out:st=${fadeOutStart}:d=0.04:curve=qsin`,\n    `loudnorm=I=-14:TP=-1.5:LRA=11:measured_I=${stats.input_i}:measured_TP=${stats.input_tp}:measured_LRA=${stats.input_lra}:measured_thresh=${stats.input_thresh}:offset=${stats.target_offset}:linear=true:print_format=summary`,\n    'aresample=48000',\n  ].join(',');\n\n  return [\n    '-y', '-threads', String(threads), '-i', inputPath,\n    '-af', audioFilter,\n    '-c:v', 'h264_videotoolbox', '-q:v', '68', '-profile:v', 'high',\n    '-pix_fmt', 'yuv420p',\n    '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',\n    '-c:a', 'aac', '-b:a', '192k', '-ar', '48000',\n    '-movflags', '+faststart',\n    outputPath,\n  ];\n}\n```\n\n## Hard Rules (NEVER)\n- **NEVER** combine `--crf` with `--hardware-acceleration` in Remotion CLI commands; always specify `--video-bitrate=12M` (or target bitrate) instead.\n- **NEVER** use single-pass `loudnorm` without `measured_I` and `linear=true` on clean dialogue or mixed music masters.\n- **NEVER** omit `-pix_fmt yuv420p` and explicit `bt709` color metadata (`-colorspace bt709 -color_primaries bt709 -color_trc bt709`), which causes washed-out gamma shifts in QuickTime, Safari, and iOS.\n- **NEVER** launch multiple concurrent renders from the same worker loop; process strictly `1` active render job per pipeline while adapting threads to live `IOAccelerator` load.\n- **NEVER** splice dialogue segments with raw hard cuts; apply `40ms` `qsin` micro-fades (`afade` / `acrossfade`) to eliminate zero-crossing pops.\n\n## Verification Gate\n1. Inspect stream metadata with `ffprobe -v error -show_streams out.mp4` and verify `codec_name=h264`, `pix_fmt=yuv420p`, `color_space=bt709`, and `sample_rate=48000`.\n2. Verify final mastered loudness with `ffmpeg -nostats -i out.mp4 -filter_complex ebur128=peak=true -f null -` and confirm Integrated Loudness is `-14.0 +/- 0.4 LUFS` and True Peak is `<= -1.5 dBTP`.\n3. Confirm `Normalization Type: Linear` appears in Pass 2 `loudnorm` summary logs (never `Dynamic`).\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Use when encoding video, mastering audio, or orchestrating FFmpeg and Remotion renders on Apple Silicon. Enforces h264_videotoolbox hardware flags, live CPU/GPU concurrency scaling, 2-pass linear -14 LUFS loudnorm, and 40ms qsin micro-fades.\"\nglobs: **/*.sh, **/*.mjs, **/*.ts, **/*.py\nalwaysApply: false\n---\n\n# Hardware-Accelerated FFmpeg & EBU R128 Audio Mastering\n\n## When to Activate\nActivate this skill whenever encoding H.264/HEVC deliverables on Apple Silicon, orchestrating batch `ffmpeg` or `remotion render` pipelines, splicing dialogue cuts, or mastering spoken-word/music audio to broadcast and streaming loudness targets (`-14.0 LUFS`, `-1.5 dBTP`).\n\n## Why Default LLM Output Fails\n1. **Software CPU encoding burns cores and 4x wall time:** Default tutorials emit `-c:v libx264 -crf 18 -preset slow`, pegging all performance cores at 100% while Apple Silicon's dedicated VideoToolbox Media Engine sits at 0%.\n2. **Remotion `--crf` silently kills hardware acceleration:** Passing `--crf=18` with `--hardware-acceleration=if-possible` forces Remotion 4 off VideoToolbox back onto CPU `libx264` because hardware encoders require bitrate/quality targets (`--video-bitrate=12M`), not x264 CRF.\n3. **Single-pass `loudnorm` pumps dynamic range:** Running ` ffmpeg -af loudnorm=I=-14:TP=-1.5:LRA=11` in one pass engages an aggressive dynamic limiter/AGC that swells background room noise during pauses and crushes vocal transients.\n4. **Hard audio cuts produce DC/zero-crossing clicks:** Concatenating trimmed speech segments without micro-fades leaves waveform discontinuities audible as sharp pops on headphones.\n\n## Production Patterns\n\n### 1. Live Apple Silicon CPU/GPU Auto-Turbo Profile Selector\nBefore launching any FFmpeg or Remotion job, sample live CPU load (`vm.loadavg / hw.ncpu`), live Apple GPU `IOAccelerator` utilization, and sibling render processes. Select **Auto-Turbo** when idle or fall back to **E-Core Background** so parallel tasks never thermally throttle the machine.\n\n```bash\n#!/usr/bin/env bash\nset -euo pipefail\n\nselect_apple_render_profile() {\n  local ncpu load1 cpu_pct gpu_pct active_renders\n  ncpu=\"$(sysctl -n hw.ncpu)\"\n  load1=\"$(sysctl -n vm.loadavg | awk '{print $2}')\"\n  cpu_pct=\"$(awk -v l=\"$load1\" -v n=\"$ncpu\" 'BEGIN { printf \"%.0f\", (l / n) * 100 }')\"\n\n  gpu_pct=\"$(ioreg -r -d 1 -c IOAccelerator 2>/dev/null \\\n    | grep -Eo '\"Device Utilization %\"=([0-9]+)' \\\n    | head -n1 | grep -Eo '[0-9]+' || echo 0)\"\n\n  active_renders=\"$(ps -eo pid,args | grep -E 'remotion.*render|mlx_whisper|ffmpeg .* -i ' \\\n    | grep -vE 'grep|@remotion/compositor' | wc -l | tr -d ' ')\"\n\n  if (( active_renders == 0 && cpu_pct < 45 && gpu_pct < 50 )); then\n    export TASK_WRAPPER=\"taskpolicy -c utility nice -n 10\"\n    export REMOTION_CONCURRENCY=2\n    export FFMPEG_THREADS=4\n  elif (( active_renders >= 2 || cpu_pct > 75 )); then\n    export TASK_WRAPPER=\"taskpolicy -b nice -n 20\"\n    export REMOTION_CONCURRENCY=1\n    export FFMPEG_THREADS=1\n  else\n    export TASK_WRAPPER=\"taskpolicy -b nice -n 20\"\n    export REMOTION_CONCURRENCY=1\n    export FFMPEG_THREADS=2\n  fi\n}\n\n# Example Remotion 4 hardware render (NEVER pass --crf with hardware acceleration!)\nrender_remotion_hw() {\n  local comp_id=\"$1\" out_mp4=\"$2\"\n  select_apple_render_profile\n  $TASK_WRAPPER npx remotion render \"$comp_id\" \"$out_mp4\" \\\n    --hardware-acceleration=if-possible \\\n    --video-bitrate=12M \\\n    --gl=angle \\\n    --concurrency=\"$REMOTION_CONCURRENCY\"\n}\n```\n\n### 2. Two-Pass Linear EBU R128 (`-14 LUFS`) + 40ms `qsin` Micro-Fades + `h264_videotoolbox`\nMeasure exact integrated loudness in Pass 1, then apply a pure linear gain shift (`linear=true`) with quarter-sine `40ms` (`0.04s`) boundary micro-fades and Rec.709 color-tagged `h264_videotoolbox` encoding in Pass 2.\n\n```mjs\nimport { spawnSync } from 'node:child_process';\n\nexport function measureEbuR128Stats(inputPath) {\n  const res = spawnSync(\n    'ffmpeg',\n    ['-hide_banner', '-nostats', '-i', inputPath, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'],\n    { encoding: 'utf8' },\n  );\n  if (res.status !== 0) throw new Error(`FFmpeg loudnorm pass 1 failed: ${res.stderr}`);\n  const jsonMatch = res.stderr.match(/\\{\\s*\"input_i\"[\\s\\S]*?\\}/);\n  if (!jsonMatch) throw new Error('Unable to parse loudnorm JSON block from FFmpeg stderr');\n  return JSON.parse(jsonMatch[0]);\n}\n\nexport function masterVideoHardwareLufs(inputPath, outputPath, durationSec, threads = 4) {\n  const stats = measureEbuR128Stats(inputPath);\n  const pass2 = spawnSync('ffmpeg', buildPass2FfmpegArgs(inputPath, outputPath, durationSec, stats, threads), {\n    encoding: 'utf8',\n  });\n  if (pass2.status !== 0) throw new Error(`FFmpeg VideoToolbox pass 2 failed: ${pass2.stderr}`);\n}\n\nexport function buildPass2FfmpegArgs(inputPath, outputPath, durationSec, stats, threads = 4) {\n  const fadeOutStart = Math.max(0, durationSec - 0.04).toFixed(3);\n  const audioFilter = [\n    'afade=t=in:st=0:d=0.04:curve=qsin',\n    `afade=t=out:st=${fadeOutStart}:d=0.04:curve=qsin`,\n    `loudnorm=I=-14:TP=-1.5:LRA=11:measured_I=${stats.input_i}:measured_TP=${stats.input_tp}:measured_LRA=${stats.input_lra}:measured_thresh=${stats.input_thresh}:offset=${stats.target_offset}:linear=true:print_format=summary`,\n    'aresample=48000',\n  ].join(',');\n\n  return [\n    '-y', '-threads', String(threads), '-i', inputPath,\n    '-af', audioFilter,\n    '-c:v', 'h264_videotoolbox', '-q:v', '68', '-profile:v', 'high',\n    '-pix_fmt', 'yuv420p',\n    '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',\n    '-c:a', 'aac', '-b:a', '192k', '-ar', '48000',\n    '-movflags', '+faststart',\n    outputPath,\n  ];\n}\n```\n\n## Hard Rules (NEVER)\n- **NEVER** combine `--crf` with `--hardware-acceleration` in Remotion CLI commands; always specify `--video-bitrate=12M` (or target bitrate) instead.\n- **NEVER** use single-pass `loudnorm` without `measured_I` and `linear=true` on clean dialogue or mixed music masters.\n- **NEVER** omit `-pix_fmt yuv420p` and explicit `bt709` color metadata (`-colorspace bt709 -color_primaries bt709 -color_trc bt709`), which causes washed-out gamma shifts in QuickTime, Safari, and iOS.\n- **NEVER** launch multiple concurrent renders from the same worker loop; process strictly `1` active render job per pipeline while adapting threads to live `IOAccelerator` load.\n- **NEVER** splice dialogue segments with raw hard cuts; apply `40ms` `qsin` micro-fades (`afade` / `acrossfade`) to eliminate zero-crossing pops.\n\n## Verification Gate\n1. Inspect stream metadata with `ffprobe -v error -show_streams out.mp4` and verify `codec_name=h264`, `pix_fmt=yuv420p`, `color_space=bt709`, and `sample_rate=48000`.\n2. Verify final mastered loudness with `ffmpeg -nostats -i out.mp4 -filter_complex ebur128=peak=true -f null -` and confirm Integrated Loudness is `-14.0 +/- 0.4 LUFS` and True Peak is `<= -1.5 dBTP`.\n3. Confirm `Normalization Type: Linear` appears in Pass 2 `loudnorm` summary logs (never `Dynamic`).\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

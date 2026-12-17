@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PostgreSQL 16/17 Schema, Indexing &amp; Zero-Downtime Migrations — Claude Code, Cursor &amp; Codex Skill (postgres-schema-indexing) | Makary Pro</title>
+  <meta name="description" content="Design high-throughput PostgreSQL 16/17 schemas, composite B-Tree/GIN/partial/covering indexes, and zero-downtime migrations. Use when writing SQL schemas, tuning slow queries, indexing foreign keys, or preventing table locks.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/postgres-schema-indexing/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/postgres-schema-indexing/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="PostgreSQL 16/17 Schema, Indexing &amp; Zero-Downtime Migrations — Production AI Agent Skill">
+  <meta property="og:description" content="Design high-throughput PostgreSQL 16/17 schemas, composite B-Tree/GIN/partial/covering indexes, and zero-downtime migrations. Use when writing SQL schemas, tuning slow queries, indexing foreign keys, or preventing table locks.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/postgres-schema-indexing/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/postgres-schema-indexing/#skill","name":"PostgreSQL 16/17 Schema, Indexing & Zero-Downtime Migrations (postgres-schema-indexing)","description":"Design high-throughput PostgreSQL 16/17 schemas, composite B-Tree/GIN/partial/covering indexes, and zero-downtime migrations. Use when writing SQL schemas, tuning slow queries, indexing foreign keys, or preventing table locks.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/postgres-schema-indexing/","license":"https://opensource.org/licenses/MIT","keywords":"postgresql, sql, indexing, migrations, query-tuning, database-architecture, zero-downtime","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"Postgres, Supabase RLS, FastAPI, ORMs & Queues","item":"https://makpromak.github.io/?cat=05-backend-api-data"},{"@type":"ListItem","position":3,"name":"PostgreSQL 16/17 Schema, Indexing & Zero-Downtime Migrations","item":"https://makpromak.github.io/skills/postgres-schema-indexing/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">05-backend-api-data · v1.0.0 · ~1913 tokens</div>
+      <h1 id="postgresql-16-17-schema-indexing-zero-downtime-migrations">PostgreSQL 16/17 Schema, Indexing &amp; Zero-Downtime Migrations</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<ul>
+<li>Designing or reviewing PostgreSQL tables, constraints, JSONB columns, partitioning, or data types.</li>
+<li>Creating composite B-Tree, partial, covering (<code>INCLUDE</code>), or GIN indexes for read-heavy OLTP workloads.</li>
+<li>Writing schema migrations (<code>CREATE INDEX</code>, <code>ALTER TABLE</code>, adding foreign keys or <code>NOT NULL</code> checks) on live production databases.</li>
+<li>Debugging sequential scans, high buffer reads, parent-delete lock contention, or empty query results caused by <code>NULL</code> semantics.</li>
+</ul>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ul>
+<li><strong>Inverted composite index column order:</strong> LLMs routinely place range columns (<code>created_at &gt; $1</code>) ahead of equality columns (<code>tenant_id = $2, status = $3</code>), forcing Postgres to scan huge B-Tree subtrees instead of seeking directly to a narrow slice.</li>
+<li><strong>Unindexed foreign keys:</strong> Postgres automatically indexes <code>PRIMARY KEY</code> and <code>UNIQUE</code> constraints, never <code>REFERENCES</code> columns. Deleting or updating a parent row without an index on the child foreign key triggers a full sequential scan and lock escalation on the child table.</li>
+<li><strong>Blocking DDL in production migrations:</strong> Running bare <code>CREATE INDEX</code> or <code>ALTER TABLE ... ADD CONSTRAINT</code> inside a standard migration acquires <code>SHARE</code> or <code>ACCESS EXCLUSIVE</code> locks that stall reads and writes across the entire application pool.</li>
+<li><strong>Silent <code>NOT IN</code> trap with <code>NULL</code>s:</strong> Writing <code>WHERE id NOT IN (SELECT user_id FROM bans)</code> silently returns <strong>zero rows</strong> whenever the subquery emits a single <code>NULL</code> value because <code>x &lt;&gt; NULL</code> evaluates to <code>UNKNOWN</code>.</li>
+<li><strong>Bloated default JSONB indexes:</strong> Using <code>USING gin (metadata)</code> defaults to <code>jsonb_ops</code>, indexing every key and value path separately instead of the 3x smaller, faster <code>jsonb_path_ops</code> operator class when queries only need <code>@&gt;</code> containment.</li>
+</ul>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-equality-first-covering-partial-indexes-indexed-foreign-keys">1. Equality-First Covering &amp; Partial Indexes + Indexed Foreign Keys</h3>
+<p>Order composite B-Tree keys strictly by <strong>Equality -&gt; Sort -&gt; Range</strong>, attach <code>INCLUDE</code> payload columns to unlock heap-free Index-Only Scans (<code>Heap Fetches: 0</code>), scope partial predicates (<code>WHERE deleted_at IS NULL</code>) to active working sets, and explicitly index every foreign key.</p>
+<div class="code-card"><div class="code-head"><span>sql</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-sql">CREATE TABLE orders (
+    id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    tenant_id     uuid NOT NULL REFERENCES tenants(id) ON DELETE RESTRICT,
+    customer_id   uuid NOT NULL REFERENCES customers(id) ON DELETE RESTRICT,
+    status        text NOT NULL CHECK (status IN ('pending', 'paid', 'shipped', 'canceled')),
+    total_cents   bigint NOT NULL CHECK (total_cents &gt;= 0),
+    attributes    jsonb NOT NULL DEFAULT '{}'::jsonb,
+    created_at    timestamptz NOT NULL DEFAULT now(),
+    deleted_at    timestamptz
+);
+
+-- 1. Mandatory FK indexes: prevent child sequential scans &amp; locks on parent DELETE/UPDATE
+CREATE INDEX idx_orders_tenant_id ON orders (tenant_id);
+CREATE INDEX idx_orders_customer_id ON orders (customer_id);
+
+-- 2. Equality (tenant_id, status) -&gt; Sort/Range (created_at DESC) + Covering INCLUDE + Partial filter
+CREATE INDEX idx_orders_active_feed
+    ON orders (tenant_id, status, created_at DESC)
+    INCLUDE (id, customer_id, total_cents)
+    WHERE deleted_at IS NULL;
+
+-- 3. Compact GIN index for @&gt; containment queries (e.g. attributes @&gt; '{&quot;tier&quot;:&quot;enterprise&quot;}')
+CREATE INDEX idx_orders_attributes_gin
+    ON orders USING gin (attributes jsonb_path_ops);</code></pre></div>
+<h3 id="2-not-exists-anti-join-eliminating-the-not-in-null-disaster">2. <code>NOT EXISTS</code> Anti-Join (Eliminating the <code>NOT IN</code> NULL Disaster)</h3>
+<p>Always express anti-joins with <code>NOT EXISTS</code>. Unlike <code>NOT IN</code>, <code>NOT EXISTS</code> uses three-valued boolean logic safely, short-circuits on the first match, and plans clean Hash Anti Joins or Index Nested Loop Anti Joins.</p>
+<div class="code-card"><div class="code-head"><span>sql</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-sql">-- SAFE: Returns unbanned customers accurately even if suspended_accounts.customer_id contains NULLs
+SELECT c.id, c.email
+FROM customers AS c
+WHERE c.tenant_id = $1
+  AND NOT EXISTS (
+      SELECT 1
+      FROM suspended_accounts AS s
+      WHERE s.tenant_id = c.tenant_id
+        AND s.customer_id = c.id
+  );</code></pre></div>
+<h3 id="3-lock-safe-zero-downtime-migrations-concurrently-not-valid">3. Lock-Safe Zero-Downtime Migrations (<code>CONCURRENTLY</code> + <code>NOT VALID</code>)</h3>
+<p>Guard every DDL session with an explicit <code>lock_timeout</code> so a blocked lock fails fast rather than queuing behind a long query and freezing all subsequent traffic behind an <code>ACCESS EXCLUSIVE</code> barrier.</p>
+<div class="code-card"><div class="code-head"><span>sql</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-sql">-- Phase 1: Run OUTSIDE a transaction block (autocommit mode)
+SET lock_timeout = '2s';
+SET statement_timeout = '15min';
+
+CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_invoices_org_due_at
+    ON invoices (organization_id, due_at)
+    WHERE paid_at IS NULL;
+
+-- Phase 2: Add FK or CHECK constraint without scanning existing rows under ACCESS EXCLUSIVE
+BEGIN;
+SET LOCAL lock_timeout = '2s';
+ALTER TABLE invoices
+    ADD CONSTRAINT fk_invoices_organization
+    FOREIGN KEY (organization_id) REFERENCES organizations(id)
+    NOT VALID;
+COMMIT;
+
+-- Phase 3: Validate existing rows under SHARE UPDATE EXCLUSIVE (reads &amp; writes continue!)
+ALTER TABLE invoices VALIDATE CONSTRAINT fk_invoices_organization;</code></pre></div>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ol>
+<li><strong>NEVER</strong> run <code>CREATE INDEX</code> or <code>DROP INDEX</code> without <code>CONCURRENTLY</code> on populated production tables.</li>
+<li><strong>NEVER</strong> add a <code>REFERENCES</code> foreign key without creating a supporting B-Tree index where that FK column is the leading key.</li>
+<li><strong>NEVER</strong> use <code>NOT IN (SELECT ...)</code> against any nullable column or expression; always use <code>NOT EXISTS</code>.</li>
+<li><strong>NEVER</strong> place range predicates (<code>&gt;</code>, <code>&lt;</code>, <code>BETWEEN</code>) before equality predicates (<code>=</code>) in a composite B-Tree index unless queries exclusively filter by that leading range.</li>
+<li><strong>NEVER</strong> execute production <code>ALTER TABLE</code> migrations without setting <code>lock_timeout</code> (<code>1s</code>–<code>3s</code>) and retry logic.</li>
+<li><strong>NEVER</strong> store monetary amounts as <code>float4</code>/<code>float8</code> or naive <code>timestamp without time zone</code>; always use integer minor units (<code>bigint</code>) or <code>numeric(19,4)</code> and <code>timestamptz</code>.</li>
+</ol>
+<h2 id="verification-gate">Verification Gate</h2>
+<ul>
+<li>Run <code>EXPLAIN (ANALYZE, BUFFERS, WAL)</code> against representative data volumes (<code>&gt;= 100k</code> rows) and confirm <code>Index Scan</code> or <code>Index Only Scan</code>, zero unexpected <code>Seq Scan</code>, and minimal <code>Rows Removed by Filter</code>.</li>
+<li>Audit unindexed foreign keys across the schema before merging migrations:</li>
+</ul>
+<p>```sql</p>
+<p>SELECT conrelid::regclass AS table_name, conname, pg_get_constraintdef(oid)</p>
+<p>FROM pg_constraint c</p>
+<p>WHERE contype = 'f'</p>
+<p>AND NOT EXISTS (</p>
+<p>SELECT 1 FROM pg_index i</p>
+<p>WHERE i.indrelid = c.conrelid AND i.indkey[0] = c.conkey[1]</p>
+<p>);</p>
+<p>```</p>
+<ul>
+<li>Inspect <code>pg_indexes</code> after <code>CREATE INDEX CONCURRENTLY</code> to confirm zero <code>INVALID</code> indexes remain (<code>SELECT indexrelid::regclass FROM pg_index WHERE NOT indisvalid;</code>).</li>
+</ul>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/postgres-schema-indexing/SKILL.md">/skills/postgres-schema-indexing/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/05-backend-api-data/postgres-schema-indexing/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">postgresql</span><span class="tag">sql</span><span class="tag">indexing</span><span class="tag">migrations</span><span class="tag">query-tuning</span><span class="tag">database-architecture</span><span class="tag">zero-downtime</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/*.sql</span><span class="tag">**/migrations/**</span><span class="tag">**/schema.prisma</span><span class="tag">**/drizzle/**/*.ts</span><span class="tag">**/alembic/**/*.py</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in Backend &amp; Data</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/fastapi-async-production/">Production FastAPI &amp; Pydantic v2 Async Architecture</a></li><li style="margin-bottom:6px;"><a href="/skills/prisma-drizzle-query-tuning/">Prisma &amp; Drizzle ORM Query Tuning &amp; Connection Pooling</a></li><li style="margin-bottom:6px;"><a href="/skills/redis-bullmq-idempotent-workers/">Redis &amp; BullMQ Idempotent Background Workers</a></li><li style="margin-bottom:6px;"><a href="/skills/supabase-rls-auth-architect/">Supabase RLS Performance &amp; SSR Auth Architecture</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- postgres-schema-indexing","rawSkill":"---\nname: \"postgres-schema-indexing\"\ndescription: \"Design high-throughput PostgreSQL 16/17 schemas, composite B-Tree/GIN/partial/covering indexes, and zero-downtime migrations. Use when writing SQL schemas, tuning slow queries, indexing foreign keys, or preventing table locks.\"\nversion: \"1.0.0\"\ncategory: \"05-backend-api-data\"\ntags: [\"postgresql\", \"sql\", \"indexing\", \"migrations\", \"query-tuning\", \"database-architecture\", \"zero-downtime\"]\nglobs: [\"**/*.sql\", \"**/migrations/**\", \"**/schema.prisma\", \"**/drizzle/**/*.ts\", \"**/alembic/**/*.py\"]\n---\n\n# PostgreSQL 16/17 Schema, Indexing & Zero-Downtime Migrations\n\n## When to Activate\n- Designing or reviewing PostgreSQL tables, constraints, JSONB columns, partitioning, or data types.\n- Creating composite B-Tree, partial, covering (`INCLUDE`), or GIN indexes for read-heavy OLTP workloads.\n- Writing schema migrations (`CREATE INDEX`, `ALTER TABLE`, adding foreign keys or `NOT NULL` checks) on live production databases.\n- Debugging sequential scans, high buffer reads, parent-delete lock contention, or empty query results caused by `NULL` semantics.\n\n## Why Default LLM Output Fails\n- **Inverted composite index column order:** LLMs routinely place range columns (`created_at > $1`) ahead of equality columns (`tenant_id = $2, status = $3`), forcing Postgres to scan huge B-Tree subtrees instead of seeking directly to a narrow slice.\n- **Unindexed foreign keys:** Postgres automatically indexes `PRIMARY KEY` and `UNIQUE` constraints, never `REFERENCES` columns. Deleting or updating a parent row without an index on the child foreign key triggers a full sequential scan and lock escalation on the child table.\n- **Blocking DDL in production migrations:** Running bare `CREATE INDEX` or `ALTER TABLE ... ADD CONSTRAINT` inside a standard migration acquires `SHARE` or `ACCESS EXCLUSIVE` locks that stall reads and writes across the entire application pool.\n- **Silent `NOT IN` trap with `NULL`s:** Writing `WHERE id NOT IN (SELECT user_id FROM bans)` silently returns **zero rows** whenever the subquery emits a single `NULL` value because `x <> NULL` evaluates to `UNKNOWN`.\n- **Bloated default JSONB indexes:** Using `USING gin (metadata)` defaults to `jsonb_ops`, indexing every key and value path separately instead of the 3x smaller, faster `jsonb_path_ops` operator class when queries only need `@>` containment.\n\n## Production Patterns\n\n### 1. Equality-First Covering & Partial Indexes + Indexed Foreign Keys\nOrder composite B-Tree keys strictly by **Equality -> Sort -> Range**, attach `INCLUDE` payload columns to unlock heap-free Index-Only Scans (`Heap Fetches: 0`), scope partial predicates (`WHERE deleted_at IS NULL`) to active working sets, and explicitly index every foreign key.\n\n```sql\nCREATE TABLE orders (\n    id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n    tenant_id     uuid NOT NULL REFERENCES tenants(id) ON DELETE RESTRICT,\n    customer_id   uuid NOT NULL REFERENCES customers(id) ON DELETE RESTRICT,\n    status        text NOT NULL CHECK (status IN ('pending', 'paid', 'shipped', 'canceled')),\n    total_cents   bigint NOT NULL CHECK (total_cents >= 0),\n    attributes    jsonb NOT NULL DEFAULT '{}'::jsonb,\n    created_at    timestamptz NOT NULL DEFAULT now(),\n    deleted_at    timestamptz\n);\n\n-- 1. Mandatory FK indexes: prevent child sequential scans & locks on parent DELETE/UPDATE\nCREATE INDEX idx_orders_tenant_id ON orders (tenant_id);\nCREATE INDEX idx_orders_customer_id ON orders (customer_id);\n\n-- 2. Equality (tenant_id, status) -> Sort/Range (created_at DESC) + Covering INCLUDE + Partial filter\nCREATE INDEX idx_orders_active_feed\n    ON orders (tenant_id, status, created_at DESC)\n    INCLUDE (id, customer_id, total_cents)\n    WHERE deleted_at IS NULL;\n\n-- 3. Compact GIN index for @> containment queries (e.g. attributes @> '{\"tier\":\"enterprise\"}')\nCREATE INDEX idx_orders_attributes_gin\n    ON orders USING gin (attributes jsonb_path_ops);\n```\n\n### 2. `NOT EXISTS` Anti-Join (Eliminating the `NOT IN` NULL Disaster)\nAlways express anti-joins with `NOT EXISTS`. Unlike `NOT IN`, `NOT EXISTS` uses three-valued boolean logic safely, short-circuits on the first match, and plans clean Hash Anti Joins or Index Nested Loop Anti Joins.\n\n```sql\n-- SAFE: Returns unbanned customers accurately even if suspended_accounts.customer_id contains NULLs\nSELECT c.id, c.email\nFROM customers AS c\nWHERE c.tenant_id = $1\n  AND NOT EXISTS (\n      SELECT 1\n      FROM suspended_accounts AS s\n      WHERE s.tenant_id = c.tenant_id\n        AND s.customer_id = c.id\n  );\n```\n\n### 3. Lock-Safe Zero-Downtime Migrations (`CONCURRENTLY` + `NOT VALID`)\nGuard every DDL session with an explicit `lock_timeout` so a blocked lock fails fast rather than queuing behind a long query and freezing all subsequent traffic behind an `ACCESS EXCLUSIVE` barrier.\n\n```sql\n-- Phase 1: Run OUTSIDE a transaction block (autocommit mode)\nSET lock_timeout = '2s';\nSET statement_timeout = '15min';\n\nCREATE INDEX CONCURRENTLY IF NOT EXISTS idx_invoices_org_due_at\n    ON invoices (organization_id, due_at)\n    WHERE paid_at IS NULL;\n\n-- Phase 2: Add FK or CHECK constraint without scanning existing rows under ACCESS EXCLUSIVE\nBEGIN;\nSET LOCAL lock_timeout = '2s';\nALTER TABLE invoices\n    ADD CONSTRAINT fk_invoices_organization\n    FOREIGN KEY (organization_id) REFERENCES organizations(id)\n    NOT VALID;\nCOMMIT;\n\n-- Phase 3: Validate existing rows under SHARE UPDATE EXCLUSIVE (reads & writes continue!)\nALTER TABLE invoices VALIDATE CONSTRAINT fk_invoices_organization;\n```\n\n## Hard Rules (NEVER)\n1. **NEVER** run `CREATE INDEX` or `DROP INDEX` without `CONCURRENTLY` on populated production tables.\n2. **NEVER** add a `REFERENCES` foreign key without creating a supporting B-Tree index where that FK column is the leading key.\n3. **NEVER** use `NOT IN (SELECT ...)` against any nullable column or expression; always use `NOT EXISTS`.\n4. **NEVER** place range predicates (`>`, `<`, `BETWEEN`) before equality predicates (`=`) in a composite B-Tree index unless queries exclusively filter by that leading range.\n5. **NEVER** execute production `ALTER TABLE` migrations without setting `lock_timeout` (`1s`–`3s`) and retry logic.\n6. **NEVER** store monetary amounts as `float4`/`float8` or naive `timestamp without time zone`; always use integer minor units (`bigint`) or `numeric(19,4)` and `timestamptz`.\n\n## Verification Gate\n- Run `EXPLAIN (ANALYZE, BUFFERS, WAL)` against representative data volumes (`>= 100k` rows) and confirm `Index Scan` or `Index Only Scan`, zero unexpected `Seq Scan`, and minimal `Rows Removed by Filter`.\n- Audit unindexed foreign keys across the schema before merging migrations:\n  ```sql\n  SELECT conrelid::regclass AS table_name, conname, pg_get_constraintdef(oid)\n  FROM pg_constraint c\n  WHERE contype = 'f'\n    AND NOT EXISTS (\n      SELECT 1 FROM pg_index i\n      WHERE i.indrelid = c.conrelid AND i.indkey[0] = c.conkey[1]\n    );\n  ```\n- Inspect `pg_indexes` after `CREATE INDEX CONCURRENTLY` to confirm zero `INVALID` indexes remain (`SELECT indexrelid::regclass FROM pg_index WHERE NOT indisvalid;`).\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Design high-throughput PostgreSQL 16/17 schemas, composite B-Tree/GIN/partial/covering indexes, and zero-downtime migrations. Use when writing SQL schemas, tuning slow queries, indexing foreign keys, or preventing table locks.\"\nglobs: **/*.sql, **/migrations/**, **/schema.prisma, **/drizzle/**/*.ts, **/alembic/**/*.py\nalwaysApply: false\n---\n\n# PostgreSQL 16/17 Schema, Indexing & Zero-Downtime Migrations\n\n## When to Activate\n- Designing or reviewing PostgreSQL tables, constraints, JSONB columns, partitioning, or data types.\n- Creating composite B-Tree, partial, covering (`INCLUDE`), or GIN indexes for read-heavy OLTP workloads.\n- Writing schema migrations (`CREATE INDEX`, `ALTER TABLE`, adding foreign keys or `NOT NULL` checks) on live production databases.\n- Debugging sequential scans, high buffer reads, parent-delete lock contention, or empty query results caused by `NULL` semantics.\n\n## Why Default LLM Output Fails\n- **Inverted composite index column order:** LLMs routinely place range columns (`created_at > $1`) ahead of equality columns (`tenant_id = $2, status = $3`), forcing Postgres to scan huge B-Tree subtrees instead of seeking directly to a narrow slice.\n- **Unindexed foreign keys:** Postgres automatically indexes `PRIMARY KEY` and `UNIQUE` constraints, never `REFERENCES` columns. Deleting or updating a parent row without an index on the child foreign key triggers a full sequential scan and lock escalation on the child table.\n- **Blocking DDL in production migrations:** Running bare `CREATE INDEX` or `ALTER TABLE ... ADD CONSTRAINT` inside a standard migration acquires `SHARE` or `ACCESS EXCLUSIVE` locks that stall reads and writes across the entire application pool.\n- **Silent `NOT IN` trap with `NULL`s:** Writing `WHERE id NOT IN (SELECT user_id FROM bans)` silently returns **zero rows** whenever the subquery emits a single `NULL` value because `x <> NULL` evaluates to `UNKNOWN`.\n- **Bloated default JSONB indexes:** Using `USING gin (metadata)` defaults to `jsonb_ops`, indexing every key and value path separately instead of the 3x smaller, faster `jsonb_path_ops` operator class when queries only need `@>` containment.\n\n## Production Patterns\n\n### 1. Equality-First Covering & Partial Indexes + Indexed Foreign Keys\nOrder composite B-Tree keys strictly by **Equality -> Sort -> Range**, attach `INCLUDE` payload columns to unlock heap-free Index-Only Scans (`Heap Fetches: 0`), scope partial predicates (`WHERE deleted_at IS NULL`) to active working sets, and explicitly index every foreign key.\n\n```sql\nCREATE TABLE orders (\n    id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n    tenant_id     uuid NOT NULL REFERENCES tenants(id) ON DELETE RESTRICT,\n    customer_id   uuid NOT NULL REFERENCES customers(id) ON DELETE RESTRICT,\n    status        text NOT NULL CHECK (status IN ('pending', 'paid', 'shipped', 'canceled')),\n    total_cents   bigint NOT NULL CHECK (total_cents >= 0),\n    attributes    jsonb NOT NULL DEFAULT '{}'::jsonb,\n    created_at    timestamptz NOT NULL DEFAULT now(),\n    deleted_at    timestamptz\n);\n\n-- 1. Mandatory FK indexes: prevent child sequential scans & locks on parent DELETE/UPDATE\nCREATE INDEX idx_orders_tenant_id ON orders (tenant_id);\nCREATE INDEX idx_orders_customer_id ON orders (customer_id);\n\n-- 2. Equality (tenant_id, status) -> Sort/Range (created_at DESC) + Covering INCLUDE + Partial filter\nCREATE INDEX idx_orders_active_feed\n    ON orders (tenant_id, status, created_at DESC)\n    INCLUDE (id, customer_id, total_cents)\n    WHERE deleted_at IS NULL;\n\n-- 3. Compact GIN index for @> containment queries (e.g. attributes @> '{\"tier\":\"enterprise\"}')\nCREATE INDEX idx_orders_attributes_gin\n    ON orders USING gin (attributes jsonb_path_ops);\n```\n\n### 2. `NOT EXISTS` Anti-Join (Eliminating the `NOT IN` NULL Disaster)\nAlways express anti-joins with `NOT EXISTS`. Unlike `NOT IN`, `NOT EXISTS` uses three-valued boolean logic safely, short-circuits on the first match, and plans clean Hash Anti Joins or Index Nested Loop Anti Joins.\n\n```sql\n-- SAFE: Returns unbanned customers accurately even if suspended_accounts.customer_id contains NULLs\nSELECT c.id, c.email\nFROM customers AS c\nWHERE c.tenant_id = $1\n  AND NOT EXISTS (\n      SELECT 1\n      FROM suspended_accounts AS s\n      WHERE s.tenant_id = c.tenant_id\n        AND s.customer_id = c.id\n  );\n```\n\n### 3. Lock-Safe Zero-Downtime Migrations (`CONCURRENTLY` + `NOT VALID`)\nGuard every DDL session with an explicit `lock_timeout` so a blocked lock fails fast rather than queuing behind a long query and freezing all subsequent traffic behind an `ACCESS EXCLUSIVE` barrier.\n\n```sql\n-- Phase 1: Run OUTSIDE a transaction block (autocommit mode)\nSET lock_timeout = '2s';\nSET statement_timeout = '15min';\n\nCREATE INDEX CONCURRENTLY IF NOT EXISTS idx_invoices_org_due_at\n    ON invoices (organization_id, due_at)\n    WHERE paid_at IS NULL;\n\n-- Phase 2: Add FK or CHECK constraint without scanning existing rows under ACCESS EXCLUSIVE\nBEGIN;\nSET LOCAL lock_timeout = '2s';\nALTER TABLE invoices\n    ADD CONSTRAINT fk_invoices_organization\n    FOREIGN KEY (organization_id) REFERENCES organizations(id)\n    NOT VALID;\nCOMMIT;\n\n-- Phase 3: Validate existing rows under SHARE UPDATE EXCLUSIVE (reads & writes continue!)\nALTER TABLE invoices VALIDATE CONSTRAINT fk_invoices_organization;\n```\n\n## Hard Rules (NEVER)\n1. **NEVER** run `CREATE INDEX` or `DROP INDEX` without `CONCURRENTLY` on populated production tables.\n2. **NEVER** add a `REFERENCES` foreign key without creating a supporting B-Tree index where that FK column is the leading key.\n3. **NEVER** use `NOT IN (SELECT ...)` against any nullable column or expression; always use `NOT EXISTS`.\n4. **NEVER** place range predicates (`>`, `<`, `BETWEEN`) before equality predicates (`=`) in a composite B-Tree index unless queries exclusively filter by that leading range.\n5. **NEVER** execute production `ALTER TABLE` migrations without setting `lock_timeout` (`1s`–`3s`) and retry logic.\n6. **NEVER** store monetary amounts as `float4`/`float8` or naive `timestamp without time zone`; always use integer minor units (`bigint`) or `numeric(19,4)` and `timestamptz`.\n\n## Verification Gate\n- Run `EXPLAIN (ANALYZE, BUFFERS, WAL)` against representative data volumes (`>= 100k` rows) and confirm `Index Scan` or `Index Only Scan`, zero unexpected `Seq Scan`, and minimal `Rows Removed by Filter`.\n- Audit unindexed foreign keys across the schema before merging migrations:\n  ```sql\n  SELECT conrelid::regclass AS table_name, conname, pg_get_constraintdef(oid)\n  FROM pg_constraint c\n  WHERE contype = 'f'\n    AND NOT EXISTS (\n      SELECT 1 FROM pg_index i\n      WHERE i.indrelid = c.conrelid AND i.indkey[0] = c.conkey[1]\n    );\n  ```\n- Inspect `pg_indexes` after `CREATE INDEX CONCURRENTLY` to confirm zero `INVALID` indexes remain (`SELECT indexrelid::regclass FROM pg_index WHERE NOT indisvalid;`).\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Remotion 4 Programmatic Video Engineering — Claude Code, Cursor &amp; Codex Skill (remotion-programmatic-video) | Makary Pro</title>
+  <meta name="description" content="Use when building or debugging Remotion 4 programmatic React videos. Enforces frame-deterministic spring/interpolate motion, zero-flash sequence cuts, safe frame-0 GPU clipPaths, smart KPI odometers, and seam-frame QA.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/remotion-programmatic-video/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/remotion-programmatic-video/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Remotion 4 Programmatic Video Engineering — Production AI Agent Skill">
+  <meta property="og:description" content="Use when building or debugging Remotion 4 programmatic React videos. Enforces frame-deterministic spring/interpolate motion, zero-flash sequence cuts, safe frame-0 GPU clipPaths, smart KPI odometers, and seam-frame QA.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/remotion-programmatic-video/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/remotion-programmatic-video/#skill","name":"Remotion 4 Programmatic Video Engineering (remotion-programmatic-video)","description":"Use when building or debugging Remotion 4 programmatic React videos. Enforces frame-deterministic spring/interpolate motion, zero-flash sequence cuts, safe frame-0 GPU clipPaths, smart KPI odometers, and seam-frame QA.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/remotion-programmatic-video/","license":"https://opensource.org/licenses/MIT","keywords":"remotion, programmatic-video, react-video, motion-graphics, webgl, video-qa","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"Remotion 4, FFmpeg GPU, Three.js, SVG & CDP","item":"https://makpromak.github.io/?cat=09-media-video-graphics"},{"@type":"ListItem","position":3,"name":"Remotion 4 Programmatic Video Engineering","item":"https://makpromak.github.io/skills/remotion-programmatic-video/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">09-media-video-graphics · v1.0.0 · ~1999 tokens</div>
+      <h1 id="remotion-4-programmatic-video-engineering">Remotion 4 Programmatic Video Engineering</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<p>Activate this skill whenever authoring, refactoring, or rendering JSON-driven videos, data-driven reels, explainers, or automated motion graphics with Remotion 4 (<code>remotion</code>, <code>@remotion/cli</code>, <code>@remotion/transitions</code>, <code>@remotion/three</code>). Use it to guarantee frame-exact determinism across multi-worker headless Chromium renders and eliminate visual strobing at sequence cuts.</p>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ol>
+<li><strong>Non-deterministic web timers break parallel workers:</strong> Default React code uses CSS <code>transition</code>, CSS <code>@keyframes</code>, <code>requestAnimationFrame</code>, or <code>setTimeout</code>. Remotion renders frames out of order across headless browser tabs (<code>--concurrency=2+</code>); wall-clock animations freeze, jump backward, or tear between frames.</li>
+<li><strong>1-frame black/white flashes at sequence seams:</strong> LLMs place transparent <code>&lt;Sequence&gt;</code> blocks over an empty canvas or insert accidental 1-frame gaps (<code>from={prevEnd + 1}</code>), causing jarring luminance spikes on cuts.</li>
+<li><strong>Zero-area <code>clipPath</code> disappears on ANGLE GPU:</strong> Writing <code>clipPath: circle(0% at 50% 50%)</code> on frame <code>0</code> under <code>--gl=angle</code> causes Chromium's GPU compositor to cull the layer texture, dropping or flickering on frame <code>1</code>.</li>
+<li><strong>Naive regex counters corrupt technical tokens:</strong> Blindly animating every <code>\d+</code> string turns <code>CVE-2026-3104</code>, <code>v4.12.0</code>, or <code>2026</code> into nonsensical rolling numbers (<code>CVE-0812-1240</code>).</li>
+</ol>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-frame-deterministic-motion-safe-frame-0-clippath-and-zero-flash-backdrop">1. Frame-Deterministic Motion, Safe Frame-0 <code>clipPath</code>, and Zero-Flash Backdrop</h3>
+<p>Drive every visual property purely as <code>f(frame, fps)</code>. Anchor a persistent opaque backdrop outside <code>&lt;Series&gt;</code> so <code>gap = 0</code> cuts never expose transparent alpha, and floor <code>clipPath</code> radii at <code>&gt;= 3%</code> on frame <code>0</code>.</p>
+<div class="code-card"><div class="code-head"><span>tsx</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-tsx">import React from 'react';
+import { AbsoluteFill, Series, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
+
+export interface SceneSpec {
+  id: string;
+  durationInFrames: number;
+  headline: string;
+  metricLabel: string;
+}
+
+export const IrisSceneCard: React.FC&lt;{ headline: string; metricLabel: string }&gt; = ({
+  headline,
+  metricLabel,
+}) =&gt; {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+
+  const reveal = spring({
+    frame,
+    fps,
+    config: { damping: 200, stiffness: 140, mass: 0.9 },
+  });
+
+  // Never start below 3% radius under --gl=angle to prevent GPU layer culling on frame 0
+  const radiusPct = interpolate(reveal, [0, 1], [3, 145], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+  const translateY = interpolate(frame, [0, 18], [24, 0], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+
+  return (
+    &lt;AbsoluteFill
+      style={{
+        backgroundColor: '#12141A',
+        clipPath: `circle(${radiusPct.toFixed(2)}% at 50% 50%)`,
+        justifyContent: 'center',
+        padding: '96px',
+      }}
+    &gt;
+      &lt;div style={{ transform: `translate3d(0, ${translateY.toFixed(2)}px, 0)` }}&gt;
+        &lt;div style={{ fontSize: 64, fontWeight: 700, color: '#F5F7FA' }}&gt;{headline}&lt;/div&gt;
+        &lt;div style={{ fontSize: 96, fontWeight: 800, color: '#6EE7B7', fontVariantNumeric: 'tabular-nums' }}&gt;
+          {metricLabel}
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/AbsoluteFill&gt;
+  );
+};
+
+export const MasterTimeline: React.FC&lt;{ scenes: SceneSpec[] }&gt; = ({ scenes }) =&gt; {
+  const { fps } = useVideoConfig();
+  return (
+    &lt;AbsoluteFill style={{ backgroundColor: '#0B0D12' }}&gt;
+      &lt;Series&gt;
+        {scenes.map((scene) =&gt; {
+          // Rule E12: standalone full-frame shots without persistent anchor must hold &gt;= 5.0s
+          const safeDuration = Math.max(scene.durationInFrames, Math.round(5 * fps));
+          return (
+            &lt;Series.Sequence key={scene.id} durationInFrames={safeDuration} premountFor={Math.round(0.5 * fps)}&gt;
+              &lt;IrisSceneCard headline={scene.headline} metricLabel={scene.metricLabel} /&gt;
+            &lt;/Series.Sequence&gt;
+          );
+        })}
+      &lt;/Series&gt;
+    &lt;/AbsoluteFill&gt;
+  );
+};</code></pre></div>
+<h3 id="2-domain-safe-kpi-odometer-seam-frame-post-render-qa">2. Domain-Safe KPI Odometer &amp; Seam-Frame Post-Render QA</h3>
+<p>Preserve semantic versions (<code>v4.12.0</code>), CVE IDs (<code>CVE-2026-3104</code>), and calendar years (<code>1990..2099</code>) verbatim while smoothly interpolating genuine KPI magnitudes. After rendering, inspect exact cut-seam frames (<code>cut - 1</code>, <code>cut</code>, <code>cut + 1</code>) and a contact sheet.</p>
+<div class="code-card"><div class="code-head"><span>ts</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-ts">import { interpolate } from 'remotion';
+
+const LITERAL_TOKEN_RE = /^(?:CVE-\d{4}-\d+|v?\d+\.\d+(?:\.\d+)+|(?:19|20)\d{2}(?:-(?:19|20)\d{2})?)$/i;
+const KPI_NUMBER_RE = /^([+$€£]?)(\d[\d,]*)(?:\.(\d+))?(%|x|ms|s|k|M|B)?$/;
+
+export function formatSmartOdometer(rawToken: string, frame: number, durationFrames = 24): string {
+  const trimmed = rawToken.trim();
+  if (LITERAL_TOKEN_RE.test(trimmed)) return trimmed;
+
+  const match = trimmed.match(KPI_NUMBER_RE);
+  if (!match) return trimmed;
+
+  const [, prefix = '', intPart, decPart, suffix = ''] = match;
+  const target = Number(`${intPart.replace(/,/g, '')}${decPart ? `.${decPart}` : ''}`);
+  const progress = interpolate(frame, [0, durationFrames], [0.15, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+  const current = target * progress;
+  const decimals = decPart ? decPart.length : 0;
+  const formatted = current.toLocaleString('en-US', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+  return `${prefix}${formatted}${suffix}`;
+}</code></pre></div>
+<div class="code-card"><div class="code-head"><span>bash</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-bash"># Post-render contact-sheet &amp; black-flash seam verification
+ffmpeg -v error -i out/master.mp4 -vf &quot;blackdetect=d=0.03:pix_th=0.08&quot; -f null -
+ffmpeg -y -i out/master.mp4 -vf &quot;fps=2,scale=360:-1,tile=6x5&quot; -frames:v 1 out/qa-contact-sheet.jpg</code></pre></div>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ul>
+<li><strong>NEVER</strong> use CSS <code>transition</code>, CSS <code>animation</code>, <code>setTimeout</code>, <code>setInterval</code>, or <code>Math.random()</code> inside Remotion components (use Remotion's seeded <code>random('seed')</code> and <code>useCurrentFrame()</code>).</li>
+<li><strong>NEVER</strong> call <code>interpolate()</code> on unbounded frame inputs without explicit <code>{ extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }</code>.</li>
+<li><strong>NEVER</strong> pass <code>--crf</code> alongside <code>--hardware-acceleration=if-possible</code> in <code>remotion render</code> — use <code>--video-bitrate=12M --gl=angle</code> so Apple Media Engine stays engaged.</li>
+<li><strong>NEVER</strong> render <code>clipPath</code> with <code>0%</code> area on frame <code>0</code> (<code>circle(0%)</code> or <code>inset(50% 50% 50% 50%)</code>).</li>
+<li><strong>NEVER</strong> mount native HTML <code>&lt;video&gt;</code> or <code>&lt;audio&gt;</code> tags; always use <code>&lt;OffthreadVideo&gt;</code> and <code>&lt;Audio&gt;</code> from <code>remotion</code> for frame-accurate decoding.</li>
+</ul>
+<h2 id="verification-gate">Verification Gate</h2>
+<ol>
+<li>Grep composition source to confirm zero occurrences of <code>transition:</code>, <code>@keyframes</code>, <code>setTimeout</code>, or raw <code>&lt;video</code> tags.</li>
+<li>Verify all <code>Series.Sequence</code> / <code>Sequence</code> offsets sum continuously (<code>gap = 0</code>) over a persistent non-transparent root <code>&lt;AbsoluteFill&gt;</code> and pass <code>premountFor</code> to preload assets before cuts.</li>
+<li>Run <code>blackdetect</code> on the rendered <code>.mp4</code> and visually inspect <code>qa-contact-sheet.jpg</code> plus exact cut boundary frames (<code>cutFrame - 1</code>, <code>cutFrame</code>, <code>cutFrame + 1</code>) to confirm zero flashes, zero clipped faces, and intact version/year strings.</li>
+</ol>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/remotion-programmatic-video/SKILL.md">/skills/remotion-programmatic-video/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/09-media-video-graphics/remotion-programmatic-video/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">remotion</span><span class="tag">programmatic-video</span><span class="tag">react-video</span><span class="tag">motion-graphics</span><span class="tag">webgl</span><span class="tag">video-qa</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/*.tsx</span><span class="tag">**/*.ts</span><span class="tag">**/remotion.config.*</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in Video &amp; Graphics</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/ffmpeg-videotoolbox-audio-lufs/">Hardware-Accelerated FFmpeg &amp; EBU R128 Audio Mastering</a></li><li style="margin-bottom:6px;"><a href="/skills/headless-chrome-cdp-extraction/">Pixel-Accurate Headless Chrome &amp; CDP Visual Harvesting</a></li><li style="margin-bottom:6px;"><a href="/skills/svg-canvas-dataviz-engineering/">High-Precision SVG &amp; HTML5 Canvas Data Visualization</a></li><li style="margin-bottom:6px;"><a href="/skills/threejs-r3f-shader-perf/">Smooth 60fps Three.js, React Three Fiber &amp; GLSL Shaders</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- remotion-programmatic-video","rawSkill":"---\nname: \"remotion-programmatic-video\"\ndescription: \"Use when building or debugging Remotion 4 programmatic React videos. Enforces frame-deterministic spring/interpolate motion, zero-flash sequence cuts, safe frame-0 GPU clipPaths, smart KPI odometers, and seam-frame QA.\"\nversion: \"1.0.0\"\ncategory: \"09-media-video-graphics\"\ntags: [\"remotion\", \"programmatic-video\", \"react-video\", \"motion-graphics\", \"webgl\", \"video-qa\"]\nglobs: [\"**/*.tsx\", \"**/*.ts\", \"**/remotion.config.*\"]\n---\n\n# Remotion 4 Programmatic Video Engineering\n\n## When to Activate\nActivate this skill whenever authoring, refactoring, or rendering JSON-driven videos, data-driven reels, explainers, or automated motion graphics with Remotion 4 (`remotion`, `@remotion/cli`, `@remotion/transitions`, `@remotion/three`). Use it to guarantee frame-exact determinism across multi-worker headless Chromium renders and eliminate visual strobing at sequence cuts.\n\n## Why Default LLM Output Fails\n1. **Non-deterministic web timers break parallel workers:** Default React code uses CSS `transition`, CSS `@keyframes`, `requestAnimationFrame`, or `setTimeout`. Remotion renders frames out of order across headless browser tabs (`--concurrency=2+`); wall-clock animations freeze, jump backward, or tear between frames.\n2. **1-frame black/white flashes at sequence seams:** LLMs place transparent `<Sequence>` blocks over an empty canvas or insert accidental 1-frame gaps (`from={prevEnd + 1}`), causing jarring luminance spikes on cuts.\n3. **Zero-area `clipPath` disappears on ANGLE GPU:** Writing `clipPath: circle(0% at 50% 50%)` on frame `0` under `--gl=angle` causes Chromium's GPU compositor to cull the layer texture, dropping or flickering on frame `1`.\n4. **Naive regex counters corrupt technical tokens:** Blindly animating every `\\d+` string turns `CVE-2026-3104`, `v4.12.0`, or `2026` into nonsensical rolling numbers (`CVE-0812-1240`).\n\n## Production Patterns\n\n### 1. Frame-Deterministic Motion, Safe Frame-0 `clipPath`, and Zero-Flash Backdrop\nDrive every visual property purely as `f(frame, fps)`. Anchor a persistent opaque backdrop outside `<Series>` so `gap = 0` cuts never expose transparent alpha, and floor `clipPath` radii at `>= 3%` on frame `0`.\n\n```tsx\nimport React from 'react';\nimport { AbsoluteFill, Series, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';\n\nexport interface SceneSpec {\n  id: string;\n  durationInFrames: number;\n  headline: string;\n  metricLabel: string;\n}\n\nexport const IrisSceneCard: React.FC<{ headline: string; metricLabel: string }> = ({\n  headline,\n  metricLabel,\n}) => {\n  const frame = useCurrentFrame();\n  const { fps } = useVideoConfig();\n\n  const reveal = spring({\n    frame,\n    fps,\n    config: { damping: 200, stiffness: 140, mass: 0.9 },\n  });\n\n  // Never start below 3% radius under --gl=angle to prevent GPU layer culling on frame 0\n  const radiusPct = interpolate(reveal, [0, 1], [3, 145], {\n    extrapolateLeft: 'clamp',\n    extrapolateRight: 'clamp',\n  });\n  const translateY = interpolate(frame, [0, 18], [24, 0], {\n    extrapolateLeft: 'clamp',\n    extrapolateRight: 'clamp',\n  });\n\n  return (\n    <AbsoluteFill\n      style={{\n        backgroundColor: '#12141A',\n        clipPath: `circle(${radiusPct.toFixed(2)}% at 50% 50%)`,\n        justifyContent: 'center',\n        padding: '96px',\n      }}\n    >\n      <div style={{ transform: `translate3d(0, ${translateY.toFixed(2)}px, 0)` }}>\n        <div style={{ fontSize: 64, fontWeight: 700, color: '#F5F7FA' }}>{headline}<\/div>\n        <div style={{ fontSize: 96, fontWeight: 800, color: '#6EE7B7', fontVariantNumeric: 'tabular-nums' }}>\n          {metricLabel}\n        <\/div>\n      <\/div>\n    <\/AbsoluteFill>\n  );\n};\n\nexport const MasterTimeline: React.FC<{ scenes: SceneSpec[] }> = ({ scenes }) => {\n  const { fps } = useVideoConfig();\n  return (\n    <AbsoluteFill style={{ backgroundColor: '#0B0D12' }}>\n      <Series>\n        {scenes.map((scene) => {\n          // Rule E12: standalone full-frame shots without persistent anchor must hold >= 5.0s\n          const safeDuration = Math.max(scene.durationInFrames, Math.round(5 * fps));\n          return (\n            <Series.Sequence key={scene.id} durationInFrames={safeDuration} premountFor={Math.round(0.5 * fps)}>\n              <IrisSceneCard headline={scene.headline} metricLabel={scene.metricLabel} />\n            <\/Series.Sequence>\n          );\n        })}\n      <\/Series>\n    <\/AbsoluteFill>\n  );\n};\n```\n\n### 2. Domain-Safe KPI Odometer & Seam-Frame Post-Render QA\nPreserve semantic versions (`v4.12.0`), CVE IDs (`CVE-2026-3104`), and calendar years (`1990..2099`) verbatim while smoothly interpolating genuine KPI magnitudes. After rendering, inspect exact cut-seam frames (`cut - 1`, `cut`, `cut + 1`) and a contact sheet.\n\n```ts\nimport { interpolate } from 'remotion';\n\nconst LITERAL_TOKEN_RE = /^(?:CVE-\\d{4}-\\d+|v?\\d+\\.\\d+(?:\\.\\d+)+|(?:19|20)\\d{2}(?:-(?:19|20)\\d{2})?)$/i;\nconst KPI_NUMBER_RE = /^([+$€£]?)(\\d[\\d,]*)(?:\\.(\\d+))?(%|x|ms|s|k|M|B)?$/;\n\nexport function formatSmartOdometer(rawToken: string, frame: number, durationFrames = 24): string {\n  const trimmed = rawToken.trim();\n  if (LITERAL_TOKEN_RE.test(trimmed)) return trimmed;\n\n  const match = trimmed.match(KPI_NUMBER_RE);\n  if (!match) return trimmed;\n\n  const [, prefix = '', intPart, decPart, suffix = ''] = match;\n  const target = Number(`${intPart.replace(/,/g, '')}${decPart ? `.${decPart}` : ''}`);\n  const progress = interpolate(frame, [0, durationFrames], [0.15, 1], {\n    extrapolateLeft: 'clamp',\n    extrapolateRight: 'clamp',\n  });\n  const current = target * progress;\n  const decimals = decPart ? decPart.length : 0;\n  const formatted = current.toLocaleString('en-US', {\n    minimumFractionDigits: decimals,\n    maximumFractionDigits: decimals,\n  });\n  return `${prefix}${formatted}${suffix}`;\n}\n```\n\n```bash\n# Post-render contact-sheet & black-flash seam verification\nffmpeg -v error -i out/master.mp4 -vf \"blackdetect=d=0.03:pix_th=0.08\" -f null -\nffmpeg -y -i out/master.mp4 -vf \"fps=2,scale=360:-1,tile=6x5\" -frames:v 1 out/qa-contact-sheet.jpg\n```\n\n## Hard Rules (NEVER)\n- **NEVER** use CSS `transition`, CSS `animation`, `setTimeout`, `setInterval`, or `Math.random()` inside Remotion components (use Remotion's seeded `random('seed')` and `useCurrentFrame()`).\n- **NEVER** call `interpolate()` on unbounded frame inputs without explicit `{ extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }`.\n- **NEVER** pass `--crf` alongside `--hardware-acceleration=if-possible` in `remotion render` — use `--video-bitrate=12M --gl=angle` so Apple Media Engine stays engaged.\n- **NEVER** render `clipPath` with `0%` area on frame `0` (`circle(0%)` or `inset(50% 50% 50% 50%)`).\n- **NEVER** mount native HTML `<video>` or `<audio>` tags; always use `<OffthreadVideo>` and `<Audio>` from `remotion` for frame-accurate decoding.\n\n## Verification Gate\n1. Grep composition source to confirm zero occurrences of `transition:`, `@keyframes`, `setTimeout`, or raw `<video` tags.\n2. Verify all `Series.Sequence` / `Sequence` offsets sum continuously (`gap = 0`) over a persistent non-transparent root `<AbsoluteFill>` and pass `premountFor` to preload assets before cuts.\n3. Run `blackdetect` on the rendered `.mp4` and visually inspect `qa-contact-sheet.jpg` plus exact cut boundary frames (`cutFrame - 1`, `cutFrame`, `cutFrame + 1`) to confirm zero flashes, zero clipped faces, and intact version/year strings.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Use when building or debugging Remotion 4 programmatic React videos. Enforces frame-deterministic spring/interpolate motion, zero-flash sequence cuts, safe frame-0 GPU clipPaths, smart KPI odometers, and seam-frame QA.\"\nglobs: **/*.tsx, **/*.ts, **/remotion.config.*\nalwaysApply: false\n---\n\n# Remotion 4 Programmatic Video Engineering\n\n## When to Activate\nActivate this skill whenever authoring, refactoring, or rendering JSON-driven videos, data-driven reels, explainers, or automated motion graphics with Remotion 4 (`remotion`, `@remotion/cli`, `@remotion/transitions`, `@remotion/three`). Use it to guarantee frame-exact determinism across multi-worker headless Chromium renders and eliminate visual strobing at sequence cuts.\n\n## Why Default LLM Output Fails\n1. **Non-deterministic web timers break parallel workers:** Default React code uses CSS `transition`, CSS `@keyframes`, `requestAnimationFrame`, or `setTimeout`. Remotion renders frames out of order across headless browser tabs (`--concurrency=2+`); wall-clock animations freeze, jump backward, or tear between frames.\n2. **1-frame black/white flashes at sequence seams:** LLMs place transparent `<Sequence>` blocks over an empty canvas or insert accidental 1-frame gaps (`from={prevEnd + 1}`), causing jarring luminance spikes on cuts.\n3. **Zero-area `clipPath` disappears on ANGLE GPU:** Writing `clipPath: circle(0% at 50% 50%)` on frame `0` under `--gl=angle` causes Chromium's GPU compositor to cull the layer texture, dropping or flickering on frame `1`.\n4. **Naive regex counters corrupt technical tokens:** Blindly animating every `\\d+` string turns `CVE-2026-3104`, `v4.12.0`, or `2026` into nonsensical rolling numbers (`CVE-0812-1240`).\n\n## Production Patterns\n\n### 1. Frame-Deterministic Motion, Safe Frame-0 `clipPath`, and Zero-Flash Backdrop\nDrive every visual property purely as `f(frame, fps)`. Anchor a persistent opaque backdrop outside `<Series>` so `gap = 0` cuts never expose transparent alpha, and floor `clipPath` radii at `>= 3%` on frame `0`.\n\n```tsx\nimport React from 'react';\nimport { AbsoluteFill, Series, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';\n\nexport interface SceneSpec {\n  id: string;\n  durationInFrames: number;\n  headline: string;\n  metricLabel: string;\n}\n\nexport const IrisSceneCard: React.FC<{ headline: string; metricLabel: string }> = ({\n  headline,\n  metricLabel,\n}) => {\n  const frame = useCurrentFrame();\n  const { fps } = useVideoConfig();\n\n  const reveal = spring({\n    frame,\n    fps,\n    config: { damping: 200, stiffness: 140, mass: 0.9 },\n  });\n\n  // Never start below 3% radius under --gl=angle to prevent GPU layer culling on frame 0\n  const radiusPct = interpolate(reveal, [0, 1], [3, 145], {\n    extrapolateLeft: 'clamp',\n    extrapolateRight: 'clamp',\n  });\n  const translateY = interpolate(frame, [0, 18], [24, 0], {\n    extrapolateLeft: 'clamp',\n    extrapolateRight: 'clamp',\n  });\n\n  return (\n    <AbsoluteFill\n      style={{\n        backgroundColor: '#12141A',\n        clipPath: `circle(${radiusPct.toFixed(2)}% at 50% 50%)`,\n        justifyContent: 'center',\n        padding: '96px',\n      }}\n    >\n      <div style={{ transform: `translate3d(0, ${translateY.toFixed(2)}px, 0)` }}>\n        <div style={{ fontSize: 64, fontWeight: 700, color: '#F5F7FA' }}>{headline}<\/div>\n        <div style={{ fontSize: 96, fontWeight: 800, color: '#6EE7B7', fontVariantNumeric: 'tabular-nums' }}>\n          {metricLabel}\n        <\/div>\n      <\/div>\n    <\/AbsoluteFill>\n  );\n};\n\nexport const MasterTimeline: React.FC<{ scenes: SceneSpec[] }> = ({ scenes }) => {\n  const { fps } = useVideoConfig();\n  return (\n    <AbsoluteFill style={{ backgroundColor: '#0B0D12' }}>\n      <Series>\n        {scenes.map((scene) => {\n          // Rule E12: standalone full-frame shots without persistent anchor must hold >= 5.0s\n          const safeDuration = Math.max(scene.durationInFrames, Math.round(5 * fps));\n          return (\n            <Series.Sequence key={scene.id} durationInFrames={safeDuration} premountFor={Math.round(0.5 * fps)}>\n              <IrisSceneCard headline={scene.headline} metricLabel={scene.metricLabel} />\n            <\/Series.Sequence>\n          );\n        })}\n      <\/Series>\n    <\/AbsoluteFill>\n  );\n};\n```\n\n### 2. Domain-Safe KPI Odometer & Seam-Frame Post-Render QA\nPreserve semantic versions (`v4.12.0`), CVE IDs (`CVE-2026-3104`), and calendar years (`1990..2099`) verbatim while smoothly interpolating genuine KPI magnitudes. After rendering, inspect exact cut-seam frames (`cut - 1`, `cut`, `cut + 1`) and a contact sheet.\n\n```ts\nimport { interpolate } from 'remotion';\n\nconst LITERAL_TOKEN_RE = /^(?:CVE-\\d{4}-\\d+|v?\\d+\\.\\d+(?:\\.\\d+)+|(?:19|20)\\d{2}(?:-(?:19|20)\\d{2})?)$/i;\nconst KPI_NUMBER_RE = /^([+$€£]?)(\\d[\\d,]*)(?:\\.(\\d+))?(%|x|ms|s|k|M|B)?$/;\n\nexport function formatSmartOdometer(rawToken: string, frame: number, durationFrames = 24): string {\n  const trimmed = rawToken.trim();\n  if (LITERAL_TOKEN_RE.test(trimmed)) return trimmed;\n\n  const match = trimmed.match(KPI_NUMBER_RE);\n  if (!match) return trimmed;\n\n  const [, prefix = '', intPart, decPart, suffix = ''] = match;\n  const target = Number(`${intPart.replace(/,/g, '')}${decPart ? `.${decPart}` : ''}`);\n  const progress = interpolate(frame, [0, durationFrames], [0.15, 1], {\n    extrapolateLeft: 'clamp',\n    extrapolateRight: 'clamp',\n  });\n  const current = target * progress;\n  const decimals = decPart ? decPart.length : 0;\n  const formatted = current.toLocaleString('en-US', {\n    minimumFractionDigits: decimals,\n    maximumFractionDigits: decimals,\n  });\n  return `${prefix}${formatted}${suffix}`;\n}\n```\n\n```bash\n# Post-render contact-sheet & black-flash seam verification\nffmpeg -v error -i out/master.mp4 -vf \"blackdetect=d=0.03:pix_th=0.08\" -f null -\nffmpeg -y -i out/master.mp4 -vf \"fps=2,scale=360:-1,tile=6x5\" -frames:v 1 out/qa-contact-sheet.jpg\n```\n\n## Hard Rules (NEVER)\n- **NEVER** use CSS `transition`, CSS `animation`, `setTimeout`, `setInterval`, or `Math.random()` inside Remotion components (use Remotion's seeded `random('seed')` and `useCurrentFrame()`).\n- **NEVER** call `interpolate()` on unbounded frame inputs without explicit `{ extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }`.\n- **NEVER** pass `--crf` alongside `--hardware-acceleration=if-possible` in `remotion render` — use `--video-bitrate=12M --gl=angle` so Apple Media Engine stays engaged.\n- **NEVER** render `clipPath` with `0%` area on frame `0` (`circle(0%)` or `inset(50% 50% 50% 50%)`).\n- **NEVER** mount native HTML `<video>` or `<audio>` tags; always use `<OffthreadVideo>` and `<Audio>` from `remotion` for frame-accurate decoding.\n\n## Verification Gate\n1. Grep composition source to confirm zero occurrences of `transition:`, `@keyframes`, `setTimeout`, or raw `<video` tags.\n2. Verify all `Series.Sequence` / `Sequence` offsets sum continuously (`gap = 0`) over a persistent non-transparent root `<AbsoluteFill>` and pass `premountFor` to preload assets before cuts.\n3. Run `blackdetect` on the rendered `.mp4` and visually inspect `qa-contact-sheet.jpg` plus exact cut boundary frames (`cutFrame - 1`, `cutFrame`, `cutFrame + 1`) to confirm zero flashes, zero clipped faces, and intact version/year strings.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

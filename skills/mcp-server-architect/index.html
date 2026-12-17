@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Production MCP Server Architecture (TypeScript &amp; Python) — Claude Code, Cursor &amp; Codex Skill (mcp-server-architect) | Makary Pro</title>
+  <meta name="description" content="Architect production TypeScript and Python Model Context Protocol (MCP) servers over stdio and Streamable HTTP with strict Zod/Pydantic bounds, stdout purity, pagination caps, and recoverable isError tool responses.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/mcp-server-architect/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/mcp-server-architect/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Production MCP Server Architecture (TypeScript &amp; Python) — Production AI Agent Skill">
+  <meta property="og:description" content="Architect production TypeScript and Python Model Context Protocol (MCP) servers over stdio and Streamable HTTP with strict Zod/Pydantic bounds, stdout purity, pagination caps, and recoverable isError tool responses.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/mcp-server-architect/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/mcp-server-architect/#skill","name":"Production MCP Server Architecture (TypeScript & Python) (mcp-server-architect)","description":"Architect production TypeScript and Python Model Context Protocol (MCP) servers over stdio and Streamable HTTP with strict Zod/Pydantic bounds, stdout purity, pagination caps, and recoverable isError tool responses.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/mcp-server-architect/","license":"https://opensource.org/licenses/MIT","keywords":"mcp, model-context-protocol, json-rpc, typescript, fastmcp, tool-calling","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"AI Agents, MCP & Multi-Agent Orchestration","item":"https://makpromak.github.io/?cat=01-ai-agents-mcp"},{"@type":"ListItem","position":3,"name":"Production MCP Server Architecture (TypeScript & Python)","item":"https://makpromak.github.io/skills/mcp-server-architect/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">01-ai-agents-mcp · v1.0.0 · ~2468 tokens</div>
+      <h1 id="production-mcp-server-architecture-typescript-python">Production MCP Server Architecture (TypeScript &amp; Python)</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<p>Activate this skill when creating, refactoring, or auditing Model Context Protocol (MCP) servers, custom agent tools, resource providers, or Streamable HTTP / <code>stdio</code> JSON-RPC 2.0 bridges in TypeScript (<code>@modelcontextprotocol/sdk</code>) or Python (<code>mcp</code> / <code>FastMCP</code>).</p>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ul>
+<li><strong>Corrupted <code>stdio</code> framing:</strong> Default generated code leaves <code>console.log()</code>, <code>dotenv</code> startup banners, or Python <code>print()</code> statements intact. Over <code>stdio</code>, file descriptor <code>1</code> (<code>stdout</code>) belongs exclusively to newline-delimited JSON-RPC 2.0 frames; a single stray log byte breaks host JSON parsing and terminates the server session.</li>
+<li><strong>Deprecated dual-endpoint HTTP+SSE:</strong> LLMs trained on early MCP drafts scaffold legacy <code>/sse</code> + <code>/messages</code> split transports instead of the current single-endpoint <strong>Streamable HTTP</strong> (<code>/mcp</code> with <code>Mcp-Session-Id</code> header management and stateless serverless compatibility).</li>
+<li><strong>Context-window bombs:</strong> Tools return raw database dumps, full recursive directory trees, or 2 MB API payloads without pagination cursors or character budgets, instantly exhausting the calling agent's context window.</li>
+<li><strong>Protocol crashes instead of agent recovery:</strong> Throwing unhandled JS/Python exceptions emits JSON-RPC <code>-32603 Internal error</code>, halting multi-step agent execution instead of returning <code>{ isError: true }</code> with actionable self-correction instructions.</li>
+<li><strong>Unbounded schemas &amp; path traversal:</strong> Using permissive <code>z.string()</code> without <code>.max()</code>, regex constraints, or canonical root containment lets prompt-injected agents read outside workspace boundaries or trigger denial-of-service queries.</li>
+</ul>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-typescript-mcpserver-stdio-with-strict-bounds-containment-output-caps">1. TypeScript <code>McpServer</code> (<code>stdio</code>) with Strict Bounds, Containment &amp; Output Caps</h3>
+<div class="code-card"><div class="code-head"><span>typescript</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-typescript">import { McpServer } from &quot;@modelcontextprotocol/sdk/server/mcp.js&quot;;
+import { StdioServerTransport } from &quot;@modelcontextprotocol/sdk/server/stdio.js&quot;;
+import { z } from &quot;zod&quot;;
+import fs from &quot;node:fs/promises&quot;;
+import path from &quot;node:path&quot;;
+
+const WORKSPACE_ROOT = path.resolve(process.env.WORKSPACE_ROOT ?? process.cwd());
+const MAX_OUTPUT_CHARS = 24_000;
+
+// Route every diagnostic log to stderr; never touch stdout on stdio transport.
+const logStderr = (level: &quot;INFO&quot; | &quot;WARN&quot; | &quot;ERROR&quot;, msg: string, meta?: unknown) =&gt; {
+  process.stderr.write(JSON.stringify({ ts: new Date().toISOString(), level, msg, meta }) + &quot;\n&quot;);
+};
+
+function resolveContainedPath(relativePath: string): string {
+  const resolved = path.resolve(WORKSPACE_ROOT, relativePath);
+  if (resolved !== WORKSPACE_ROOT &amp;&amp; !resolved.startsWith(WORKSPACE_ROOT + path.sep)) {
+    throw new Error(`Path &quot;${relativePath}&quot; escapes allowed workspace root.`);
+  }
+  return resolved;
+}
+
+function capToolOutput(text: string, nextHint: string): string {
+  if (text.length &lt;= MAX_OUTPUT_CHARS) return text;
+  const head = text.slice(0, MAX_OUTPUT_CHARS);
+  return `${head}\n\n[TRUNCATED: returned ${MAX_OUTPUT_CHARS} of ${text.length} chars. ${nextHint}]`;
+}
+
+const server = new McpServer({ name: &quot;repo-inspector-mcp&quot;, version: &quot;1.0.0&quot; });
+
+server.tool(
+  &quot;read_file_slice&quot;,
+  &quot;Read a bounded line range from a workspace file. Use startLine/maxLines to paginate large files.&quot;,
+  {
+    relativePath: z.string().min(1).max(512).describe(&quot;Workspace-relative POSIX file path&quot;),
+    startLine: z.number().int().min(1).max(200_000).default(1),
+    maxLines: z.number().int().min(1).max(400).default(150),
+  },
+  async ({ relativePath, startLine, maxLines }, extra) =&gt; {
+    try {
+      const target = resolveContainedPath(relativePath);
+      const raw = await fs.readFile(target, { encoding: &quot;utf8&quot;, signal: extra.signal });
+      const allLines = raw.split(/\r?\n/);
+      const endLine = Math.min(allLines.length, startLine + maxLines - 1);
+      const slice = allLines
+        .slice(startLine - 1, endLine)
+        .map((line, idx) =&gt; `${startLine + idx}: ${line}`)
+        .join(&quot;\n&quot;);
+      const hasMore = endLine &lt; allLines.length;
+      const footer = hasMore ? `\n\n[Next page: call read_file_slice with startLine=${endLine + 1}]` : &quot;&quot;;
+      return {
+        content: [{
+          type: &quot;text&quot;,
+          text: capToolOutput(
+            `File: ${relativePath} (lines ${startLine}-${endLine} of ${allLines.length})\n${slice}${footer}`,
+            `Reduce maxLines or advance startLine past ${startLine}.`,
+          ),
+        }],
+      };
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      logStderr(&quot;WARN&quot;, &quot;read_file_slice recoverable failure&quot;, { relativePath, message });
+      return {
+        isError: true,
+        content: [{
+          type: &quot;text&quot;,
+          text: `Cannot read &quot;${relativePath}&quot;: ${message}. Verify the path via list_files before retrying.`,
+        }],
+      };
+    }
+  },
+);
+
+const transport = new StdioServerTransport();
+server.connect(transport)
+  .then(() =&gt; logStderr(&quot;INFO&quot;, &quot;MCP stdio server connected&quot;, { root: WORKSPACE_ROOT }))
+  .catch((err) =&gt; { logStderr(&quot;ERROR&quot;, &quot;Fatal MCP startup failure&quot;, { error: String(err) }); process.exit(1); });</code></pre></div>
+<h3 id="2-python-fastmcp-streamable-http-server-with-cursor-pagination-stderr-logging">2. Python <code>FastMCP</code> Streamable HTTP Server with Cursor Pagination &amp; <code>stderr</code> Logging</h3>
+<div class="code-card"><div class="code-head"><span>python</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-python">from __future__ import annotations
+import base64
+import json
+import logging
+import sys
+from typing import Annotated
+from mcp.server.fastmcp import FastMCP
+from pydantic import Field
+
+# Force root and third-party loggers onto stderr before importing noisy libraries.
+logging.basicConfig(level=logging.INFO, stream=sys.stderr, format=&quot;%(asctime)s %(levelname)s %(name)s %(message)s&quot;)
+mcp = FastMCP(&quot;orders-analytics&quot;, stateless_http=True)
+
+def encode_cursor(offset: int) -&gt; str:
+    return base64.urlsafe_b64encode(json.dumps({&quot;o&quot;: offset}).encode()).decode()
+
+def decode_cursor(cursor: str | None) -&gt; int:
+    if not cursor:
+        return 0
+    offset = int(json.loads(base64.urlsafe_b64decode(cursor.encode()).decode()).get(&quot;o&quot;, 0))
+    if offset &lt; 0 or offset &gt; 100_000:
+        raise ValueError(&quot;Cursor offset out of bounds (0..100000).&quot;)
+    return offset
+
+@mcp.tool(description=&quot;Search recent customer orders by status with opaque cursor pagination.&quot;)
+async def search_orders(
+    status: Annotated[str, Field(pattern=r&quot;^(pending|paid|failed|refunded)$&quot;)],
+    limit: Annotated[int, Field(ge=1, le=50, description=&quot;Rows per page (max 50)&quot;)] = 20,
+    cursor: Annotated[str | None, Field(max_length=128)] = None,
+) -&gt; str:
+    try:
+        offset = decode_cursor(cursor)
+    except Exception as exc:
+        return json.dumps({&quot;error&quot;: f&quot;Invalid cursor: {exc}&quot;, &quot;recovery&quot;: &quot;Omit cursor to restart from page 1.&quot;})
+
+    rows = [{&quot;order_id&quot;: f&quot;ord_{offset + i}&quot;, &quot;status&quot;: status, &quot;cents&quot;: 4900} for i in range(limit + 1)]
+    page, has_next = rows[:limit], len(rows) &gt; limit
+    return json.dumps({&quot;items&quot;: page, &quot;count&quot;: len(page), &quot;nextCursor&quot;: encode_cursor(offset + limit) if has_next else None})
+
+if __name__ == &quot;__main__&quot;:
+    mcp.run(transport=&quot;streamable-http&quot;) # Or transport=&quot;stdio&quot; for local subprocess hosts</code></pre></div>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ol>
+<li><strong>NEVER</strong> write to <code>stdout</code> (<code>console.log</code>, <code>process.stdout.write</code>, Python <code>print</code>, or <code>dotenv</code> debug banners) in any MCP server that supports <code>stdio</code> transport.</li>
+<li><strong>NEVER</strong> expose unbounded string, array, or integer tool parameters — enforce <code>.max()</code>, regex enums, numeric <code>.min()/.max()</code>, and <code>additionalProperties: false</code>.</li>
+<li><strong>NEVER</strong> allow raw tool output to exceed <code>24,000</code> characters without deterministic truncation and an explicit pagination or filtering continuation hint.</li>
+<li><strong>NEVER</strong> pass user/agent-supplied file paths, SQL identifiers, or shell fragments without canonical root containment (<code>path.resolve</code> prefix check) or parameterized queries; avoid <code>child_process.exec</code> with shell interpolation (<code>execFile</code> with explicit argv array only).</li>
+<li><strong>NEVER</strong> throw raw unhandled exceptions for domain errors (missing entity, bad filter, rate limit); return <code>isError: true</code> with concrete instructions the LLM can act on in its next turn.</li>
+</ol>
+<h2 id="verification-gate">Verification Gate</h2>
+<ul>
+<li>Pipe a <code>tools/list</code> and <code>tools/call</code> JSON-RPC 2.0 request directly into the <code>stdio</code> binary and assert every emitted line on <code>stdout</code> parses cleanly with <code>JSON.parse()</code> (<code>0</code> non-JSON lines).</li>
+<li>Test oversized responses (<code>&gt; 50 KB</code> fixture) and verify the response length stays <code>&lt;= MAX_OUTPUT_CHARS</code> with a valid pagination cursor or filter hint.</li>
+<li>Pass traversal payloads (<code>../../etc/passwd</code>), oversized strings, and invalid cursors to every tool and verify structured <code>isError: true</code> responses instead of process crashes or leaked files.</li>
+<li>Confirm tool names (<code>snake_case</code>, verb-first) and descriptions concisely specify <em>when</em> to call the tool, required preconditions, and pagination semantics.</li>
+</ul>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/mcp-server-architect/SKILL.md">/skills/mcp-server-architect/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/01-ai-agents-mcp/mcp-server-architect/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">mcp</span><span class="tag">model-context-protocol</span><span class="tag">json-rpc</span><span class="tag">typescript</span><span class="tag">fastmcp</span><span class="tag">tool-calling</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/*mcp*/**/*.ts</span><span class="tag">**/*mcp*/**/*.py</span><span class="tag">**/mcp*.ts</span><span class="tag">**/mcp*.py</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in Agents &amp; MCP</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/blind-10-point-qa-auditor/">Blind 10-Point Quality Gate &amp; Author-Auditor Separation</a></li><li style="margin-bottom:6px;"><a href="/skills/claude-code-workflow-architect/">Agentic Repository &amp; CLAUDE.md Workflow Architecture</a></li><li style="margin-bottom:6px;"><a href="/skills/multi-agent-debate-orchestrator/">5-Role Multi-Agent Debate &amp; Model-Routed Orchestration</a></li><li style="margin-bottom:6px;"><a href="/skills/prompt-structured-outputs/">Deterministic Structured Outputs &amp; Prompt-Caching Engineering</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- mcp-server-architect","rawSkill":"---\nname: \"mcp-server-architect\"\ndescription: \"Architect production TypeScript and Python Model Context Protocol (MCP) servers over stdio and Streamable HTTP with strict Zod/Pydantic bounds, stdout purity, pagination caps, and recoverable isError tool responses.\"\nversion: \"1.0.0\"\ncategory: \"01-ai-agents-mcp\"\ntags: [\"mcp\", \"model-context-protocol\", \"json-rpc\", \"typescript\", \"fastmcp\", \"tool-calling\"]\nglobs: [\"**/*mcp*/**/*.ts\", \"**/*mcp*/**/*.py\", \"**/mcp*.ts\", \"**/mcp*.py\"]\n---\n\n# Production MCP Server Architecture (TypeScript & Python)\n\n## When to Activate\nActivate this skill when creating, refactoring, or auditing Model Context Protocol (MCP) servers, custom agent tools, resource providers, or Streamable HTTP / `stdio` JSON-RPC 2.0 bridges in TypeScript (`@modelcontextprotocol/sdk`) or Python (`mcp` / `FastMCP`).\n\n## Why Default LLM Output Fails\n- **Corrupted `stdio` framing:** Default generated code leaves `console.log()`, `dotenv` startup banners, or Python `print()` statements intact. Over `stdio`, file descriptor `1` (`stdout`) belongs exclusively to newline-delimited JSON-RPC 2.0 frames; a single stray log byte breaks host JSON parsing and terminates the server session.\n- **Deprecated dual-endpoint HTTP+SSE:** LLMs trained on early MCP drafts scaffold legacy `/sse` + `/messages` split transports instead of the current single-endpoint **Streamable HTTP** (`/mcp` with `Mcp-Session-Id` header management and stateless serverless compatibility).\n- **Context-window bombs:** Tools return raw database dumps, full recursive directory trees, or 2 MB API payloads without pagination cursors or character budgets, instantly exhausting the calling agent's context window.\n- **Protocol crashes instead of agent recovery:** Throwing unhandled JS/Python exceptions emits JSON-RPC `-32603 Internal error`, halting multi-step agent execution instead of returning `{ isError: true }` with actionable self-correction instructions.\n- **Unbounded schemas & path traversal:** Using permissive `z.string()` without `.max()`, regex constraints, or canonical root containment lets prompt-injected agents read outside workspace boundaries or trigger denial-of-service queries.\n\n## Production Patterns\n\n### 1. TypeScript `McpServer` (`stdio`) with Strict Bounds, Containment & Output Caps\n```typescript\nimport { McpServer } from \"@modelcontextprotocol/sdk/server/mcp.js\";\nimport { StdioServerTransport } from \"@modelcontextprotocol/sdk/server/stdio.js\";\nimport { z } from \"zod\";\nimport fs from \"node:fs/promises\";\nimport path from \"node:path\";\n\nconst WORKSPACE_ROOT = path.resolve(process.env.WORKSPACE_ROOT ?? process.cwd());\nconst MAX_OUTPUT_CHARS = 24_000;\n\n// Route every diagnostic log to stderr; never touch stdout on stdio transport.\nconst logStderr = (level: \"INFO\" | \"WARN\" | \"ERROR\", msg: string, meta?: unknown) => {\n  process.stderr.write(JSON.stringify({ ts: new Date().toISOString(), level, msg, meta }) + \"\\n\");\n};\n\nfunction resolveContainedPath(relativePath: string): string {\n  const resolved = path.resolve(WORKSPACE_ROOT, relativePath);\n  if (resolved !== WORKSPACE_ROOT && !resolved.startsWith(WORKSPACE_ROOT + path.sep)) {\n    throw new Error(`Path \"${relativePath}\" escapes allowed workspace root.`);\n  }\n  return resolved;\n}\n\nfunction capToolOutput(text: string, nextHint: string): string {\n  if (text.length <= MAX_OUTPUT_CHARS) return text;\n  const head = text.slice(0, MAX_OUTPUT_CHARS);\n  return `${head}\\n\\n[TRUNCATED: returned ${MAX_OUTPUT_CHARS} of ${text.length} chars. ${nextHint}]`;\n}\n\nconst server = new McpServer({ name: \"repo-inspector-mcp\", version: \"1.0.0\" });\n\nserver.tool(\n  \"read_file_slice\",\n  \"Read a bounded line range from a workspace file. Use startLine/maxLines to paginate large files.\",\n  {\n    relativePath: z.string().min(1).max(512).describe(\"Workspace-relative POSIX file path\"),\n    startLine: z.number().int().min(1).max(200_000).default(1),\n    maxLines: z.number().int().min(1).max(400).default(150),\n  },\n  async ({ relativePath, startLine, maxLines }, extra) => {\n    try {\n      const target = resolveContainedPath(relativePath);\n      const raw = await fs.readFile(target, { encoding: \"utf8\", signal: extra.signal });\n      const allLines = raw.split(/\\r?\\n/);\n      const endLine = Math.min(allLines.length, startLine + maxLines - 1);\n      const slice = allLines\n        .slice(startLine - 1, endLine)\n        .map((line, idx) => `${startLine + idx}: ${line}`)\n        .join(\"\\n\");\n      const hasMore = endLine < allLines.length;\n      const footer = hasMore ? `\\n\\n[Next page: call read_file_slice with startLine=${endLine + 1}]` : \"\";\n      return {\n        content: [{\n          type: \"text\",\n          text: capToolOutput(\n            `File: ${relativePath} (lines ${startLine}-${endLine} of ${allLines.length})\\n${slice}${footer}`,\n            `Reduce maxLines or advance startLine past ${startLine}.`,\n          ),\n        }],\n      };\n    } catch (err) {\n      const message = err instanceof Error ? err.message : String(err);\n      logStderr(\"WARN\", \"read_file_slice recoverable failure\", { relativePath, message });\n      return {\n        isError: true,\n        content: [{\n          type: \"text\",\n          text: `Cannot read \"${relativePath}\": ${message}. Verify the path via list_files before retrying.`,\n        }],\n      };\n    }\n  },\n);\n\nconst transport = new StdioServerTransport();\nserver.connect(transport)\n  .then(() => logStderr(\"INFO\", \"MCP stdio server connected\", { root: WORKSPACE_ROOT }))\n  .catch((err) => { logStderr(\"ERROR\", \"Fatal MCP startup failure\", { error: String(err) }); process.exit(1); });\n```\n\n### 2. Python `FastMCP` Streamable HTTP Server with Cursor Pagination & `stderr` Logging\n```python\nfrom __future__ import annotations\nimport base64\nimport json\nimport logging\nimport sys\nfrom typing import Annotated\nfrom mcp.server.fastmcp import FastMCP\nfrom pydantic import Field\n\n# Force root and third-party loggers onto stderr before importing noisy libraries.\nlogging.basicConfig(level=logging.INFO, stream=sys.stderr, format=\"%(asctime)s %(levelname)s %(name)s %(message)s\")\nmcp = FastMCP(\"orders-analytics\", stateless_http=True)\n\ndef encode_cursor(offset: int) -> str:\n    return base64.urlsafe_b64encode(json.dumps({\"o\": offset}).encode()).decode()\n\ndef decode_cursor(cursor: str | None) -> int:\n    if not cursor:\n        return 0\n    offset = int(json.loads(base64.urlsafe_b64decode(cursor.encode()).decode()).get(\"o\", 0))\n    if offset < 0 or offset > 100_000:\n        raise ValueError(\"Cursor offset out of bounds (0..100000).\")\n    return offset\n\n@mcp.tool(description=\"Search recent customer orders by status with opaque cursor pagination.\")\nasync def search_orders(\n    status: Annotated[str, Field(pattern=r\"^(pending|paid|failed|refunded)$\")],\n    limit: Annotated[int, Field(ge=1, le=50, description=\"Rows per page (max 50)\")] = 20,\n    cursor: Annotated[str | None, Field(max_length=128)] = None,\n) -> str:\n    try:\n        offset = decode_cursor(cursor)\n    except Exception as exc:\n        return json.dumps({\"error\": f\"Invalid cursor: {exc}\", \"recovery\": \"Omit cursor to restart from page 1.\"})\n\n    rows = [{\"order_id\": f\"ord_{offset + i}\", \"status\": status, \"cents\": 4900} for i in range(limit + 1)]\n    page, has_next = rows[:limit], len(rows) > limit\n    return json.dumps({\"items\": page, \"count\": len(page), \"nextCursor\": encode_cursor(offset + limit) if has_next else None})\n\nif __name__ == \"__main__\":\n    mcp.run(transport=\"streamable-http\") # Or transport=\"stdio\" for local subprocess hosts\n```\n\n## Hard Rules (NEVER)\n1. **NEVER** write to `stdout` (`console.log`, `process.stdout.write`, Python `print`, or `dotenv` debug banners) in any MCP server that supports `stdio` transport.\n2. **NEVER** expose unbounded string, array, or integer tool parameters — enforce `.max()`, regex enums, numeric `.min()/.max()`, and `additionalProperties: false`.\n3. **NEVER** allow raw tool output to exceed `24,000` characters without deterministic truncation and an explicit pagination or filtering continuation hint.\n4. **NEVER** pass user/agent-supplied file paths, SQL identifiers, or shell fragments without canonical root containment (`path.resolve` prefix check) or parameterized queries; avoid `child_process.exec` with shell interpolation (`execFile` with explicit argv array only).\n5. **NEVER** throw raw unhandled exceptions for domain errors (missing entity, bad filter, rate limit); return `isError: true` with concrete instructions the LLM can act on in its next turn.\n\n## Verification Gate\n- Pipe a `tools/list` and `tools/call` JSON-RPC 2.0 request directly into the `stdio` binary and assert every emitted line on `stdout` parses cleanly with `JSON.parse()` (`0` non-JSON lines).\n- Test oversized responses (`> 50 KB` fixture) and verify the response length stays `<= MAX_OUTPUT_CHARS` with a valid pagination cursor or filter hint.\n- Pass traversal payloads (`../../etc/passwd`), oversized strings, and invalid cursors to every tool and verify structured `isError: true` responses instead of process crashes or leaked files.\n- Confirm tool names (`snake_case`, verb-first) and descriptions concisely specify *when* to call the tool, required preconditions, and pagination semantics.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Architect production TypeScript and Python Model Context Protocol (MCP) servers over stdio and Streamable HTTP with strict Zod/Pydantic bounds, stdout purity, pagination caps, and recoverable isError tool responses.\"\nglobs: **/*mcp*/**/*.ts, **/*mcp*/**/*.py, **/mcp*.ts, **/mcp*.py\nalwaysApply: false\n---\n\n# Production MCP Server Architecture (TypeScript & Python)\n\n## When to Activate\nActivate this skill when creating, refactoring, or auditing Model Context Protocol (MCP) servers, custom agent tools, resource providers, or Streamable HTTP / `stdio` JSON-RPC 2.0 bridges in TypeScript (`@modelcontextprotocol/sdk`) or Python (`mcp` / `FastMCP`).\n\n## Why Default LLM Output Fails\n- **Corrupted `stdio` framing:** Default generated code leaves `console.log()`, `dotenv` startup banners, or Python `print()` statements intact. Over `stdio`, file descriptor `1` (`stdout`) belongs exclusively to newline-delimited JSON-RPC 2.0 frames; a single stray log byte breaks host JSON parsing and terminates the server session.\n- **Deprecated dual-endpoint HTTP+SSE:** LLMs trained on early MCP drafts scaffold legacy `/sse` + `/messages` split transports instead of the current single-endpoint **Streamable HTTP** (`/mcp` with `Mcp-Session-Id` header management and stateless serverless compatibility).\n- **Context-window bombs:** Tools return raw database dumps, full recursive directory trees, or 2 MB API payloads without pagination cursors or character budgets, instantly exhausting the calling agent's context window.\n- **Protocol crashes instead of agent recovery:** Throwing unhandled JS/Python exceptions emits JSON-RPC `-32603 Internal error`, halting multi-step agent execution instead of returning `{ isError: true }` with actionable self-correction instructions.\n- **Unbounded schemas & path traversal:** Using permissive `z.string()` without `.max()`, regex constraints, or canonical root containment lets prompt-injected agents read outside workspace boundaries or trigger denial-of-service queries.\n\n## Production Patterns\n\n### 1. TypeScript `McpServer` (`stdio`) with Strict Bounds, Containment & Output Caps\n```typescript\nimport { McpServer } from \"@modelcontextprotocol/sdk/server/mcp.js\";\nimport { StdioServerTransport } from \"@modelcontextprotocol/sdk/server/stdio.js\";\nimport { z } from \"zod\";\nimport fs from \"node:fs/promises\";\nimport path from \"node:path\";\n\nconst WORKSPACE_ROOT = path.resolve(process.env.WORKSPACE_ROOT ?? process.cwd());\nconst MAX_OUTPUT_CHARS = 24_000;\n\n// Route every diagnostic log to stderr; never touch stdout on stdio transport.\nconst logStderr = (level: \"INFO\" | \"WARN\" | \"ERROR\", msg: string, meta?: unknown) => {\n  process.stderr.write(JSON.stringify({ ts: new Date().toISOString(), level, msg, meta }) + \"\\n\");\n};\n\nfunction resolveContainedPath(relativePath: string): string {\n  const resolved = path.resolve(WORKSPACE_ROOT, relativePath);\n  if (resolved !== WORKSPACE_ROOT && !resolved.startsWith(WORKSPACE_ROOT + path.sep)) {\n    throw new Error(`Path \"${relativePath}\" escapes allowed workspace root.`);\n  }\n  return resolved;\n}\n\nfunction capToolOutput(text: string, nextHint: string): string {\n  if (text.length <= MAX_OUTPUT_CHARS) return text;\n  const head = text.slice(0, MAX_OUTPUT_CHARS);\n  return `${head}\\n\\n[TRUNCATED: returned ${MAX_OUTPUT_CHARS} of ${text.length} chars. ${nextHint}]`;\n}\n\nconst server = new McpServer({ name: \"repo-inspector-mcp\", version: \"1.0.0\" });\n\nserver.tool(\n  \"read_file_slice\",\n  \"Read a bounded line range from a workspace file. Use startLine/maxLines to paginate large files.\",\n  {\n    relativePath: z.string().min(1).max(512).describe(\"Workspace-relative POSIX file path\"),\n    startLine: z.number().int().min(1).max(200_000).default(1),\n    maxLines: z.number().int().min(1).max(400).default(150),\n  },\n  async ({ relativePath, startLine, maxLines }, extra) => {\n    try {\n      const target = resolveContainedPath(relativePath);\n      const raw = await fs.readFile(target, { encoding: \"utf8\", signal: extra.signal });\n      const allLines = raw.split(/\\r?\\n/);\n      const endLine = Math.min(allLines.length, startLine + maxLines - 1);\n      const slice = allLines\n        .slice(startLine - 1, endLine)\n        .map((line, idx) => `${startLine + idx}: ${line}`)\n        .join(\"\\n\");\n      const hasMore = endLine < allLines.length;\n      const footer = hasMore ? `\\n\\n[Next page: call read_file_slice with startLine=${endLine + 1}]` : \"\";\n      return {\n        content: [{\n          type: \"text\",\n          text: capToolOutput(\n            `File: ${relativePath} (lines ${startLine}-${endLine} of ${allLines.length})\\n${slice}${footer}`,\n            `Reduce maxLines or advance startLine past ${startLine}.`,\n          ),\n        }],\n      };\n    } catch (err) {\n      const message = err instanceof Error ? err.message : String(err);\n      logStderr(\"WARN\", \"read_file_slice recoverable failure\", { relativePath, message });\n      return {\n        isError: true,\n        content: [{\n          type: \"text\",\n          text: `Cannot read \"${relativePath}\": ${message}. Verify the path via list_files before retrying.`,\n        }],\n      };\n    }\n  },\n);\n\nconst transport = new StdioServerTransport();\nserver.connect(transport)\n  .then(() => logStderr(\"INFO\", \"MCP stdio server connected\", { root: WORKSPACE_ROOT }))\n  .catch((err) => { logStderr(\"ERROR\", \"Fatal MCP startup failure\", { error: String(err) }); process.exit(1); });\n```\n\n### 2. Python `FastMCP` Streamable HTTP Server with Cursor Pagination & `stderr` Logging\n```python\nfrom __future__ import annotations\nimport base64\nimport json\nimport logging\nimport sys\nfrom typing import Annotated\nfrom mcp.server.fastmcp import FastMCP\nfrom pydantic import Field\n\n# Force root and third-party loggers onto stderr before importing noisy libraries.\nlogging.basicConfig(level=logging.INFO, stream=sys.stderr, format=\"%(asctime)s %(levelname)s %(name)s %(message)s\")\nmcp = FastMCP(\"orders-analytics\", stateless_http=True)\n\ndef encode_cursor(offset: int) -> str:\n    return base64.urlsafe_b64encode(json.dumps({\"o\": offset}).encode()).decode()\n\ndef decode_cursor(cursor: str | None) -> int:\n    if not cursor:\n        return 0\n    offset = int(json.loads(base64.urlsafe_b64decode(cursor.encode()).decode()).get(\"o\", 0))\n    if offset < 0 or offset > 100_000:\n        raise ValueError(\"Cursor offset out of bounds (0..100000).\")\n    return offset\n\n@mcp.tool(description=\"Search recent customer orders by status with opaque cursor pagination.\")\nasync def search_orders(\n    status: Annotated[str, Field(pattern=r\"^(pending|paid|failed|refunded)$\")],\n    limit: Annotated[int, Field(ge=1, le=50, description=\"Rows per page (max 50)\")] = 20,\n    cursor: Annotated[str | None, Field(max_length=128)] = None,\n) -> str:\n    try:\n        offset = decode_cursor(cursor)\n    except Exception as exc:\n        return json.dumps({\"error\": f\"Invalid cursor: {exc}\", \"recovery\": \"Omit cursor to restart from page 1.\"})\n\n    rows = [{\"order_id\": f\"ord_{offset + i}\", \"status\": status, \"cents\": 4900} for i in range(limit + 1)]\n    page, has_next = rows[:limit], len(rows) > limit\n    return json.dumps({\"items\": page, \"count\": len(page), \"nextCursor\": encode_cursor(offset + limit) if has_next else None})\n\nif __name__ == \"__main__\":\n    mcp.run(transport=\"streamable-http\") # Or transport=\"stdio\" for local subprocess hosts\n```\n\n## Hard Rules (NEVER)\n1. **NEVER** write to `stdout` (`console.log`, `process.stdout.write`, Python `print`, or `dotenv` debug banners) in any MCP server that supports `stdio` transport.\n2. **NEVER** expose unbounded string, array, or integer tool parameters — enforce `.max()`, regex enums, numeric `.min()/.max()`, and `additionalProperties: false`.\n3. **NEVER** allow raw tool output to exceed `24,000` characters without deterministic truncation and an explicit pagination or filtering continuation hint.\n4. **NEVER** pass user/agent-supplied file paths, SQL identifiers, or shell fragments without canonical root containment (`path.resolve` prefix check) or parameterized queries; avoid `child_process.exec` with shell interpolation (`execFile` with explicit argv array only).\n5. **NEVER** throw raw unhandled exceptions for domain errors (missing entity, bad filter, rate limit); return `isError: true` with concrete instructions the LLM can act on in its next turn.\n\n## Verification Gate\n- Pipe a `tools/list` and `tools/call` JSON-RPC 2.0 request directly into the `stdio` binary and assert every emitted line on `stdout` parses cleanly with `JSON.parse()` (`0` non-JSON lines).\n- Test oversized responses (`> 50 KB` fixture) and verify the response length stays `<= MAX_OUTPUT_CHARS` with a valid pagination cursor or filter hint.\n- Pass traversal payloads (`../../etc/passwd`), oversized strings, and invalid cursors to every tool and verify structured `isError: true` responses instead of process crashes or leaked files.\n- Confirm tool names (`snake_case`, verb-first) and descriptions concisely specify *when* to call the tool, required preconditions, and pagination semantics.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Next.js 15 App Router Architecture — Claude Code, Cursor &amp; Codex Skill (nextjs-15-app-router) | Makary Pro</title>
+  <meta name="description" content="Architect zero-waterfall Next.js 15 and React 19 App Router apps with awaited async request APIs, parallel Suspense streaming, Zod-typed Server Actions, surgical cache tags, and strict client-leaf isolation.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/nextjs-15-app-router/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/nextjs-15-app-router/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Next.js 15 App Router Architecture — Production AI Agent Skill">
+  <meta property="og:description" content="Architect zero-waterfall Next.js 15 and React 19 App Router apps with awaited async request APIs, parallel Suspense streaming, Zod-typed Server Actions, surgical cache tags, and strict client-leaf isolation.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/nextjs-15-app-router/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/nextjs-15-app-router/#skill","name":"Next.js 15 App Router Architecture (nextjs-15-app-router)","description":"Architect zero-waterfall Next.js 15 and React 19 App Router apps with awaited async request APIs, parallel Suspense streaming, Zod-typed Server Actions, surgical cache tags, and strict client-leaf isolation.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/nextjs-15-app-router/","license":"https://opensource.org/licenses/MIT","keywords":"nextjs-15, app-router, react-19, server-components, server-actions, caching, suspense","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"Next.js 15, React 19, Design Systems & Motion","item":"https://makpromak.github.io/?cat=03-frontend-react-nextjs"},{"@type":"ListItem","position":3,"name":"Next.js 15 App Router Architecture","item":"https://makpromak.github.io/skills/nextjs-15-app-router/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">03-frontend-react-nextjs · v1.0.0 · ~2279 tokens</div>
+      <h1 id="next-js-15-app-router-architecture">Next.js 15 App Router Architecture</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<ul>
+<li>Building or refactoring routes, layouts, Route Handlers, or Server Actions in Next.js 15+ with React 19.</li>
+<li>Fixing Next.js 15 migration breakages around synchronous <code>params</code>, <code>searchParams</code>, <code>cookies()</code>, or <code>headers()</code>.</li>
+<li>Eliminating slow Time-to-First-Byte (TTFB) caused by sequential <code>await</code> server waterfalls or oversized <code>'use client'</code> trees.</li>
+<li>Designing mutation flows with Zod validation, <code>useActionState</code>, and tag-based cache invalidation (<code>revalidateTag</code>).</li>
+</ul>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ul>
+<li><strong>Outdated Next.js 13/14 sync signatures:</strong> Models routinely write <code>({ params }: { params: { slug: string } })</code> or <code>cookies().get('sid')</code> synchronously. In Next.js 15, <code>params</code>, <code>searchParams</code>, <code>cookies()</code>, <code>headers()</code>, and <code>draftMode()</code> are asynchronous Promises and fail runtime/type checks unless awaited.</li>
+<li><strong>Sequential server waterfalls:</strong> Models chain <code>const user = await getUser(); const org = await getOrg(); const metrics = await getMetrics();</code> at the top of a page, summing network latencies and blocking the entire HTML shell on the slowest query.</li>
+<li><strong>Root-level <code>'use client'</code> pollution:</strong> Adding <code>'use client'</code> at the top of a page just to support one toggle button drags data helpers, formatters, and markdown parsers into the client JavaScript bundle.</li>
+<li><strong>Unauthenticated throwing Server Actions:</strong> Server Actions compile to public <code>POST</code> endpoints. Trusting client arguments without session verification and Zod <code>.safeParse()</code>, or nuking global caches with <code>revalidatePath('/', 'layout')</code>, introduces security holes and latency spikes.</li>
+</ul>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-awaited-request-apis-parallel-preload-suspense-streaming">1. Awaited Request APIs + Parallel Preload + Suspense Streaming</h3>
+<p>Start independent queries concurrently and isolate non-critical slow panels behind <code>&lt;Suspense&gt;</code> so the primary shell streams in <code>&lt;100ms</code>.</p>
+<div class="code-card"><div class="code-head"><span>tsx</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-tsx">// app/(dashboard)/projects/[projectId]/page.tsx
+import { Suspense } from 'react';
+import { cookies } from 'next/headers';
+import { notFound } from 'next/navigation';
+import { getProjectSummary, getProjectViewer, getSlowUsageAnalytics } from '@/server/queries/projects';
+import { InteractiveFilterShell } from './interactive-filter-shell';
+
+interface ProjectPageProps {
+  params: Promise&lt;{ projectId: string }&gt;;
+  searchParams: Promise&lt;{ range?: string }&gt;;
+}
+
+export default async function ProjectPage({ params, searchParams }: ProjectPageProps) {
+  // Next.js 15: params, searchParams, cookies(), and headers() MUST be awaited
+  const [{ projectId }, resolvedSearch, cookieStore] = await Promise.all([
+    params,
+    searchParams,
+    cookies(),
+  ]);
+
+  const range = resolvedSearch.range === '30d' ? '30d' : '7d';
+  const locale = cookieStore.get('NEXT_LOCALE')?.value ?? 'en';
+
+  // Fire independent critical reads concurrently — zero sequential waterfall
+  const [viewer, project] = await Promise.all([
+    getProjectViewer(),
+    getProjectSummary(projectId),
+  ]);
+
+  if (!project || !viewer.canRead(project.orgId)) {
+    notFound();
+  }
+
+  return (
+    &lt;main className=&quot;mx-auto max-w-6xl space-y-6 p-6&quot;&gt;
+      &lt;header className=&quot;flex items-center justify-between&quot;&gt;
+        &lt;h1 className=&quot;text-2xl font-semibold tracking-tight&quot;&gt;{project.name}&lt;/h1&gt;
+        &lt;span className=&quot;font-mono text-xs uppercase text-zinc-500&quot;&gt;{locale}&lt;/span&gt;
+      &lt;/header&gt;
+
+      {/* Client wrapper stays a thin leaf; Server Component passes as children */}
+      &lt;InteractiveFilterShell activeRange={range}&gt;
+        &lt;Suspense key={range} fallback={&lt;AnalyticsSkeleton /&gt;}&gt;
+          &lt;UsageAnalyticsPanel projectId={project.id} range={range} /&gt;
+        &lt;/Suspense&gt;
+      &lt;/InteractiveFilterShell&gt;
+    &lt;/main&gt;
+  );
+}
+
+async function UsageAnalyticsPanel({ projectId, range }: { projectId: string; range: '7d' | '30d' }) {
+  const series = await getSlowUsageAnalytics(projectId, range);
+  return &lt;pre className=&quot;rounded-md border p-4 font-mono text-xs&quot;&gt;{JSON.stringify(series)}&lt;/pre&gt;;
+}
+
+function AnalyticsSkeleton() {
+  return &lt;div className=&quot;h-48 animate-pulse rounded-md bg-zinc-900/10 dark:bg-zinc-100/10&quot; /&gt;;
+}</code></pre></div>
+<h3 id="2-guarded-server-queries-zod-validated-server-actions-with-revalidatetag">2. Guarded Server Queries + Zod-Validated Server Actions with <code>revalidateTag</code></h3>
+<p>Protect server modules with <code>import 'server-only'</code>, tag cached reads deterministically, and return structured state from Server Actions for React 19 <code>useActionState</code>.</p>
+<div class="code-card"><div class="code-head"><span>ts</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-ts">// src/server/actions/rename-project.ts
+'use server';
+
+import 'server-only';
+import { z } from 'zod';
+import { revalidateTag } from 'next/cache';
+import { requireSessionUser } from '@/server/auth/session';
+import { db } from '@/server/db';
+
+const RenameProjectSchema = z.object({
+  projectId: z.string().uuid(),
+  name: z.string().trim().min(3, 'Name must be at least 3 characters').max(64),
+});
+
+export type RenameActionState =
+  | { status: 'idle' }
+  | { status: 'error'; message: string; fieldErrors?: Record&lt;string, string[]&gt; }
+  | { status: 'success'; updatedName: string };
+
+export async function renameProjectAction(
+  _prevState: RenameActionState,
+  formData: FormData,
+): Promise&lt;RenameActionState&gt; {
+  // 1. Always verify session &amp; tenant authorization inside the action itself
+  const user = await requireSessionUser();
+
+  // 2. Validate untrusted FormData with Zod safeParse (never throw for user input)
+  const parsed = RenameProjectSchema.safeParse({
+    projectId: formData.get('projectId'),
+    name: formData.get('name'),
+  });
+
+  if (!parsed.success) {
+    return {
+      status: 'error',
+      message: 'Check the highlighted fields.',
+      fieldErrors: parsed.error.flatten().fieldErrors,
+    };
+  }
+
+  const { projectId, name } = parsed.data;
+  const updated = await db.project.updateMany({
+    where: { id: projectId, members: { some: { userId: user.id, role: { in: ['OWNER', 'ADMIN'] } } } },
+    data: { name },
+  });
+
+  if (updated.count === 0) {
+    return { status: 'error', message: 'Project not found or insufficient permissions.' };
+  }
+
+  // 3. Bust only the affected cache tag instead of revalidating the entire site
+  revalidateTag(`project:${projectId}`);
+  revalidateTag(`org-projects:${user.activeOrgId}`);
+
+  return { status: 'success', updatedName: name };
+}</code></pre></div>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ol>
+<li><strong>NEVER access <code>params</code>, <code>searchParams</code>, <code>cookies()</code>, or <code>headers()</code> synchronously</strong> in Next.js 15; always type route props as <code>Promise&lt;...&gt;</code> and <code>await</code> them (or unwrap with <code>use()</code> in Client Components).</li>
+<li><strong>NEVER execute independent <code>await</code> queries sequentially</strong> in a Server Component when they do not depend on each other's output; group them with <code>Promise.all</code> or split slow widgets into <code>&lt;Suspense&gt;</code> children.</li>
+<li><strong>NEVER place <code>'use client'</code> on route <code>page.tsx</code> or <code>layout.tsx</code> files</strong>; extract interactive state into minimal leaf components and pass Server Components through <code>children</code> or named ReactNode slots.</li>
+<li><strong>NEVER trust middleware alone to protect Server Actions</strong>; every <code>'use server'</code> function is a directly addressable HTTP endpoint and must enforce authentication, tenant ownership, and Zod input parsing internally.</li>
+<li><strong>NEVER import database clients or secret environment readers without <code>import 'server-only'</code></strong> at the top of the module to guarantee build-time failure if accidentally imported by a client leaf.</li>
+<li><strong>NEVER assume <code>fetch()</code> or <code>GET</code> Route Handlers cache implicitly</strong> in Next.js 15; opt into caching explicitly with <code>next: { revalidate, tags }</code> or <code>'use cache'</code> where staleness is acceptable.</li>
+</ol>
+<h2 id="verification-gate">Verification Gate</h2>
+<ol>
+<li>Run <code>pnpm tsc --noEmit</code> and confirm zero unawaited <code>Promise</code> errors on <code>PageProps</code> and <code>LayoutProps</code> across <code>app/**</code>.</li>
+<li>Scan client boundaries with <code>rg -l &quot;^['\&quot;]use client['\&quot;]&quot; app src</code> and verify zero <code>page.tsx</code> or <code>layout.tsx</code> files appear in the output.</li>
+<li>Inspect server modules with <code>rg -L &quot;server-only&quot; src/server/</code> to ensure every DB, auth, and secret module fails closed on client import.</li>
+<li>Run <code>pnpm next build</code> and inspect the First Load JS table; verify marketing and dashboard shell routes stay lean without leaking server ORM or validation libraries into client chunks.</li>
+</ol>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/nextjs-15-app-router/SKILL.md">/skills/nextjs-15-app-router/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/03-frontend-react-nextjs/nextjs-15-app-router/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">nextjs-15</span><span class="tag">app-router</span><span class="tag">react-19</span><span class="tag">server-components</span><span class="tag">server-actions</span><span class="tag">caching</span><span class="tag">suspense</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">app/**/*.tsx</span><span class="tag">app/**/*.ts</span><span class="tag">src/app/**/*.tsx</span><span class="tag">src/app/**/*.ts</span><span class="tag">next.config.*</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in Frontend &amp; UI</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/anti-slop-editorial-ui/">Anti-Slop Editorial UI Craft</a></li><li style="margin-bottom:6px;"><a href="/skills/purposeful-ui-motion/">Purposeful 60fps UI Motion &amp; Micro-Interactions</a></li><li style="margin-bottom:6px;"><a href="/skills/react-19-composition-perf/">React 19 Composition &amp; Rendering Performance</a></li><li style="margin-bottom:6px;"><a href="/skills/tailwind-v4-design-tokens/">Tailwind CSS v4 &amp; OKLCH Design Tokens</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- nextjs-15-app-router","rawSkill":"---\nname: \"nextjs-15-app-router\"\ndescription: \"Architect zero-waterfall Next.js 15 and React 19 App Router apps with awaited async request APIs, parallel Suspense streaming, Zod-typed Server Actions, surgical cache tags, and strict client-leaf isolation.\"\nversion: \"1.0.0\"\ncategory: \"03-frontend-react-nextjs\"\ntags: [\"nextjs-15\", \"app-router\", \"react-19\", \"server-components\", \"server-actions\", \"caching\", \"suspense\"]\nglobs: [\"app/**/*.tsx\", \"app/**/*.ts\", \"src/app/**/*.tsx\", \"src/app/**/*.ts\", \"next.config.*\"]\n---\n\n# Next.js 15 App Router Architecture\n\n## When to Activate\n- Building or refactoring routes, layouts, Route Handlers, or Server Actions in Next.js 15+ with React 19.\n- Fixing Next.js 15 migration breakages around synchronous `params`, `searchParams`, `cookies()`, or `headers()`.\n- Eliminating slow Time-to-First-Byte (TTFB) caused by sequential `await` server waterfalls or oversized `'use client'` trees.\n- Designing mutation flows with Zod validation, `useActionState`, and tag-based cache invalidation (`revalidateTag`).\n\n## Why Default LLM Output Fails\n- **Outdated Next.js 13/14 sync signatures:** Models routinely write `({ params }: { params: { slug: string } })` or `cookies().get('sid')` synchronously. In Next.js 15, `params`, `searchParams`, `cookies()`, `headers()`, and `draftMode()` are asynchronous Promises and fail runtime/type checks unless awaited.\n- **Sequential server waterfalls:** Models chain `const user = await getUser(); const org = await getOrg(); const metrics = await getMetrics();` at the top of a page, summing network latencies and blocking the entire HTML shell on the slowest query.\n- **Root-level `'use client'` pollution:** Adding `'use client'` at the top of a page just to support one toggle button drags data helpers, formatters, and markdown parsers into the client JavaScript bundle.\n- **Unauthenticated throwing Server Actions:** Server Actions compile to public `POST` endpoints. Trusting client arguments without session verification and Zod `.safeParse()`, or nuking global caches with `revalidatePath('/', 'layout')`, introduces security holes and latency spikes.\n\n## Production Patterns\n\n### 1. Awaited Request APIs + Parallel Preload + Suspense Streaming\nStart independent queries concurrently and isolate non-critical slow panels behind `<Suspense>` so the primary shell streams in `<100ms`.\n\n```tsx\n// app/(dashboard)/projects/[projectId]/page.tsx\nimport { Suspense } from 'react';\nimport { cookies } from 'next/headers';\nimport { notFound } from 'next/navigation';\nimport { getProjectSummary, getProjectViewer, getSlowUsageAnalytics } from '@/server/queries/projects';\nimport { InteractiveFilterShell } from './interactive-filter-shell';\n\ninterface ProjectPageProps {\n  params: Promise<{ projectId: string }>;\n  searchParams: Promise<{ range?: string }>;\n}\n\nexport default async function ProjectPage({ params, searchParams }: ProjectPageProps) {\n  // Next.js 15: params, searchParams, cookies(), and headers() MUST be awaited\n  const [{ projectId }, resolvedSearch, cookieStore] = await Promise.all([\n    params,\n    searchParams,\n    cookies(),\n  ]);\n\n  const range = resolvedSearch.range === '30d' ? '30d' : '7d';\n  const locale = cookieStore.get('NEXT_LOCALE')?.value ?? 'en';\n\n  // Fire independent critical reads concurrently — zero sequential waterfall\n  const [viewer, project] = await Promise.all([\n    getProjectViewer(),\n    getProjectSummary(projectId),\n  ]);\n\n  if (!project || !viewer.canRead(project.orgId)) {\n    notFound();\n  }\n\n  return (\n    <main className=\"mx-auto max-w-6xl space-y-6 p-6\">\n      <header className=\"flex items-center justify-between\">\n        <h1 className=\"text-2xl font-semibold tracking-tight\">{project.name}<\/h1>\n        <span className=\"font-mono text-xs uppercase text-zinc-500\">{locale}<\/span>\n      <\/header>\n\n      {/* Client wrapper stays a thin leaf; Server Component passes as children */}\n      <InteractiveFilterShell activeRange={range}>\n        <Suspense key={range} fallback={<AnalyticsSkeleton />}>\n          <UsageAnalyticsPanel projectId={project.id} range={range} />\n        <\/Suspense>\n      <\/InteractiveFilterShell>\n    <\/main>\n  );\n}\n\nasync function UsageAnalyticsPanel({ projectId, range }: { projectId: string; range: '7d' | '30d' }) {\n  const series = await getSlowUsageAnalytics(projectId, range);\n  return <pre className=\"rounded-md border p-4 font-mono text-xs\">{JSON.stringify(series)}<\/pre>;\n}\n\nfunction AnalyticsSkeleton() {\n  return <div className=\"h-48 animate-pulse rounded-md bg-zinc-900/10 dark:bg-zinc-100/10\" />;\n}\n```\n\n### 2. Guarded Server Queries + Zod-Validated Server Actions with `revalidateTag`\nProtect server modules with `import 'server-only'`, tag cached reads deterministically, and return structured state from Server Actions for React 19 `useActionState`.\n\n```ts\n// src/server/actions/rename-project.ts\n'use server';\n\nimport 'server-only';\nimport { z } from 'zod';\nimport { revalidateTag } from 'next/cache';\nimport { requireSessionUser } from '@/server/auth/session';\nimport { db } from '@/server/db';\n\nconst RenameProjectSchema = z.object({\n  projectId: z.string().uuid(),\n  name: z.string().trim().min(3, 'Name must be at least 3 characters').max(64),\n});\n\nexport type RenameActionState =\n  | { status: 'idle' }\n  | { status: 'error'; message: string; fieldErrors?: Record<string, string[]> }\n  | { status: 'success'; updatedName: string };\n\nexport async function renameProjectAction(\n  _prevState: RenameActionState,\n  formData: FormData,\n): Promise<RenameActionState> {\n  // 1. Always verify session & tenant authorization inside the action itself\n  const user = await requireSessionUser();\n\n  // 2. Validate untrusted FormData with Zod safeParse (never throw for user input)\n  const parsed = RenameProjectSchema.safeParse({\n    projectId: formData.get('projectId'),\n    name: formData.get('name'),\n  });\n\n  if (!parsed.success) {\n    return {\n      status: 'error',\n      message: 'Check the highlighted fields.',\n      fieldErrors: parsed.error.flatten().fieldErrors,\n    };\n  }\n\n  const { projectId, name } = parsed.data;\n  const updated = await db.project.updateMany({\n    where: { id: projectId, members: { some: { userId: user.id, role: { in: ['OWNER', 'ADMIN'] } } } },\n    data: { name },\n  });\n\n  if (updated.count === 0) {\n    return { status: 'error', message: 'Project not found or insufficient permissions.' };\n  }\n\n  // 3. Bust only the affected cache tag instead of revalidating the entire site\n  revalidateTag(`project:${projectId}`);\n  revalidateTag(`org-projects:${user.activeOrgId}`);\n\n  return { status: 'success', updatedName: name };\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER access `params`, `searchParams`, `cookies()`, or `headers()` synchronously** in Next.js 15; always type route props as `Promise<...>` and `await` them (or unwrap with `use()` in Client Components).\n2. **NEVER execute independent `await` queries sequentially** in a Server Component when they do not depend on each other's output; group them with `Promise.all` or split slow widgets into `<Suspense>` children.\n3. **NEVER place `'use client'` on route `page.tsx` or `layout.tsx` files**; extract interactive state into minimal leaf components and pass Server Components through `children` or named ReactNode slots.\n4. **NEVER trust middleware alone to protect Server Actions**; every `'use server'` function is a directly addressable HTTP endpoint and must enforce authentication, tenant ownership, and Zod input parsing internally.\n5. **NEVER import database clients or secret environment readers without `import 'server-only'`** at the top of the module to guarantee build-time failure if accidentally imported by a client leaf.\n6. **NEVER assume `fetch()` or `GET` Route Handlers cache implicitly** in Next.js 15; opt into caching explicitly with `next: { revalidate, tags }` or `'use cache'` where staleness is acceptable.\n\n## Verification Gate\n1. Run `pnpm tsc --noEmit` and confirm zero unawaited `Promise` errors on `PageProps` and `LayoutProps` across `app/**`.\n2. Scan client boundaries with `rg -l \"^['\\\"]use client['\\\"]\" app src` and verify zero `page.tsx` or `layout.tsx` files appear in the output.\n3. Inspect server modules with `rg -L \"server-only\" src/server/` to ensure every DB, auth, and secret module fails closed on client import.\n4. Run `pnpm next build` and inspect the First Load JS table; verify marketing and dashboard shell routes stay lean without leaking server ORM or validation libraries into client chunks.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Architect zero-waterfall Next.js 15 and React 19 App Router apps with awaited async request APIs, parallel Suspense streaming, Zod-typed Server Actions, surgical cache tags, and strict client-leaf isolation.\"\nglobs: app/**/*.tsx, app/**/*.ts, src/app/**/*.tsx, src/app/**/*.ts, next.config.*\nalwaysApply: false\n---\n\n# Next.js 15 App Router Architecture\n\n## When to Activate\n- Building or refactoring routes, layouts, Route Handlers, or Server Actions in Next.js 15+ with React 19.\n- Fixing Next.js 15 migration breakages around synchronous `params`, `searchParams`, `cookies()`, or `headers()`.\n- Eliminating slow Time-to-First-Byte (TTFB) caused by sequential `await` server waterfalls or oversized `'use client'` trees.\n- Designing mutation flows with Zod validation, `useActionState`, and tag-based cache invalidation (`revalidateTag`).\n\n## Why Default LLM Output Fails\n- **Outdated Next.js 13/14 sync signatures:** Models routinely write `({ params }: { params: { slug: string } })` or `cookies().get('sid')` synchronously. In Next.js 15, `params`, `searchParams`, `cookies()`, `headers()`, and `draftMode()` are asynchronous Promises and fail runtime/type checks unless awaited.\n- **Sequential server waterfalls:** Models chain `const user = await getUser(); const org = await getOrg(); const metrics = await getMetrics();` at the top of a page, summing network latencies and blocking the entire HTML shell on the slowest query.\n- **Root-level `'use client'` pollution:** Adding `'use client'` at the top of a page just to support one toggle button drags data helpers, formatters, and markdown parsers into the client JavaScript bundle.\n- **Unauthenticated throwing Server Actions:** Server Actions compile to public `POST` endpoints. Trusting client arguments without session verification and Zod `.safeParse()`, or nuking global caches with `revalidatePath('/', 'layout')`, introduces security holes and latency spikes.\n\n## Production Patterns\n\n### 1. Awaited Request APIs + Parallel Preload + Suspense Streaming\nStart independent queries concurrently and isolate non-critical slow panels behind `<Suspense>` so the primary shell streams in `<100ms`.\n\n```tsx\n// app/(dashboard)/projects/[projectId]/page.tsx\nimport { Suspense } from 'react';\nimport { cookies } from 'next/headers';\nimport { notFound } from 'next/navigation';\nimport { getProjectSummary, getProjectViewer, getSlowUsageAnalytics } from '@/server/queries/projects';\nimport { InteractiveFilterShell } from './interactive-filter-shell';\n\ninterface ProjectPageProps {\n  params: Promise<{ projectId: string }>;\n  searchParams: Promise<{ range?: string }>;\n}\n\nexport default async function ProjectPage({ params, searchParams }: ProjectPageProps) {\n  // Next.js 15: params, searchParams, cookies(), and headers() MUST be awaited\n  const [{ projectId }, resolvedSearch, cookieStore] = await Promise.all([\n    params,\n    searchParams,\n    cookies(),\n  ]);\n\n  const range = resolvedSearch.range === '30d' ? '30d' : '7d';\n  const locale = cookieStore.get('NEXT_LOCALE')?.value ?? 'en';\n\n  // Fire independent critical reads concurrently — zero sequential waterfall\n  const [viewer, project] = await Promise.all([\n    getProjectViewer(),\n    getProjectSummary(projectId),\n  ]);\n\n  if (!project || !viewer.canRead(project.orgId)) {\n    notFound();\n  }\n\n  return (\n    <main className=\"mx-auto max-w-6xl space-y-6 p-6\">\n      <header className=\"flex items-center justify-between\">\n        <h1 className=\"text-2xl font-semibold tracking-tight\">{project.name}<\/h1>\n        <span className=\"font-mono text-xs uppercase text-zinc-500\">{locale}<\/span>\n      <\/header>\n\n      {/* Client wrapper stays a thin leaf; Server Component passes as children */}\n      <InteractiveFilterShell activeRange={range}>\n        <Suspense key={range} fallback={<AnalyticsSkeleton />}>\n          <UsageAnalyticsPanel projectId={project.id} range={range} />\n        <\/Suspense>\n      <\/InteractiveFilterShell>\n    <\/main>\n  );\n}\n\nasync function UsageAnalyticsPanel({ projectId, range }: { projectId: string; range: '7d' | '30d' }) {\n  const series = await getSlowUsageAnalytics(projectId, range);\n  return <pre className=\"rounded-md border p-4 font-mono text-xs\">{JSON.stringify(series)}<\/pre>;\n}\n\nfunction AnalyticsSkeleton() {\n  return <div className=\"h-48 animate-pulse rounded-md bg-zinc-900/10 dark:bg-zinc-100/10\" />;\n}\n```\n\n### 2. Guarded Server Queries + Zod-Validated Server Actions with `revalidateTag`\nProtect server modules with `import 'server-only'`, tag cached reads deterministically, and return structured state from Server Actions for React 19 `useActionState`.\n\n```ts\n// src/server/actions/rename-project.ts\n'use server';\n\nimport 'server-only';\nimport { z } from 'zod';\nimport { revalidateTag } from 'next/cache';\nimport { requireSessionUser } from '@/server/auth/session';\nimport { db } from '@/server/db';\n\nconst RenameProjectSchema = z.object({\n  projectId: z.string().uuid(),\n  name: z.string().trim().min(3, 'Name must be at least 3 characters').max(64),\n});\n\nexport type RenameActionState =\n  | { status: 'idle' }\n  | { status: 'error'; message: string; fieldErrors?: Record<string, string[]> }\n  | { status: 'success'; updatedName: string };\n\nexport async function renameProjectAction(\n  _prevState: RenameActionState,\n  formData: FormData,\n): Promise<RenameActionState> {\n  // 1. Always verify session & tenant authorization inside the action itself\n  const user = await requireSessionUser();\n\n  // 2. Validate untrusted FormData with Zod safeParse (never throw for user input)\n  const parsed = RenameProjectSchema.safeParse({\n    projectId: formData.get('projectId'),\n    name: formData.get('name'),\n  });\n\n  if (!parsed.success) {\n    return {\n      status: 'error',\n      message: 'Check the highlighted fields.',\n      fieldErrors: parsed.error.flatten().fieldErrors,\n    };\n  }\n\n  const { projectId, name } = parsed.data;\n  const updated = await db.project.updateMany({\n    where: { id: projectId, members: { some: { userId: user.id, role: { in: ['OWNER', 'ADMIN'] } } } },\n    data: { name },\n  });\n\n  if (updated.count === 0) {\n    return { status: 'error', message: 'Project not found or insufficient permissions.' };\n  }\n\n  // 3. Bust only the affected cache tag instead of revalidating the entire site\n  revalidateTag(`project:${projectId}`);\n  revalidateTag(`org-projects:${user.activeOrgId}`);\n\n  return { status: 'success', updatedName: name };\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER access `params`, `searchParams`, `cookies()`, or `headers()` synchronously** in Next.js 15; always type route props as `Promise<...>` and `await` them (or unwrap with `use()` in Client Components).\n2. **NEVER execute independent `await` queries sequentially** in a Server Component when they do not depend on each other's output; group them with `Promise.all` or split slow widgets into `<Suspense>` children.\n3. **NEVER place `'use client'` on route `page.tsx` or `layout.tsx` files**; extract interactive state into minimal leaf components and pass Server Components through `children` or named ReactNode slots.\n4. **NEVER trust middleware alone to protect Server Actions**; every `'use server'` function is a directly addressable HTTP endpoint and must enforce authentication, tenant ownership, and Zod input parsing internally.\n5. **NEVER import database clients or secret environment readers without `import 'server-only'`** at the top of the module to guarantee build-time failure if accidentally imported by a client leaf.\n6. **NEVER assume `fetch()` or `GET` Route Handlers cache implicitly** in Next.js 15; opt into caching explicitly with `next: { revalidate, tags }` or `'use cache'` where staleness is acceptable.\n\n## Verification Gate\n1. Run `pnpm tsc --noEmit` and confirm zero unawaited `Promise` errors on `PageProps` and `LayoutProps` across `app/**`.\n2. Scan client boundaries with `rg -l \"^['\\\"]use client['\\\"]\" app src` and verify zero `page.tsx` or `layout.tsx` files appear in the output.\n3. Inspect server modules with `rg -L \"server-only\" src/server/` to ensure every DB, auth, and secret module fails closed on client import.\n4. Run `pnpm next build` and inspect the First Load JS table; verify marketing and dashboard shell routes stay lean without leaking server ORM or validation libraries into client chunks.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

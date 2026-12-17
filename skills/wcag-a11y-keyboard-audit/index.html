@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WCAG 2.2 AA Accessibility &amp; Keyboard Engineering — Claude Code, Cursor &amp; Codex Skill (wcag-a11y-keyboard-audit) | Makary Pro</title>
+  <meta name="description" content="Enforce WCAG 2.2 AA accessibility across web UIs: semantic controls, modal focus trapping and restoration, roving tabindex widgets, polite aria-live announcements, contrast/target sizing, and axe-core CI gates.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/wcag-a11y-keyboard-audit/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/wcag-a11y-keyboard-audit/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="WCAG 2.2 AA Accessibility &amp; Keyboard Engineering — Production AI Agent Skill">
+  <meta property="og:description" content="Enforce WCAG 2.2 AA accessibility across web UIs: semantic controls, modal focus trapping and restoration, roving tabindex widgets, polite aria-live announcements, contrast/target sizing, and axe-core CI gates.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/wcag-a11y-keyboard-audit/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/wcag-a11y-keyboard-audit/#skill","name":"WCAG 2.2 AA Accessibility & Keyboard Engineering (wcag-a11y-keyboard-audit)","description":"Enforce WCAG 2.2 AA accessibility across web UIs: semantic controls, modal focus trapping and restoration, roving tabindex widgets, polite aria-live announcements, contrast/target sizing, and axe-core CI gates.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/wcag-a11y-keyboard-audit/","license":"https://opensource.org/licenses/MIT","keywords":"accessibility, wcag-2-2, a11y, aria, keyboard-navigation, axe-core","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"Playwright E2E, Vitest, WCAG A11y & Profiling","item":"https://makpromak.github.io/?cat=07-testing-qa-debugging"},{"@type":"ListItem","position":3,"name":"WCAG 2.2 AA Accessibility & Keyboard Engineering","item":"https://makpromak.github.io/skills/wcag-a11y-keyboard-audit/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">07-testing-qa-debugging · v1.0.0 · ~2361 tokens</div>
+      <h1 id="wcag-2-2-aa-accessibility-keyboard-engineering">WCAG 2.2 AA Accessibility &amp; Keyboard Engineering</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<ul>
+<li>Building or auditing interactive UI components: forms, modals, drawers, dropdown menus, tabs, tables, toasts, and icon controls.</li>
+<li>Remediating WCAG 2.2 Level AA compliance gaps: keyboard navigation dead-ends, missing focus rings, low contrast, undersized hit targets, or silent async UI updates.</li>
+<li>Adding automated <code>@axe-core/playwright</code> and keyboard-only E2E regression gates.</li>
+</ul>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ul>
+<li><strong>Fake interactive <code>&lt;div&gt;</code> controls:</strong> Generating <code>&lt;div onClick={...} className=&quot;cursor-pointer&quot;&gt;</code> strips keyboard <code>Tab</code> reachability, <code>Enter</code>/<code>Space</code> activation, disabled semantics, and assistive technology role announcements.</li>
+<li><strong>Broken modal focus lifecycle:</strong> Rendering a fixed-overlay modal without trapping <code>Tab</code> inside, blocking background <code>inert</code> elements, closing on <code>Escape</code>, or returning focus to the trigger button upon dismissal.</li>
+<li><strong>Unreachable or noisy composite widgets:</strong> Making every tab or menu item <code>tabIndex={0}</code> (forcing 20 <code>Tab</code> presses to pass a toolbar) instead of roving <code>tabIndex</code>, or omitting <code>aria-live=&quot;polite&quot;</code> when async search filters/saves complete.</li>
+<li><strong>Stripped focus outlines and low-contrast muted copy:</strong> Applying <code>outline-none</code> without a high-contrast <code>:focus-visible</code> ring, or using <code>#9CA3AF</code> text on <code>#FFFFFF</code> (<code>2.54:1</code>, failing WCAG 1.4.3's <code>4.5:1</code> minimum).</li>
+</ul>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-native-dialog-modal-with-automatic-focus-trap-trigger-restoration">1. Native <code>&lt;dialog&gt;</code> Modal with Automatic Focus Trap &amp; Trigger Restoration</h3>
+<p>Use the browser's native <code>&lt;dialog&gt;</code> element (<code>showModal()</code>) so top-layer stacking, background <code>inert</code> behavior, <code>Escape</code> key closing, and focus restoration to the invoking <code>&lt;button&gt;</code> work reliably without fragile third-party focus-trap hacks.</p>
+<div class="code-card"><div class="code-head"><span>tsx</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-tsx">// components/ConfirmDeleteDialog.tsx
+import { useEffect, useId, useRef } from 'react';
+
+interface ConfirmDeleteProps {
+  open: boolean;
+  projectName: string;
+  onConfirm: () =&gt; void;
+  onClose: () =&gt; void;
+}
+
+export function ConfirmDeleteDialog({ open, projectName, onConfirm, onClose }: ConfirmDeleteProps) {
+  const dialogRef = useRef&lt;HTMLDialogElement&gt;(null);
+  const cancelBtnRef = useRef&lt;HTMLButtonElement&gt;(null);
+  const titleId = useId();
+  const descId = useId();
+
+  useEffect(() =&gt; {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (open &amp;&amp; !dialog.open) {
+      dialog.showModal();
+      cancelBtnRef.current?.focus();
+    } else if (!open &amp;&amp; dialog.open) {
+      dialog.close();
+    }
+  }, [open]);
+
+  const btnFocus = 'min-h-11 min-w-11 rounded-md px-4 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
+
+  return (
+    &lt;dialog ref={dialogRef} aria-labelledby={titleId} aria-describedby={descId} onClose={onClose}
+      className=&quot;max-w-md rounded-lg border border-slate-300 bg-white p-6 text-slate-900 backdrop:bg-slate-950/60&quot;&gt;
+      &lt;h2 id={titleId} className=&quot;text-lg font-semibold&quot;&gt;Delete {projectName}?&lt;/h2&gt;
+      &lt;p id={descId} className=&quot;mt-2 text-sm text-slate-700&quot;&gt;
+        This permanently removes all deployment logs and webhook endpoints.
+      &lt;/p&gt;
+      &lt;div className=&quot;mt-6 flex justify-end gap-3&quot;&gt;
+        &lt;button ref={cancelBtnRef} type=&quot;button&quot; onClick={onClose}
+          className={`${btnFocus} border border-slate-400 text-slate-900 focus-visible:outline-blue-700`}&gt;
+          Cancel
+        &lt;/button&gt;
+        &lt;button type=&quot;button&quot; onClick={onConfirm}
+          className={`${btnFocus} bg-red-700 text-white focus-visible:outline-red-800`}&gt;
+          Delete project
+        &lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/dialog&gt;
+  );
+}</code></pre></div>
+<h3 id="2-roving-tabindex-tablist-polite-live-status-region">2. Roving <code>tabIndex</code> Tablist + Polite Live Status Region</h3>
+<p>Composite widgets (<code>tablist</code>, <code>radiogroup</code>, <code>toolbar</code>, <code>menu</code>) expose a <strong>single</strong> <code>Tab</code> stop (<code>tabIndex={0}</code> on the active item, <code>-1</code> on siblings) and move focus with arrow keys (<code>ArrowRight</code>, <code>ArrowLeft</code>, <code>Home</code>, <code>End</code>).</p>
+<div class="code-card"><div class="code-head"><span>tsx</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-tsx">// components/BillingIntervalTabs.tsx
+import { KeyboardEvent, useRef } from 'react';
+
+const INTERVALS = [
+  { id: 'monthly', label: 'Monthly billing' },
+  { id: 'annual', label: 'Annual billing (Save 20%)' },
+] as const;
+
+export function BillingIntervalTabs({
+  activeId, onSelect, statusMessage,
+}: { activeId: string; onSelect: (id: string) =&gt; void; statusMessage: string }) {
+  const tabRefs = useRef&lt;Array&lt;HTMLButtonElement | null&gt;&gt;([]);
+
+  const handleKeyDown = (event: KeyboardEvent&lt;HTMLButtonElement&gt;, index: number) =&gt; {
+    const map: Record&lt;string, number&gt; = {
+      ArrowRight: (index + 1) % INTERVALS.length,
+      ArrowLeft: (index - 1 + INTERVALS.length) % INTERVALS.length,
+      Home: 0,
+      End: INTERVALS.length - 1,
+    };
+    const nextIndex = map[event.key];
+    if (nextIndex === undefined) return;
+    event.preventDefault();
+    onSelect(INTERVALS[nextIndex].id);
+    tabRefs.current[nextIndex]?.focus();
+  };
+
+  return (
+    &lt;div&gt;
+      &lt;div role=&quot;tablist&quot; aria-label=&quot;Subscription billing interval&quot; className=&quot;flex gap-2&quot;&gt;
+        {INTERVALS.map((item, idx) =&gt; {
+          const selected = item.id === activeId;
+          return (
+            &lt;button key={item.id} ref={(el) =&gt; { tabRefs.current[idx] = el; }} role=&quot;tab&quot; type=&quot;button&quot;
+              id={`tab-${item.id}`} aria-selected={selected} aria-controls={`panel-${item.id}`}
+              tabIndex={selected ? 0 : -1} onClick={() =&gt; onSelect(item.id)} onKeyDown={(e) =&gt; handleKeyDown(e, idx)}
+              className=&quot;min-h-11 rounded-md px-4 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700&quot;&gt;
+              {item.label}
+            &lt;/button&gt;
+          );
+        })}
+      &lt;/div&gt;
+      &lt;p role=&quot;status&quot; aria-live=&quot;polite&quot; aria-atomic=&quot;true&quot; className=&quot;sr-only&quot;&gt;{statusMessage}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}</code></pre></div>
+<h3 id="3-automated-axe-core-playwright-keyboard-only-verification">3. Automated <code>@axe-core/playwright</code> + Keyboard-Only Verification</h3>
+<p>Automated <code>axe</code> scans catch ~45% of WCAG violations (missing labels, invalid ARIA, contrast). Pair them with explicit keyboard traversal tests (<code>page.keyboard.press('Tab')</code>, <code>'Escape'</code>).</p>
+<div class="code-card"><div class="code-head"><span>ts</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-ts">// e2e/accessibility.spec.ts
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+test('settings page passes WCAG 2.2 AA axe scan and modal keyboard cycle', async ({ page }) =&gt; {
+  await page.goto('/settings');
+  const scan = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(scan.violations).toEqual([]);
+
+  const deleteTrigger = page.getByRole('button', { name: 'Open delete dialog' });
+  await deleteTrigger.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(deleteTrigger).toBeFocused();
+});</code></pre></div>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ul>
+<li><strong>NEVER bind click actions to <code>&lt;div&gt;</code>, <code>&lt;span&gt;</code>, or <code>&lt;svg&gt;</code> (<code>&lt;div onClick&gt;</code>).</strong> Use <code>&lt;button type=&quot;button&quot;&gt;</code> for actions and <code>&lt;a href=&quot;...&quot;&gt;</code> for navigation.</li>
+<li><strong>NEVER ship icon-only buttons without an explicit accessible name</strong> (<code>aria-label=&quot;Close panel&quot;</code> + <code>aria-hidden=&quot;true&quot;</code> on the child <code>&lt;svg&gt;</code>).</li>
+<li><strong>NEVER remove focus outlines (<code>outline: none</code> / <code>focus:outline-none</code>)</strong> without immediately supplying a <code>&gt;= 3:1</code> contrast <code>:focus-visible</code> indicator (<code>outline-2 outline-offset-2</code>).</li>
+<li><strong>NEVER rely on muted low-contrast text or input hints as the sole field label.</strong> Every <code>&lt;input&gt;</code>, <code>&lt;select&gt;</code>, and <code>&lt;textarea&gt;</code> must have an explicit <code>&lt;label htmlFor={id}&gt;</code> and associate validation errors via <code>aria-invalid=&quot;true&quot;</code> + <code>aria-describedby</code>.</li>
+<li><strong>NEVER ship normal body text below <code>4.5:1</code> contrast</strong> (<code>3:1</code> for <code>&gt;= 18pt</code> / <code>14pt</code> bold large text and interactive UI borders/icons) or interactive targets smaller than <code>24x24px</code> (<code>44x44px</code> on mobile touch surfaces, WCAG 2.2 SC 2.5.8).</li>
+</ul>
+<h2 id="verification-gate">Verification Gate</h2>
+<ol>
+<li>Unplug the mouse and complete the entire user flow using only <code>Tab</code>, <code>Shift+Tab</code>, <code>Enter</code>, <code>Space</code>, <code>Escape</code>, and arrow keys, verifying focus never vanishes or escapes open dialogs.</li>
+<li>Run <code>@axe-core/playwright</code> with <code>wcag22aa</code> tags across both light and dark themes and verify <code>violations.length === 0</code>.</li>
+<li>Verify <code>prefers-reduced-motion: reduce</code> disables non-essential parallax/transform loops and every form error announces clearly to screen readers via <code>aria-describedby</code> or <code>role=&quot;alert&quot;</code>.</li>
+</ol>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/wcag-a11y-keyboard-audit/SKILL.md">/skills/wcag-a11y-keyboard-audit/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/07-testing-qa-debugging/wcag-a11y-keyboard-audit/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">accessibility</span><span class="tag">wcag-2-2</span><span class="tag">a11y</span><span class="tag">aria</span><span class="tag">keyboard-navigation</span><span class="tag">axe-core</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/*.tsx</span><span class="tag">**/*.jsx</span><span class="tag">**/*.vue</span><span class="tag">**/*.svelte</span><span class="tag">**/*.css</span><span class="tag">e2e/**/*.spec.ts</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in Testing &amp; Debug</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/memory-leak-cpu-profiler/">Node.js &amp; Browser Memory Leak and CPU Profiler</a></li><li style="margin-bottom:6px;"><a href="/skills/playwright-e2e-flake-free/">Flake-Free Playwright E2E Engineering</a></li><li style="margin-bottom:6px;"><a href="/skills/root-cause-systematic-debugger/">4-Phase Systematic Root-Cause Debugger</a></li><li style="margin-bottom:6px;"><a href="/skills/vitest-contract-testing/">Vitest &amp; API Contract Testing Architecture</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- wcag-a11y-keyboard-audit","rawSkill":"---\nname: \"wcag-a11y-keyboard-audit\"\ndescription: \"Enforce WCAG 2.2 AA accessibility across web UIs: semantic controls, modal focus trapping and restoration, roving tabindex widgets, polite aria-live announcements, contrast/target sizing, and axe-core CI gates.\"\nversion: \"1.0.0\"\ncategory: \"07-testing-qa-debugging\"\ntags: [\"accessibility\", \"wcag-2-2\", \"a11y\", \"aria\", \"keyboard-navigation\", \"axe-core\"]\nglobs: [\"**/*.tsx\", \"**/*.jsx\", \"**/*.vue\", \"**/*.svelte\", \"**/*.css\", \"e2e/**/*.spec.ts\"]\n---\n\n# WCAG 2.2 AA Accessibility & Keyboard Engineering\n\n## When to Activate\n- Building or auditing interactive UI components: forms, modals, drawers, dropdown menus, tabs, tables, toasts, and icon controls.\n- Remediating WCAG 2.2 Level AA compliance gaps: keyboard navigation dead-ends, missing focus rings, low contrast, undersized hit targets, or silent async UI updates.\n- Adding automated `@axe-core/playwright` and keyboard-only E2E regression gates.\n\n## Why Default LLM Output Fails\n- **Fake interactive `<div>` controls:** Generating `<div onClick={...} className=\"cursor-pointer\">` strips keyboard `Tab` reachability, `Enter`/`Space` activation, disabled semantics, and assistive technology role announcements.\n- **Broken modal focus lifecycle:** Rendering a fixed-overlay modal without trapping `Tab` inside, blocking background `inert` elements, closing on `Escape`, or returning focus to the trigger button upon dismissal.\n- **Unreachable or noisy composite widgets:** Making every tab or menu item `tabIndex={0}` (forcing 20 `Tab` presses to pass a toolbar) instead of roving `tabIndex`, or omitting `aria-live=\"polite\"` when async search filters/saves complete.\n- **Stripped focus outlines and low-contrast muted copy:** Applying `outline-none` without a high-contrast `:focus-visible` ring, or using `#9CA3AF` text on `#FFFFFF` (`2.54:1`, failing WCAG 1.4.3's `4.5:1` minimum).\n\n## Production Patterns\n\n### 1. Native `<dialog>` Modal with Automatic Focus Trap & Trigger Restoration\nUse the browser's native `<dialog>` element (`showModal()`) so top-layer stacking, background `inert` behavior, `Escape` key closing, and focus restoration to the invoking `<button>` work reliably without fragile third-party focus-trap hacks.\n\n```tsx\n// components/ConfirmDeleteDialog.tsx\nimport { useEffect, useId, useRef } from 'react';\n\ninterface ConfirmDeleteProps {\n  open: boolean;\n  projectName: string;\n  onConfirm: () => void;\n  onClose: () => void;\n}\n\nexport function ConfirmDeleteDialog({ open, projectName, onConfirm, onClose }: ConfirmDeleteProps) {\n  const dialogRef = useRef<HTMLDialogElement>(null);\n  const cancelBtnRef = useRef<HTMLButtonElement>(null);\n  const titleId = useId();\n  const descId = useId();\n\n  useEffect(() => {\n    const dialog = dialogRef.current;\n    if (!dialog) return;\n    if (open && !dialog.open) {\n      dialog.showModal();\n      cancelBtnRef.current?.focus();\n    } else if (!open && dialog.open) {\n      dialog.close();\n    }\n  }, [open]);\n\n  const btnFocus = 'min-h-11 min-w-11 rounded-md px-4 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';\n\n  return (\n    <dialog ref={dialogRef} aria-labelledby={titleId} aria-describedby={descId} onClose={onClose}\n      className=\"max-w-md rounded-lg border border-slate-300 bg-white p-6 text-slate-900 backdrop:bg-slate-950/60\">\n      <h2 id={titleId} className=\"text-lg font-semibold\">Delete {projectName}?<\/h2>\n      <p id={descId} className=\"mt-2 text-sm text-slate-700\">\n        This permanently removes all deployment logs and webhook endpoints.\n      <\/p>\n      <div className=\"mt-6 flex justify-end gap-3\">\n        <button ref={cancelBtnRef} type=\"button\" onClick={onClose}\n          className={`${btnFocus} border border-slate-400 text-slate-900 focus-visible:outline-blue-700`}>\n          Cancel\n        <\/button>\n        <button type=\"button\" onClick={onConfirm}\n          className={`${btnFocus} bg-red-700 text-white focus-visible:outline-red-800`}>\n          Delete project\n        <\/button>\n      <\/div>\n    <\/dialog>\n  );\n}\n```\n\n### 2. Roving `tabIndex` Tablist + Polite Live Status Region\nComposite widgets (`tablist`, `radiogroup`, `toolbar`, `menu`) expose a **single** `Tab` stop (`tabIndex={0}` on the active item, `-1` on siblings) and move focus with arrow keys (`ArrowRight`, `ArrowLeft`, `Home`, `End`).\n\n```tsx\n// components/BillingIntervalTabs.tsx\nimport { KeyboardEvent, useRef } from 'react';\n\nconst INTERVALS = [\n  { id: 'monthly', label: 'Monthly billing' },\n  { id: 'annual', label: 'Annual billing (Save 20%)' },\n] as const;\n\nexport function BillingIntervalTabs({\n  activeId, onSelect, statusMessage,\n}: { activeId: string; onSelect: (id: string) => void; statusMessage: string }) {\n  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);\n\n  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {\n    const map: Record<string, number> = {\n      ArrowRight: (index + 1) % INTERVALS.length,\n      ArrowLeft: (index - 1 + INTERVALS.length) % INTERVALS.length,\n      Home: 0,\n      End: INTERVALS.length - 1,\n    };\n    const nextIndex = map[event.key];\n    if (nextIndex === undefined) return;\n    event.preventDefault();\n    onSelect(INTERVALS[nextIndex].id);\n    tabRefs.current[nextIndex]?.focus();\n  };\n\n  return (\n    <div>\n      <div role=\"tablist\" aria-label=\"Subscription billing interval\" className=\"flex gap-2\">\n        {INTERVALS.map((item, idx) => {\n          const selected = item.id === activeId;\n          return (\n            <button key={item.id} ref={(el) => { tabRefs.current[idx] = el; }} role=\"tab\" type=\"button\"\n              id={`tab-${item.id}`} aria-selected={selected} aria-controls={`panel-${item.id}`}\n              tabIndex={selected ? 0 : -1} onClick={() => onSelect(item.id)} onKeyDown={(e) => handleKeyDown(e, idx)}\n              className=\"min-h-11 rounded-md px-4 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700\">\n              {item.label}\n            <\/button>\n          );\n        })}\n      <\/div>\n      <p role=\"status\" aria-live=\"polite\" aria-atomic=\"true\" className=\"sr-only\">{statusMessage}<\/p>\n    <\/div>\n  );\n}\n```\n\n### 3. Automated `@axe-core/playwright` + Keyboard-Only Verification\nAutomated `axe` scans catch ~45% of WCAG violations (missing labels, invalid ARIA, contrast). Pair them with explicit keyboard traversal tests (`page.keyboard.press('Tab')`, `'Escape'`).\n\n```ts\n// e2e/accessibility.spec.ts\nimport { test, expect } from '@playwright/test';\nimport AxeBuilder from '@axe-core/playwright';\n\ntest('settings page passes WCAG 2.2 AA axe scan and modal keyboard cycle', async ({ page }) => {\n  await page.goto('/settings');\n  const scan = await new AxeBuilder({ page })\n    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])\n    .analyze();\n  expect(scan.violations).toEqual([]);\n\n  const deleteTrigger = page.getByRole('button', { name: 'Open delete dialog' });\n  await deleteTrigger.focus();\n  await page.keyboard.press('Enter');\n  await expect(page.getByRole('dialog')).toBeVisible();\n  await page.keyboard.press('Escape');\n  await expect(page.getByRole('dialog')).toBeHidden();\n  await expect(deleteTrigger).toBeFocused();\n});\n```\n\n## Hard Rules (NEVER)\n- **NEVER bind click actions to `<div>`, `<span>`, or `<svg>` (`<div onClick>`).** Use `<button type=\"button\">` for actions and `<a href=\"...\">` for navigation.\n- **NEVER ship icon-only buttons without an explicit accessible name** (`aria-label=\"Close panel\"` + `aria-hidden=\"true\"` on the child `<svg>`).\n- **NEVER remove focus outlines (`outline: none` / `focus:outline-none`)** without immediately supplying a `>= 3:1` contrast `:focus-visible` indicator (`outline-2 outline-offset-2`).\n- **NEVER rely on muted low-contrast text or input hints as the sole field label.** Every `<input>`, `<select>`, and `<textarea>` must have an explicit `<label htmlFor={id}>` and associate validation errors via `aria-invalid=\"true\"` + `aria-describedby`.\n- **NEVER ship normal body text below `4.5:1` contrast** (`3:1` for `>= 18pt` / `14pt` bold large text and interactive UI borders/icons) or interactive targets smaller than `24x24px` (`44x44px` on mobile touch surfaces, WCAG 2.2 SC 2.5.8).\n\n## Verification Gate\n1. Unplug the mouse and complete the entire user flow using only `Tab`, `Shift+Tab`, `Enter`, `Space`, `Escape`, and arrow keys, verifying focus never vanishes or escapes open dialogs.\n2. Run `@axe-core/playwright` with `wcag22aa` tags across both light and dark themes and verify `violations.length === 0`.\n3. Verify `prefers-reduced-motion: reduce` disables non-essential parallax/transform loops and every form error announces clearly to screen readers via `aria-describedby` or `role=\"alert\"`.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Enforce WCAG 2.2 AA accessibility across web UIs: semantic controls, modal focus trapping and restoration, roving tabindex widgets, polite aria-live announcements, contrast/target sizing, and axe-core CI gates.\"\nglobs: **/*.tsx, **/*.jsx, **/*.vue, **/*.svelte, **/*.css, e2e/**/*.spec.ts\nalwaysApply: false\n---\n\n# WCAG 2.2 AA Accessibility & Keyboard Engineering\n\n## When to Activate\n- Building or auditing interactive UI components: forms, modals, drawers, dropdown menus, tabs, tables, toasts, and icon controls.\n- Remediating WCAG 2.2 Level AA compliance gaps: keyboard navigation dead-ends, missing focus rings, low contrast, undersized hit targets, or silent async UI updates.\n- Adding automated `@axe-core/playwright` and keyboard-only E2E regression gates.\n\n## Why Default LLM Output Fails\n- **Fake interactive `<div>` controls:** Generating `<div onClick={...} className=\"cursor-pointer\">` strips keyboard `Tab` reachability, `Enter`/`Space` activation, disabled semantics, and assistive technology role announcements.\n- **Broken modal focus lifecycle:** Rendering a fixed-overlay modal without trapping `Tab` inside, blocking background `inert` elements, closing on `Escape`, or returning focus to the trigger button upon dismissal.\n- **Unreachable or noisy composite widgets:** Making every tab or menu item `tabIndex={0}` (forcing 20 `Tab` presses to pass a toolbar) instead of roving `tabIndex`, or omitting `aria-live=\"polite\"` when async search filters/saves complete.\n- **Stripped focus outlines and low-contrast muted copy:** Applying `outline-none` without a high-contrast `:focus-visible` ring, or using `#9CA3AF` text on `#FFFFFF` (`2.54:1`, failing WCAG 1.4.3's `4.5:1` minimum).\n\n## Production Patterns\n\n### 1. Native `<dialog>` Modal with Automatic Focus Trap & Trigger Restoration\nUse the browser's native `<dialog>` element (`showModal()`) so top-layer stacking, background `inert` behavior, `Escape` key closing, and focus restoration to the invoking `<button>` work reliably without fragile third-party focus-trap hacks.\n\n```tsx\n// components/ConfirmDeleteDialog.tsx\nimport { useEffect, useId, useRef } from 'react';\n\ninterface ConfirmDeleteProps {\n  open: boolean;\n  projectName: string;\n  onConfirm: () => void;\n  onClose: () => void;\n}\n\nexport function ConfirmDeleteDialog({ open, projectName, onConfirm, onClose }: ConfirmDeleteProps) {\n  const dialogRef = useRef<HTMLDialogElement>(null);\n  const cancelBtnRef = useRef<HTMLButtonElement>(null);\n  const titleId = useId();\n  const descId = useId();\n\n  useEffect(() => {\n    const dialog = dialogRef.current;\n    if (!dialog) return;\n    if (open && !dialog.open) {\n      dialog.showModal();\n      cancelBtnRef.current?.focus();\n    } else if (!open && dialog.open) {\n      dialog.close();\n    }\n  }, [open]);\n\n  const btnFocus = 'min-h-11 min-w-11 rounded-md px-4 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';\n\n  return (\n    <dialog ref={dialogRef} aria-labelledby={titleId} aria-describedby={descId} onClose={onClose}\n      className=\"max-w-md rounded-lg border border-slate-300 bg-white p-6 text-slate-900 backdrop:bg-slate-950/60\">\n      <h2 id={titleId} className=\"text-lg font-semibold\">Delete {projectName}?<\/h2>\n      <p id={descId} className=\"mt-2 text-sm text-slate-700\">\n        This permanently removes all deployment logs and webhook endpoints.\n      <\/p>\n      <div className=\"mt-6 flex justify-end gap-3\">\n        <button ref={cancelBtnRef} type=\"button\" onClick={onClose}\n          className={`${btnFocus} border border-slate-400 text-slate-900 focus-visible:outline-blue-700`}>\n          Cancel\n        <\/button>\n        <button type=\"button\" onClick={onConfirm}\n          className={`${btnFocus} bg-red-700 text-white focus-visible:outline-red-800`}>\n          Delete project\n        <\/button>\n      <\/div>\n    <\/dialog>\n  );\n}\n```\n\n### 2. Roving `tabIndex` Tablist + Polite Live Status Region\nComposite widgets (`tablist`, `radiogroup`, `toolbar`, `menu`) expose a **single** `Tab` stop (`tabIndex={0}` on the active item, `-1` on siblings) and move focus with arrow keys (`ArrowRight`, `ArrowLeft`, `Home`, `End`).\n\n```tsx\n// components/BillingIntervalTabs.tsx\nimport { KeyboardEvent, useRef } from 'react';\n\nconst INTERVALS = [\n  { id: 'monthly', label: 'Monthly billing' },\n  { id: 'annual', label: 'Annual billing (Save 20%)' },\n] as const;\n\nexport function BillingIntervalTabs({\n  activeId, onSelect, statusMessage,\n}: { activeId: string; onSelect: (id: string) => void; statusMessage: string }) {\n  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);\n\n  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {\n    const map: Record<string, number> = {\n      ArrowRight: (index + 1) % INTERVALS.length,\n      ArrowLeft: (index - 1 + INTERVALS.length) % INTERVALS.length,\n      Home: 0,\n      End: INTERVALS.length - 1,\n    };\n    const nextIndex = map[event.key];\n    if (nextIndex === undefined) return;\n    event.preventDefault();\n    onSelect(INTERVALS[nextIndex].id);\n    tabRefs.current[nextIndex]?.focus();\n  };\n\n  return (\n    <div>\n      <div role=\"tablist\" aria-label=\"Subscription billing interval\" className=\"flex gap-2\">\n        {INTERVALS.map((item, idx) => {\n          const selected = item.id === activeId;\n          return (\n            <button key={item.id} ref={(el) => { tabRefs.current[idx] = el; }} role=\"tab\" type=\"button\"\n              id={`tab-${item.id}`} aria-selected={selected} aria-controls={`panel-${item.id}`}\n              tabIndex={selected ? 0 : -1} onClick={() => onSelect(item.id)} onKeyDown={(e) => handleKeyDown(e, idx)}\n              className=\"min-h-11 rounded-md px-4 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700\">\n              {item.label}\n            <\/button>\n          );\n        })}\n      <\/div>\n      <p role=\"status\" aria-live=\"polite\" aria-atomic=\"true\" className=\"sr-only\">{statusMessage}<\/p>\n    <\/div>\n  );\n}\n```\n\n### 3. Automated `@axe-core/playwright` + Keyboard-Only Verification\nAutomated `axe` scans catch ~45% of WCAG violations (missing labels, invalid ARIA, contrast). Pair them with explicit keyboard traversal tests (`page.keyboard.press('Tab')`, `'Escape'`).\n\n```ts\n// e2e/accessibility.spec.ts\nimport { test, expect } from '@playwright/test';\nimport AxeBuilder from '@axe-core/playwright';\n\ntest('settings page passes WCAG 2.2 AA axe scan and modal keyboard cycle', async ({ page }) => {\n  await page.goto('/settings');\n  const scan = await new AxeBuilder({ page })\n    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])\n    .analyze();\n  expect(scan.violations).toEqual([]);\n\n  const deleteTrigger = page.getByRole('button', { name: 'Open delete dialog' });\n  await deleteTrigger.focus();\n  await page.keyboard.press('Enter');\n  await expect(page.getByRole('dialog')).toBeVisible();\n  await page.keyboard.press('Escape');\n  await expect(page.getByRole('dialog')).toBeHidden();\n  await expect(deleteTrigger).toBeFocused();\n});\n```\n\n## Hard Rules (NEVER)\n- **NEVER bind click actions to `<div>`, `<span>`, or `<svg>` (`<div onClick>`).** Use `<button type=\"button\">` for actions and `<a href=\"...\">` for navigation.\n- **NEVER ship icon-only buttons without an explicit accessible name** (`aria-label=\"Close panel\"` + `aria-hidden=\"true\"` on the child `<svg>`).\n- **NEVER remove focus outlines (`outline: none` / `focus:outline-none`)** without immediately supplying a `>= 3:1` contrast `:focus-visible` indicator (`outline-2 outline-offset-2`).\n- **NEVER rely on muted low-contrast text or input hints as the sole field label.** Every `<input>`, `<select>`, and `<textarea>` must have an explicit `<label htmlFor={id}>` and associate validation errors via `aria-invalid=\"true\"` + `aria-describedby`.\n- **NEVER ship normal body text below `4.5:1` contrast** (`3:1` for `>= 18pt` / `14pt` bold large text and interactive UI borders/icons) or interactive targets smaller than `24x24px` (`44x44px` on mobile touch surfaces, WCAG 2.2 SC 2.5.8).\n\n## Verification Gate\n1. Unplug the mouse and complete the entire user flow using only `Tab`, `Shift+Tab`, `Enter`, `Space`, `Escape`, and arrow keys, verifying focus never vanishes or escapes open dialogs.\n2. Run `@axe-core/playwright` with `wcag22aa` tags across both light and dark themes and verify `violations.length === 0`.\n3. Verify `prefers-reduced-motion: reduce` disables non-essential parallax/transform loops and every form error announces clearly to screen readers via `aria-describedby` or `role=\"alert\"`.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

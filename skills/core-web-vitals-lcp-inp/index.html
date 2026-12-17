@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Core Web Vitals Engineering (`LCP &lt; 1.8s`, `INP &lt; 100ms`, `CLS &lt; 0.02`) — Claude Code, Cursor &amp; Codex Skill (core-web-vitals-lcp-inp) | Makary Pro</title>
+  <meta name="description" content="Engineer sub-1.8s LCP, sub-100ms INP, and under-0.02 CLS by prioritizing eager high-fetchpriority hero media, metric-matched swap web fonts, scheduler.yield() long-task chunking, aspect-ratio layout reservation, and off-critical-path analytics.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/core-web-vitals-lcp-inp/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/core-web-vitals-lcp-inp/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Core Web Vitals Engineering (`LCP &lt; 1.8s`, `INP &lt; 100ms`, `CLS &lt; 0.02`) — Production AI Agent Skill">
+  <meta property="og:description" content="Engineer sub-1.8s LCP, sub-100ms INP, and under-0.02 CLS by prioritizing eager high-fetchpriority hero media, metric-matched swap web fonts, scheduler.yield() long-task chunking, aspect-ratio layout reservation, and off-critical-path analytics.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/core-web-vitals-lcp-inp/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/core-web-vitals-lcp-inp/#skill","name":"Core Web Vitals Engineering (`LCP < 1.8s`, `INP < 100ms`, `CLS < 0.02`) (core-web-vitals-lcp-inp)","description":"Engineer sub-1.8s LCP, sub-100ms INP, and under-0.02 CLS by prioritizing eager high-fetchpriority hero media, metric-matched swap web fonts, scheduler.yield() long-task chunking, aspect-ratio layout reservation, and off-critical-path analytics.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/core-web-vitals-lcp-inp/","license":"https://opensource.org/licenses/MIT","keywords":"core-web-vitals, lcp, inp, cls, web-performance, fonts, lighthouse","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"GEO (AI Search), Technical SEO & Conversion","item":"https://makpromak.github.io/?cat=04-seo-geo-growth"},{"@type":"ListItem","position":3,"name":"Core Web Vitals Engineering (`LCP < 1.8s`, `INP < 100ms`, `CLS < 0.02`)","item":"https://makpromak.github.io/skills/core-web-vitals-lcp-inp/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">04-seo-geo-growth · v1.0.0 · ~1910 tokens</div>
+      <h1 id="core-web-vitals-engineering-lcp-1-8s-inp-100ms-cls-0-02">Core Web Vitals Engineering (<code>LCP &lt; 1.8s</code>, <code>INP &lt; 100ms</code>, <code>CLS &lt; 0.02</code>)</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<ul>
+<li>Optimizing marketing landing pages, e-commerce catalogs, documentation hubs, or SaaS apps failing Google Core Web Vitals field metrics (CrUX p75).</li>
+<li>Fixing slow Largest Contentful Paint (<code>LCP &gt; 2.5s</code>), sluggish click/keyboard responsiveness (<code>INP &gt; 200ms</code>), or layout jumps (<code>CLS &gt; 0.1</code>).</li>
+<li>Reviewing hero sections, custom font loading, image components, heavy filter handlers, and third-party tracking scripts before production launch.</li>
+</ul>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ul>
+<li><strong>Lazy-loading or JS-hiding the LCP hero element:</strong> LLMs routinely apply <code>loading=&quot;lazy&quot;</code> to every <code>&lt;img&gt;</code> on a page or wrap the hero section in a Framer Motion <code>initial={{ opacity: 0 }}</code> client wrapper, delaying LCP paint until hydration finishes (<code>+900ms–1.8s</code> penalty).</li>
+<li><strong>Missing <code>sizes</code> and intrinsic dimensions on images:</strong> Omitting <code>width</code>/<code>height</code> or <code>aspect-ratio</code> triggers layout shifts (<code>CLS</code>), while omitting <code>sizes</code> on Next.js <code>&lt;Image fill&gt;</code> forces mobile phones to download <code>3840px</code> desktop bundles.</li>
+<li><strong>Unadjusted web font swaps:</strong> Loading external Google Fonts CSS over a separate TCP handshake without metric-matched fallback overrides causes jarring multiline reflows when the web font arrives.</li>
+<li><strong>Monolithic <code>&gt;50ms</code> synchronous event handlers:</strong> Running fuzzy search, big React tree updates, and analytics serialization synchronously inside <code>onClick</code>/<code>onChange</code> blocks the main thread from painting the next visual frame, spiking <code>INP</code>.</li>
+</ul>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-sub-1-8s-lcp-hero-image-zero-cls-metric-matched-font-configuration">1. Sub-1.8s LCP Hero Image + Zero-CLS Metric-Matched Font Configuration</h3>
+<p>Render the LCP hero element directly in Server Component HTML with <code>priority</code> (<code>fetchPriority=&quot;high&quot;</code> + <code>loading=&quot;eager&quot;</code>), accurate responsive <code>sizes</code>, reserved aspect ratio, and self-hosted metric-adjusted WOFF2 fonts.</p>
+<div class="code-card"><div class="code-head"><span>tsx</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-tsx">// app/layout.tsx — Self-hosted WOFF2 with metric-adjusted fallback (adjustFontFallback: true)
+import localFont from 'next/font/local';
+import type { ReactNode } from 'react';
+
+const displaySans = localFont({
+  src: './fonts/GeistVF.woff2',
+  variable: '--font-geist-sans',
+  display: 'swap',
+  preload: true,
+  adjustFontFallback: 'Arial', // Generates size-adjust / ascent-override CSS to prevent font-swap CLS
+});
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    &lt;html lang=&quot;en&quot; className={displaySans.variable}&gt;
+      &lt;body&gt;{children}&lt;/body&gt;
+    &lt;/html&gt;
+  );
+}</code></pre></div>
+<div class="code-card"><div class="code-head"><span>tsx</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-tsx">// src/components/marketing/hero-stage.tsx — Server-rendered LCP hero (ZERO opacity-0 JS gate!)
+import Image from 'next/image';
+
+export function HeroStage() {
+  return (
+    &lt;section className=&quot;mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-6 py-12 lg:grid-cols-12&quot;&gt;
+      &lt;div className=&quot;lg:col-span-6&quot;&gt;
+        &lt;h1 className=&quot;text-4xl font-semibold tracking-tight text-balance&quot;&gt;
+          Observe every Postgres query at sub-millisecond overhead
+        &lt;/h1&gt;
+        &lt;p className=&quot;mt-4 text-base text-ink-secondary&quot;&gt;
+          Zero-agent eBPF telemetry streamed straight to ClickHouse.
+        &lt;/p&gt;
+      &lt;/div&gt;
+
+      {/* Explicit aspect-[16/10] reserves exact box geometry before bytes arrive (CLS = 0.000) */}
+      &lt;div className=&quot;relative aspect-[16/10] w-full overflow-hidden rounded-lg border border-border-subtle bg-surface-sunken lg:col-span-6&quot;&gt;
+        &lt;Image
+          src=&quot;/media/query-flamegraph-hero.avif&quot;
+          alt=&quot;Live Postgres eBPF flamegraph showing p99 lock contention breakdown&quot;
+          width={1280}
+          height={800}
+          priority // Emits fetchpriority=&quot;high&quot;, loading=&quot;eager&quot;, and &lt;link rel=&quot;preload&quot;&gt;
+          sizes=&quot;(max-width: 1024px) 100vw, 576px&quot;
+          className=&quot;h-full w-full object-cover&quot;
+        /&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+  );
+}</code></pre></div>
+<h3 id="2-sub-100ms-inp-paint-immediate-feedback-yield-main-thread-scheduler-yield-then-compute">2. Sub-100ms INP: Paint Immediate Feedback, Yield Main Thread (<code>scheduler.yield</code>), Then Compute</h3>
+<p>Let the browser paint active button/input feedback in the very first frame before executing expensive filtering, chart recalculation, or telemetry batching.</p>
+<div class="code-card"><div class="code-head"><span>tsx</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-tsx">// src/lib/perf/yield-to-main.ts
+export function yieldToMain(): Promise&lt;void&gt; {
+  const g = globalThis as unknown as { scheduler?: { yield?: () =&gt; Promise&lt;void&gt; } };
+  if (typeof g.scheduler?.yield === 'function') {
+    return g.scheduler.yield();
+  }
+  return new Promise((resolve) =&gt; {
+    setTimeout(resolve, 0);
+  });
+}
+
+// Usage inside heavy interactive handler (keeps INP &lt; 60ms even under 4x CPU throttle)
+import { startTransition } from 'react';
+
+export async function runResponsiveFilter&lt;T&gt;(
+  onImmediateUiFeedback: () =&gt; void,
+  computeHeavyResult: () =&gt; T,
+  onCommitResult: (result: T) =&gt; void,
+) {
+  // 1. Synchronous lightweight state update so browser paints pressed/loading visual immediately
+  onImmediateUiFeedback();
+
+  // 2. Yield control so the browser commits the paint frame before heavy CPU work starts
+  await yieldToMain();
+
+  // 3. Execute heavy transform and commit inside a non-blocking React transition
+  const computed = computeHeavyResult();
+  startTransition(() =&gt; {
+    onCommitResult(computed);
+  });
+}</code></pre></div>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ol>
+<li><strong>NEVER put <code>loading=&quot;lazy&quot;</code> on the above-the-fold LCP image</strong> or hide the LCP headline/image behind <code>opacity: 0</code> waiting for client JS hydration to animate it in.</li>
+<li><strong>NEVER use Next.js <code>&lt;Image fill&gt;</code> or responsive <code>srcset</code> without an accurate <code>sizes</code> attribute</strong> matching actual rendered CSS column widths.</li>
+<li><strong>NEVER render images, video embeds, ad/banner slots, or async widgets without reserved dimensions</strong> (<code>width</code> + <code>height</code>, <code>aspect-ratio</code>, or <code>min-height</code> matching loaded height).</li>
+<li><strong>NEVER block input events (<code>pointerdown</code>, <code>click</code>, <code>keydown</code>) with synchronous tasks <code>&gt;50ms</code></strong> or synchronous <code>thirdPartyAnalytics.track()</code> network/serialization work before yielding to paint.</li>
+<li><strong>NEVER load third-party chat widgets, heatmaps, or tag managers in <code>&lt;head&gt;</code> without <code>defer</code> / Next.js <code>&lt;Script strategy=&quot;lazyOnload&quot;&gt;</code>.</strong></li>
+</ol>
+<h2 id="verification-gate">Verification Gate</h2>
+<ol>
+<li>Inspect raw SSR HTML of the target route (<code>curl -s http://localhost:3000 | rg 'fetchpriority=&quot;high&quot;|loading=&quot;lazy&quot;'</code>) and verify the hero LCP asset has <code>fetchpriority=&quot;high&quot;</code>, does NOT have <code>loading=&quot;lazy&quot;</code>, and is present at full opacity without JS.</li>
+<li>Run Chrome DevTools / Lighthouse under <strong>Mobile + 4x CPU slowdown + Slow 4G</strong> and verify: <code>LCP &lt;= 1.8s</code>, <code>CLS &lt;= 0.02</code>, and <code>Total Blocking Time &lt;= 150ms</code>.</li>
+<li>Click through every filter, tab, modal, and search input with the Chrome Performance <code>Interactions</code> lane recording (4x CPU throttle) and verify every interaction commits next paint in <code>&lt; 100ms</code> (<code>INP</code>).</li>
+</ol>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/core-web-vitals-lcp-inp/SKILL.md">/skills/core-web-vitals-lcp-inp/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/04-seo-geo-growth/core-web-vitals-lcp-inp/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">core-web-vitals</span><span class="tag">lcp</span><span class="tag">inp</span><span class="tag">cls</span><span class="tag">web-performance</span><span class="tag">fonts</span><span class="tag">lighthouse</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">app/**/*.tsx</span><span class="tag">src/**/*.tsx</span><span class="tag">**/*.css</span><span class="tag">next.config.*</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in GEO &amp; SEO</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/geo-llms-txt-ai-search/">Generative Engine Optimization (GEO) &amp; `llms.txt` Architecture</a></li><li style="margin-bottom:6px;"><a href="/skills/high-converting-saas-landing/">High-Converting SaaS &amp; Developer Tool Landing Page Engineering</a></li><li style="margin-bottom:6px;"><a href="/skills/og-social-cards-metadata/">High-CTR OpenGraph &amp; Dynamic Social Cards (`1200x630`)</a></li><li style="margin-bottom:6px;"><a href="/skills/technical-seo-jsonld-schema/">Technical SEO &amp; Unified `@graph` JSON-LD Schema</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- core-web-vitals-lcp-inp","rawSkill":"---\nname: \"core-web-vitals-lcp-inp\"\ndescription: \"Engineer sub-1.8s LCP, sub-100ms INP, and under-0.02 CLS by prioritizing eager high-fetchpriority hero media, metric-matched swap web fonts, scheduler.yield() long-task chunking, aspect-ratio layout reservation, and off-critical-path analytics.\"\nversion: \"1.0.0\"\ncategory: \"04-seo-geo-growth\"\ntags: [\"core-web-vitals\", \"lcp\", \"inp\", \"cls\", \"web-performance\", \"fonts\", \"lighthouse\"]\nglobs: [\"app/**/*.tsx\", \"src/**/*.tsx\", \"**/*.css\", \"next.config.*\"]\n---\n\n# Core Web Vitals Engineering (`LCP < 1.8s`, `INP < 100ms`, `CLS < 0.02`)\n\n## When to Activate\n- Optimizing marketing landing pages, e-commerce catalogs, documentation hubs, or SaaS apps failing Google Core Web Vitals field metrics (CrUX p75).\n- Fixing slow Largest Contentful Paint (`LCP > 2.5s`), sluggish click/keyboard responsiveness (`INP > 200ms`), or layout jumps (`CLS > 0.1`).\n- Reviewing hero sections, custom font loading, image components, heavy filter handlers, and third-party tracking scripts before production launch.\n\n## Why Default LLM Output Fails\n- **Lazy-loading or JS-hiding the LCP hero element:** LLMs routinely apply `loading=\"lazy\"` to every `<img>` on a page or wrap the hero section in a Framer Motion `initial={{ opacity: 0 }}` client wrapper, delaying LCP paint until hydration finishes (`+900ms–1.8s` penalty).\n- **Missing `sizes` and intrinsic dimensions on images:** Omitting `width`/`height` or `aspect-ratio` triggers layout shifts (`CLS`), while omitting `sizes` on Next.js `<Image fill>` forces mobile phones to download `3840px` desktop bundles.\n- **Unadjusted web font swaps:** Loading external Google Fonts CSS over a separate TCP handshake without metric-matched fallback overrides causes jarring multiline reflows when the web font arrives.\n- **Monolithic `>50ms` synchronous event handlers:** Running fuzzy search, big React tree updates, and analytics serialization synchronously inside `onClick`/`onChange` blocks the main thread from painting the next visual frame, spiking `INP`.\n\n## Production Patterns\n\n### 1. Sub-1.8s LCP Hero Image + Zero-CLS Metric-Matched Font Configuration\nRender the LCP hero element directly in Server Component HTML with `priority` (`fetchPriority=\"high\"` + `loading=\"eager\"`), accurate responsive `sizes`, reserved aspect ratio, and self-hosted metric-adjusted WOFF2 fonts.\n\n```tsx\n// app/layout.tsx — Self-hosted WOFF2 with metric-adjusted fallback (adjustFontFallback: true)\nimport localFont from 'next/font/local';\nimport type { ReactNode } from 'react';\n\nconst displaySans = localFont({\n  src: './fonts/GeistVF.woff2',\n  variable: '--font-geist-sans',\n  display: 'swap',\n  preload: true,\n  adjustFontFallback: 'Arial', // Generates size-adjust / ascent-override CSS to prevent font-swap CLS\n});\n\nexport default function RootLayout({ children }: { children: ReactNode }) {\n  return (\n    <html lang=\"en\" className={displaySans.variable}>\n      <body>{children}<\/body>\n    <\/html>\n  );\n}\n```\n\n```tsx\n// src/components/marketing/hero-stage.tsx — Server-rendered LCP hero (ZERO opacity-0 JS gate!)\nimport Image from 'next/image';\n\nexport function HeroStage() {\n  return (\n    <section className=\"mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-6 py-12 lg:grid-cols-12\">\n      <div className=\"lg:col-span-6\">\n        <h1 className=\"text-4xl font-semibold tracking-tight text-balance\">\n          Observe every Postgres query at sub-millisecond overhead\n        <\/h1>\n        <p className=\"mt-4 text-base text-ink-secondary\">\n          Zero-agent eBPF telemetry streamed straight to ClickHouse.\n        <\/p>\n      <\/div>\n\n      {/* Explicit aspect-[16/10] reserves exact box geometry before bytes arrive (CLS = 0.000) */}\n      <div className=\"relative aspect-[16/10] w-full overflow-hidden rounded-lg border border-border-subtle bg-surface-sunken lg:col-span-6\">\n        <Image\n          src=\"/media/query-flamegraph-hero.avif\"\n          alt=\"Live Postgres eBPF flamegraph showing p99 lock contention breakdown\"\n          width={1280}\n          height={800}\n          priority // Emits fetchpriority=\"high\", loading=\"eager\", and <link rel=\"preload\">\n          sizes=\"(max-width: 1024px) 100vw, 576px\"\n          className=\"h-full w-full object-cover\"\n        />\n      <\/div>\n    <\/section>\n  );\n}\n```\n\n### 2. Sub-100ms INP: Paint Immediate Feedback, Yield Main Thread (`scheduler.yield`), Then Compute\nLet the browser paint active button/input feedback in the very first frame before executing expensive filtering, chart recalculation, or telemetry batching.\n\n```tsx\n// src/lib/perf/yield-to-main.ts\nexport function yieldToMain(): Promise<void> {\n  const g = globalThis as unknown as { scheduler?: { yield?: () => Promise<void> } };\n  if (typeof g.scheduler?.yield === 'function') {\n    return g.scheduler.yield();\n  }\n  return new Promise((resolve) => {\n    setTimeout(resolve, 0);\n  });\n}\n\n// Usage inside heavy interactive handler (keeps INP < 60ms even under 4x CPU throttle)\nimport { startTransition } from 'react';\n\nexport async function runResponsiveFilter<T>(\n  onImmediateUiFeedback: () => void,\n  computeHeavyResult: () => T,\n  onCommitResult: (result: T) => void,\n) {\n  // 1. Synchronous lightweight state update so browser paints pressed/loading visual immediately\n  onImmediateUiFeedback();\n\n  // 2. Yield control so the browser commits the paint frame before heavy CPU work starts\n  await yieldToMain();\n\n  // 3. Execute heavy transform and commit inside a non-blocking React transition\n  const computed = computeHeavyResult();\n  startTransition(() => {\n    onCommitResult(computed);\n  });\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER put `loading=\"lazy\"` on the above-the-fold LCP image** or hide the LCP headline/image behind `opacity: 0` waiting for client JS hydration to animate it in.\n2. **NEVER use Next.js `<Image fill>` or responsive `srcset` without an accurate `sizes` attribute** matching actual rendered CSS column widths.\n3. **NEVER render images, video embeds, ad/banner slots, or async widgets without reserved dimensions** (`width` + `height`, `aspect-ratio`, or `min-height` matching loaded height).\n4. **NEVER block input events (`pointerdown`, `click`, `keydown`) with synchronous tasks `>50ms`** or synchronous `thirdPartyAnalytics.track()` network/serialization work before yielding to paint.\n5. **NEVER load third-party chat widgets, heatmaps, or tag managers in `<head>` without `defer` / Next.js `<Script strategy=\"lazyOnload\">`.**\n\n## Verification Gate\n1. Inspect raw SSR HTML of the target route (`curl -s http://localhost:3000 | rg 'fetchpriority=\"high\"|loading=\"lazy\"'`) and verify the hero LCP asset has `fetchpriority=\"high\"`, does NOT have `loading=\"lazy\"`, and is present at full opacity without JS.\n2. Run Chrome DevTools / Lighthouse under **Mobile + 4x CPU slowdown + Slow 4G** and verify: `LCP <= 1.8s`, `CLS <= 0.02`, and `Total Blocking Time <= 150ms`.\n3. Click through every filter, tab, modal, and search input with the Chrome Performance `Interactions` lane recording (4x CPU throttle) and verify every interaction commits next paint in `< 100ms` (`INP`).\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Engineer sub-1.8s LCP, sub-100ms INP, and under-0.02 CLS by prioritizing eager high-fetchpriority hero media, metric-matched swap web fonts, scheduler.yield() long-task chunking, aspect-ratio layout reservation, and off-critical-path analytics.\"\nglobs: app/**/*.tsx, src/**/*.tsx, **/*.css, next.config.*\nalwaysApply: false\n---\n\n# Core Web Vitals Engineering (`LCP < 1.8s`, `INP < 100ms`, `CLS < 0.02`)\n\n## When to Activate\n- Optimizing marketing landing pages, e-commerce catalogs, documentation hubs, or SaaS apps failing Google Core Web Vitals field metrics (CrUX p75).\n- Fixing slow Largest Contentful Paint (`LCP > 2.5s`), sluggish click/keyboard responsiveness (`INP > 200ms`), or layout jumps (`CLS > 0.1`).\n- Reviewing hero sections, custom font loading, image components, heavy filter handlers, and third-party tracking scripts before production launch.\n\n## Why Default LLM Output Fails\n- **Lazy-loading or JS-hiding the LCP hero element:** LLMs routinely apply `loading=\"lazy\"` to every `<img>` on a page or wrap the hero section in a Framer Motion `initial={{ opacity: 0 }}` client wrapper, delaying LCP paint until hydration finishes (`+900ms–1.8s` penalty).\n- **Missing `sizes` and intrinsic dimensions on images:** Omitting `width`/`height` or `aspect-ratio` triggers layout shifts (`CLS`), while omitting `sizes` on Next.js `<Image fill>` forces mobile phones to download `3840px` desktop bundles.\n- **Unadjusted web font swaps:** Loading external Google Fonts CSS over a separate TCP handshake without metric-matched fallback overrides causes jarring multiline reflows when the web font arrives.\n- **Monolithic `>50ms` synchronous event handlers:** Running fuzzy search, big React tree updates, and analytics serialization synchronously inside `onClick`/`onChange` blocks the main thread from painting the next visual frame, spiking `INP`.\n\n## Production Patterns\n\n### 1. Sub-1.8s LCP Hero Image + Zero-CLS Metric-Matched Font Configuration\nRender the LCP hero element directly in Server Component HTML with `priority` (`fetchPriority=\"high\"` + `loading=\"eager\"`), accurate responsive `sizes`, reserved aspect ratio, and self-hosted metric-adjusted WOFF2 fonts.\n\n```tsx\n// app/layout.tsx — Self-hosted WOFF2 with metric-adjusted fallback (adjustFontFallback: true)\nimport localFont from 'next/font/local';\nimport type { ReactNode } from 'react';\n\nconst displaySans = localFont({\n  src: './fonts/GeistVF.woff2',\n  variable: '--font-geist-sans',\n  display: 'swap',\n  preload: true,\n  adjustFontFallback: 'Arial', // Generates size-adjust / ascent-override CSS to prevent font-swap CLS\n});\n\nexport default function RootLayout({ children }: { children: ReactNode }) {\n  return (\n    <html lang=\"en\" className={displaySans.variable}>\n      <body>{children}<\/body>\n    <\/html>\n  );\n}\n```\n\n```tsx\n// src/components/marketing/hero-stage.tsx — Server-rendered LCP hero (ZERO opacity-0 JS gate!)\nimport Image from 'next/image';\n\nexport function HeroStage() {\n  return (\n    <section className=\"mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-6 py-12 lg:grid-cols-12\">\n      <div className=\"lg:col-span-6\">\n        <h1 className=\"text-4xl font-semibold tracking-tight text-balance\">\n          Observe every Postgres query at sub-millisecond overhead\n        <\/h1>\n        <p className=\"mt-4 text-base text-ink-secondary\">\n          Zero-agent eBPF telemetry streamed straight to ClickHouse.\n        <\/p>\n      <\/div>\n\n      {/* Explicit aspect-[16/10] reserves exact box geometry before bytes arrive (CLS = 0.000) */}\n      <div className=\"relative aspect-[16/10] w-full overflow-hidden rounded-lg border border-border-subtle bg-surface-sunken lg:col-span-6\">\n        <Image\n          src=\"/media/query-flamegraph-hero.avif\"\n          alt=\"Live Postgres eBPF flamegraph showing p99 lock contention breakdown\"\n          width={1280}\n          height={800}\n          priority // Emits fetchpriority=\"high\", loading=\"eager\", and <link rel=\"preload\">\n          sizes=\"(max-width: 1024px) 100vw, 576px\"\n          className=\"h-full w-full object-cover\"\n        />\n      <\/div>\n    <\/section>\n  );\n}\n```\n\n### 2. Sub-100ms INP: Paint Immediate Feedback, Yield Main Thread (`scheduler.yield`), Then Compute\nLet the browser paint active button/input feedback in the very first frame before executing expensive filtering, chart recalculation, or telemetry batching.\n\n```tsx\n// src/lib/perf/yield-to-main.ts\nexport function yieldToMain(): Promise<void> {\n  const g = globalThis as unknown as { scheduler?: { yield?: () => Promise<void> } };\n  if (typeof g.scheduler?.yield === 'function') {\n    return g.scheduler.yield();\n  }\n  return new Promise((resolve) => {\n    setTimeout(resolve, 0);\n  });\n}\n\n// Usage inside heavy interactive handler (keeps INP < 60ms even under 4x CPU throttle)\nimport { startTransition } from 'react';\n\nexport async function runResponsiveFilter<T>(\n  onImmediateUiFeedback: () => void,\n  computeHeavyResult: () => T,\n  onCommitResult: (result: T) => void,\n) {\n  // 1. Synchronous lightweight state update so browser paints pressed/loading visual immediately\n  onImmediateUiFeedback();\n\n  // 2. Yield control so the browser commits the paint frame before heavy CPU work starts\n  await yieldToMain();\n\n  // 3. Execute heavy transform and commit inside a non-blocking React transition\n  const computed = computeHeavyResult();\n  startTransition(() => {\n    onCommitResult(computed);\n  });\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER put `loading=\"lazy\"` on the above-the-fold LCP image** or hide the LCP headline/image behind `opacity: 0` waiting for client JS hydration to animate it in.\n2. **NEVER use Next.js `<Image fill>` or responsive `srcset` without an accurate `sizes` attribute** matching actual rendered CSS column widths.\n3. **NEVER render images, video embeds, ad/banner slots, or async widgets without reserved dimensions** (`width` + `height`, `aspect-ratio`, or `min-height` matching loaded height).\n4. **NEVER block input events (`pointerdown`, `click`, `keydown`) with synchronous tasks `>50ms`** or synchronous `thirdPartyAnalytics.track()` network/serialization work before yielding to paint.\n5. **NEVER load third-party chat widgets, heatmaps, or tag managers in `<head>` without `defer` / Next.js `<Script strategy=\"lazyOnload\">`.**\n\n## Verification Gate\n1. Inspect raw SSR HTML of the target route (`curl -s http://localhost:3000 | rg 'fetchpriority=\"high\"|loading=\"lazy\"'`) and verify the hero LCP asset has `fetchpriority=\"high\"`, does NOT have `loading=\"lazy\"`, and is present at full opacity without JS.\n2. Run Chrome DevTools / Lighthouse under **Mobile + 4x CPU slowdown + Slow 4G** and verify: `LCP <= 1.8s`, `CLS <= 0.02`, and `Total Blocking Time <= 150ms`.\n3. Click through every filter, tab, modal, and search input with the Chrome Performance `Interactions` lane recording (4x CPU throttle) and verify every interaction commits next paint in `< 100ms` (`INP`).\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

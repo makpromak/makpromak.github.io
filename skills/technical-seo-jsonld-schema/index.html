@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Technical SEO &amp; Unified `@graph` JSON-LD Schema — Claude Code, Cursor &amp; Codex Skill (technical-seo-jsonld-schema) | Makary Pro</title>
+  <meta name="description" content="Implement lossless technical SEO with unified @graph JSON-LD structured data, stable @id entity cross-references, XSS-safe SSR serialization, self-referencing canonicals, bidirectional x-default hreflang, and truthful XML sitemap lastmod hygiene.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/technical-seo-jsonld-schema/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/technical-seo-jsonld-schema/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Technical SEO &amp; Unified `@graph` JSON-LD Schema — Production AI Agent Skill">
+  <meta property="og:description" content="Implement lossless technical SEO with unified @graph JSON-LD structured data, stable @id entity cross-references, XSS-safe SSR serialization, self-referencing canonicals, bidirectional x-default hreflang, and truthful XML sitemap lastmod hygiene.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/technical-seo-jsonld-schema/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/technical-seo-jsonld-schema/#skill","name":"Technical SEO & Unified `@graph` JSON-LD Schema (technical-seo-jsonld-schema)","description":"Implement lossless technical SEO with unified @graph JSON-LD structured data, stable @id entity cross-references, XSS-safe SSR serialization, self-referencing canonicals, bidirectional x-default hreflang, and truthful XML sitemap lastmod hygiene.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/technical-seo-jsonld-schema/","license":"https://opensource.org/licenses/MIT","keywords":"technical-seo, json-ld, schema-org, structured-data, canonical, sitemap, hreflang","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"GEO (AI Search), Technical SEO & Conversion","item":"https://makpromak.github.io/?cat=04-seo-geo-growth"},{"@type":"ListItem","position":3,"name":"Technical SEO & Unified `@graph` JSON-LD Schema","item":"https://makpromak.github.io/skills/technical-seo-jsonld-schema/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">04-seo-geo-growth · v1.0.0 · ~2095 tokens</div>
+      <h1 id="technical-seo-unified-graph-json-ld-schema">Technical SEO &amp; Unified <code>@graph</code> JSON-LD Schema</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<ul>
+<li>Implementing Schema.org JSON-LD structured data (<code>Organization</code>, <code>WebSite</code>, <code>SoftwareApplication</code>, <code>Product</code>, <code>TechArticle</code>, <code>FAQPage</code>, <code>BreadcrumbList</code>) for search engines and knowledge graphs.</li>
+<li>Configuring Next.js / SSR <code>&lt;head&gt;</code> metadata: canonical URLs, <code>hreflang</code> alternates, <code>robots</code> directives, and dynamic XML sitemaps.</li>
+<li>Auditing indexing drops caused by duplicate URL query parameters, disconnected JSON-LD islands, client-only metadata injection, or fake <code>&lt;lastmod&gt;</code> timestamps.</li>
+</ul>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ul>
+<li><strong>Disconnected JSON-LD script islands:</strong> LLMs paste three separate <code>&lt;script type=&quot;application/ld+json&quot;&gt;</code> tags that repeat <code>Organization</code> inline without <code>@id</code> URIs, preventing Google and AI knowledge graphs from resolving entity ownership across pages.</li>
+<li><strong>XSS vulnerability in <code>dangerouslySetInnerHTML</code>:</strong> Calling <code>JSON.stringify(schema)</code> directly without escaping <code>&lt;</code> as <code>\u003c</code> lets any user-supplied title or FAQ string containing <code>&lt;/script&gt;</code> break out into arbitrary script execution.</li>
+<li><strong>Invisible/spammy schema mismatch:</strong> Emitting <code>FAQPage</code> or <code>AggregateRating</code> fields in JSON-LD that do not visibly appear on the rendered HTML page triggers Google manual structured-data penalties.</li>
+<li><strong>Dishonest <code>new Date()</code> sitemap timestamps &amp; relative canonicals:</strong> Setting <code>lastModified: new Date()</code> on every route during build teaches crawlers to distrust the entire <code>sitemap.xml</code>, while relative canonicals or query-polluted canonicals split PageRank.</li>
+</ul>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-connected-graph-json-ld-builder-with-stable-id-nodes-xss-safe-ssr-output">1. Connected <code>@graph</code> JSON-LD Builder with Stable <code>@id</code> Nodes &amp; XSS-Safe SSR Output</h3>
+<p>Assemble one deterministic <code>@graph</code> per page linking <code>#organization</code>, <code>#website</code>, <code>#webpage</code>, <code>#breadcrumb</code>, and the primary domain entity (<code>SoftwareApplication</code>, <code>TechArticle</code>, or <code>FAQPage</code>).</p>
+<div class="code-card"><div class="code-head"><span>tsx</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-tsx">// src/lib/seo/json-ld.tsx
+const SITE_URL = 'https://acme.dev';
+const ORG_ID = `${SITE_URL}/#organization`;
+const WEBSITE_ID = `${SITE_URL}/#website`;
+
+export interface FaqEntry {
+  question: string;
+  answer: string;
+}
+
+export function buildSoftwarePageGraph(opts: {
+  path: string;
+  title: string;
+  description: string;
+  version: string;
+  priceUsd: string;
+  breadcrumbs: Array&lt;{ name: string; path: string }&gt;;
+  visibleFaqs?: FaqEntry[];
+}) {
+  const pageUrl = new URL(opts.path, SITE_URL).toString();
+  const webpageId = `${pageUrl}#webpage`;
+  const breadcrumbId = `${pageUrl}#breadcrumb`;
+
+  const graph: Record&lt;string, unknown&gt;[] = [
+    {
+      '@type': 'Organization',
+      '@id': ORG_ID,
+      name: 'Acme Systems Inc.',
+      url: SITE_URL,
+      logo: { '@type': 'ImageObject', url: `${SITE_URL}/brand/logo-512.png`, width: 512, height: 512 },
+      sameAs: ['https://github.com/acme-systems', 'https://x.com/acmesystems'],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': WEBSITE_ID,
+      url: SITE_URL,
+      name: 'Acme Systems',
+      publisher: { '@id': ORG_ID },
+    },
+    {
+      '@type': 'WebPage',
+      '@id': webpageId,
+      url: pageUrl,
+      name: opts.title,
+      description: opts.description,
+      isPartOf: { '@id': WEBSITE_ID },
+      breadcrumb: { '@id': breadcrumbId },
+      about: { '@id': `${pageUrl}#app` },
+    },
+    {
+      '@type': 'SoftwareApplication',
+      '@id': `${pageUrl}#app`,
+      name: opts.title,
+      applicationCategory: 'DeveloperApplication',
+      operatingSystem: 'Linux, macOS, Windows',
+      softwareVersion: opts.version,
+      publisher: { '@id': ORG_ID },
+      offers: { '@type': 'Offer', price: opts.priceUsd, priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: pageUrl },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': breadcrumbId,
+      itemListElement: opts.breadcrumbs.map((crumb, idx) =&gt; ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: crumb.name,
+        item: new URL(crumb.path, SITE_URL).toString(),
+      })),
+    },
+  ];
+
+  if (opts.visibleFaqs &amp;&amp; opts.visibleFaqs.length &gt; 0) {
+    graph.push({
+      '@type': 'FAQPage',
+      '@id': `${pageUrl}#faq`,
+      isPartOf: { '@id': webpageId },
+      mainEntity: opts.visibleFaqs.map((faq) =&gt; ({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.answer } })),
+    });
+  }
+
+  return { '@context': 'https://schema.org', '@graph': graph };
+}
+
+export function JsonLdScript({ data }: { data: Record&lt;string, unknown&gt; }) {
+  // Escape `&lt;` as `\u003c` so user/CMS strings containing `&lt;/script&gt;` can never execute XSS
+  const safeJson = JSON.stringify(data).replace(/&lt;/g, '\\u003c');
+  return &lt;script type=&quot;application/ld+json&quot; dangerouslySetInnerHTML={{ __html: safeJson }} /&gt;;
+}</code></pre></div>
+<h3 id="2-clean-canonical-x-default-hreflang-metadata-truthful-sitemap-lastmodified">2. Clean Canonical + <code>x-default</code> <code>hreflang</code> Metadata &amp; Truthful Sitemap <code>lastModified</code></h3>
+<p>Strip tracking query parameters from self-referencing canonicals, include <code>x-default</code> in every localized cluster, and source <code>&lt;lastmod&gt;</code> from real content commit/database timestamps.</p>
+<div class="code-card"><div class="code-head"><span>ts</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-ts">// src/lib/seo/page-metadata.ts
+import type { Metadata } from 'next';
+
+const SITE_URL = 'https://acme.dev';
+
+export function buildCanonicalMetadata(opts: {
+  cleanPath: string; // e.g. &quot;/docs/cli&quot; — NEVER include ?utm_source or filter query strings
+  title: string;
+  description: string;
+  locales?: Array&lt;{ hreflang: string; path: string }&gt;;
+}): Metadata {
+  const canonicalUrl = new URL(opts.cleanPath, SITE_URL).toString();
+  const languages: Record&lt;string, string&gt; = { 'x-default': canonicalUrl };
+
+  for (const loc of opts.locales ?? []) {
+    languages[loc.hreflang] = new URL(loc.path, SITE_URL).toString();
+  }
+
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: opts.title,
+    description: opts.description,
+    alternates: { canonical: canonicalUrl, languages },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: { index: true, follow: true, 'max-snippet': -1, 'max-image-preview': 'large' },
+    },
+  };
+}</code></pre></div>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ol>
+<li><strong>NEVER inject JSON-LD, <code>&lt;title&gt;</code>, or <code>&lt;link rel=&quot;canonical&quot;&gt;</code> inside a client-only <code>useEffect</code></strong>; emit all SEO metadata and JSON-LD synchronously in the initial server-rendered HTML response.</li>
+<li><strong>NEVER serialize JSON-LD into <code>dangerouslySetInnerHTML</code> without <code>.replace(/&lt;/g, '\\u003c')</code>.</strong></li>
+<li><strong>NEVER include structured data (<code>FAQPage</code>, <code>Review</code>, <code>AggregateRating</code>, <code>Price</code>) for content not visibly rendered to human users on that exact URL.</strong></li>
+<li>*<em>NEVER include tracking/session query parameters (<code>?utm_</em></code>, <code>?ref=</code>, <code>?page=1</code>) in canonical URLs**, and never emit two <code>&lt;link rel=&quot;canonical&quot;&gt;</code> tags on the same document.</li>
+<li><strong>NEVER stamp <code>lastModified: new Date()</code> across unchanged URLs in <code>sitemap.xml</code></strong> or include <code>noindex</code>, <code>404</code>, or <code>301</code>-redirecting URLs inside sitemaps.</li>
+</ol>
+<h2 id="verification-gate">Verification Gate</h2>
+<ol>
+<li>Inspect live SSR HTML (<code>curl -s https://localhost:3000/ | rg 'rel=&quot;canonical&quot;|application/ld\+json'</code>) to confirm server-rendered presence without executing client JavaScript.</li>
+<li>Parse every <code>&lt;script type=&quot;application/ld+json&quot;&gt;</code> block with <code>JSON.parse()</code> in automated tests and assert every <code>@id</code> reference resolves to a matching node in <code>@graph</code>.</li>
+<li>Validate canonical uniqueness: assert <code>document.querySelectorAll('link[rel=&quot;canonical&quot;]').length === 1</code> and its <code>href</code> starts with <code>https://</code> and has zero <code>utm_</code> params.</li>
+</ol>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/technical-seo-jsonld-schema/SKILL.md">/skills/technical-seo-jsonld-schema/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/04-seo-geo-growth/technical-seo-jsonld-schema/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">technical-seo</span><span class="tag">json-ld</span><span class="tag">schema-org</span><span class="tag">structured-data</span><span class="tag">canonical</span><span class="tag">sitemap</span><span class="tag">hreflang</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">app/**/page.tsx</span><span class="tag">app/**/layout.tsx</span><span class="tag">app/sitemap.ts</span><span class="tag">src/lib/seo/**/*.ts</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in GEO &amp; SEO</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/core-web-vitals-lcp-inp/">Core Web Vitals Engineering (`LCP &lt; 1.8s`, `INP &lt; 100ms`, `CLS &lt; 0.02`)</a></li><li style="margin-bottom:6px;"><a href="/skills/geo-llms-txt-ai-search/">Generative Engine Optimization (GEO) &amp; `llms.txt` Architecture</a></li><li style="margin-bottom:6px;"><a href="/skills/high-converting-saas-landing/">High-Converting SaaS &amp; Developer Tool Landing Page Engineering</a></li><li style="margin-bottom:6px;"><a href="/skills/og-social-cards-metadata/">High-CTR OpenGraph &amp; Dynamic Social Cards (`1200x630`)</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- technical-seo-jsonld-schema","rawSkill":"---\nname: \"technical-seo-jsonld-schema\"\ndescription: \"Implement lossless technical SEO with unified @graph JSON-LD structured data, stable @id entity cross-references, XSS-safe SSR serialization, self-referencing canonicals, bidirectional x-default hreflang, and truthful XML sitemap lastmod hygiene.\"\nversion: \"1.0.0\"\ncategory: \"04-seo-geo-growth\"\ntags: [\"technical-seo\", \"json-ld\", \"schema-org\", \"structured-data\", \"canonical\", \"sitemap\", \"hreflang\"]\nglobs: [\"app/**/page.tsx\", \"app/**/layout.tsx\", \"app/sitemap.ts\", \"src/lib/seo/**/*.ts\"]\n---\n\n# Technical SEO & Unified `@graph` JSON-LD Schema\n\n## When to Activate\n- Implementing Schema.org JSON-LD structured data (`Organization`, `WebSite`, `SoftwareApplication`, `Product`, `TechArticle`, `FAQPage`, `BreadcrumbList`) for search engines and knowledge graphs.\n- Configuring Next.js / SSR `<head>` metadata: canonical URLs, `hreflang` alternates, `robots` directives, and dynamic XML sitemaps.\n- Auditing indexing drops caused by duplicate URL query parameters, disconnected JSON-LD islands, client-only metadata injection, or fake `<lastmod>` timestamps.\n\n## Why Default LLM Output Fails\n- **Disconnected JSON-LD script islands:** LLMs paste three separate `<script type=\"application/ld+json\">` tags that repeat `Organization` inline without `@id` URIs, preventing Google and AI knowledge graphs from resolving entity ownership across pages.\n- **XSS vulnerability in `dangerouslySetInnerHTML`:** Calling `JSON.stringify(schema)` directly without escaping `<` as `\\u003c` lets any user-supplied title or FAQ string containing `<\/script>` break out into arbitrary script execution.\n- **Invisible/spammy schema mismatch:** Emitting `FAQPage` or `AggregateRating` fields in JSON-LD that do not visibly appear on the rendered HTML page triggers Google manual structured-data penalties.\n- **Dishonest `new Date()` sitemap timestamps & relative canonicals:** Setting `lastModified: new Date()` on every route during build teaches crawlers to distrust the entire `sitemap.xml`, while relative canonicals or query-polluted canonicals split PageRank.\n\n## Production Patterns\n\n### 1. Connected `@graph` JSON-LD Builder with Stable `@id` Nodes & XSS-Safe SSR Output\nAssemble one deterministic `@graph` per page linking `#organization`, `#website`, `#webpage`, `#breadcrumb`, and the primary domain entity (`SoftwareApplication`, `TechArticle`, or `FAQPage`).\n\n```tsx\n// src/lib/seo/json-ld.tsx\nconst SITE_URL = 'https://acme.dev';\nconst ORG_ID = `${SITE_URL}/#organization`;\nconst WEBSITE_ID = `${SITE_URL}/#website`;\n\nexport interface FaqEntry {\n  question: string;\n  answer: string;\n}\n\nexport function buildSoftwarePageGraph(opts: {\n  path: string;\n  title: string;\n  description: string;\n  version: string;\n  priceUsd: string;\n  breadcrumbs: Array<{ name: string; path: string }>;\n  visibleFaqs?: FaqEntry[];\n}) {\n  const pageUrl = new URL(opts.path, SITE_URL).toString();\n  const webpageId = `${pageUrl}#webpage`;\n  const breadcrumbId = `${pageUrl}#breadcrumb`;\n\n  const graph: Record<string, unknown>[] = [\n    {\n      '@type': 'Organization',\n      '@id': ORG_ID,\n      name: 'Acme Systems Inc.',\n      url: SITE_URL,\n      logo: { '@type': 'ImageObject', url: `${SITE_URL}/brand/logo-512.png`, width: 512, height: 512 },\n      sameAs: ['https://github.com/acme-systems', 'https://x.com/acmesystems'],\n    },\n    {\n      '@type': 'WebSite',\n      '@id': WEBSITE_ID,\n      url: SITE_URL,\n      name: 'Acme Systems',\n      publisher: { '@id': ORG_ID },\n    },\n    {\n      '@type': 'WebPage',\n      '@id': webpageId,\n      url: pageUrl,\n      name: opts.title,\n      description: opts.description,\n      isPartOf: { '@id': WEBSITE_ID },\n      breadcrumb: { '@id': breadcrumbId },\n      about: { '@id': `${pageUrl}#app` },\n    },\n    {\n      '@type': 'SoftwareApplication',\n      '@id': `${pageUrl}#app`,\n      name: opts.title,\n      applicationCategory: 'DeveloperApplication',\n      operatingSystem: 'Linux, macOS, Windows',\n      softwareVersion: opts.version,\n      publisher: { '@id': ORG_ID },\n      offers: { '@type': 'Offer', price: opts.priceUsd, priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: pageUrl },\n    },\n    {\n      '@type': 'BreadcrumbList',\n      '@id': breadcrumbId,\n      itemListElement: opts.breadcrumbs.map((crumb, idx) => ({\n        '@type': 'ListItem',\n        position: idx + 1,\n        name: crumb.name,\n        item: new URL(crumb.path, SITE_URL).toString(),\n      })),\n    },\n  ];\n\n  if (opts.visibleFaqs && opts.visibleFaqs.length > 0) {\n    graph.push({\n      '@type': 'FAQPage',\n      '@id': `${pageUrl}#faq`,\n      isPartOf: { '@id': webpageId },\n      mainEntity: opts.visibleFaqs.map((faq) => ({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.answer } })),\n    });\n  }\n\n  return { '@context': 'https://schema.org', '@graph': graph };\n}\n\nexport function JsonLdScript({ data }: { data: Record<string, unknown> }) {\n  // Escape `<` as `\\u003c` so user/CMS strings containing `<\/script>` can never execute XSS\n  const safeJson = JSON.stringify(data).replace(/<\/g, '\\\\u003c');\n  return <script type=\"application/ld+json\" dangerouslySetInnerHTML={{ __html: safeJson }} />;\n}\n```\n\n### 2. Clean Canonical + `x-default` `hreflang` Metadata & Truthful Sitemap `lastModified`\nStrip tracking query parameters from self-referencing canonicals, include `x-default` in every localized cluster, and source `<lastmod>` from real content commit/database timestamps.\n\n```ts\n// src/lib/seo/page-metadata.ts\nimport type { Metadata } from 'next';\n\nconst SITE_URL = 'https://acme.dev';\n\nexport function buildCanonicalMetadata(opts: {\n  cleanPath: string; // e.g. \"/docs/cli\" — NEVER include ?utm_source or filter query strings\n  title: string;\n  description: string;\n  locales?: Array<{ hreflang: string; path: string }>;\n}): Metadata {\n  const canonicalUrl = new URL(opts.cleanPath, SITE_URL).toString();\n  const languages: Record<string, string> = { 'x-default': canonicalUrl };\n\n  for (const loc of opts.locales ?? []) {\n    languages[loc.hreflang] = new URL(loc.path, SITE_URL).toString();\n  }\n\n  return {\n    metadataBase: new URL(SITE_URL),\n    title: opts.title,\n    description: opts.description,\n    alternates: { canonical: canonicalUrl, languages },\n    robots: {\n      index: true,\n      follow: true,\n      googleBot: { index: true, follow: true, 'max-snippet': -1, 'max-image-preview': 'large' },\n    },\n  };\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER inject JSON-LD, `<title>`, or `<link rel=\"canonical\">` inside a client-only `useEffect`**; emit all SEO metadata and JSON-LD synchronously in the initial server-rendered HTML response.\n2. **NEVER serialize JSON-LD into `dangerouslySetInnerHTML` without `.replace(/<\/g, '\\\\u003c')`.**\n3. **NEVER include structured data (`FAQPage`, `Review`, `AggregateRating`, `Price`) for content not visibly rendered to human users on that exact URL.**\n4. **NEVER include tracking/session query parameters (`?utm_*`, `?ref=`, `?page=1`) in canonical URLs**, and never emit two `<link rel=\"canonical\">` tags on the same document.\n5. **NEVER stamp `lastModified: new Date()` across unchanged URLs in `sitemap.xml`** or include `noindex`, `404`, or `301`-redirecting URLs inside sitemaps.\n\n## Verification Gate\n1. Inspect live SSR HTML (`curl -s https://localhost:3000/ | rg 'rel=\"canonical\"|application/ld\\+json'`) to confirm server-rendered presence without executing client JavaScript.\n2. Parse every `<script type=\"application/ld+json\">` block with `JSON.parse()` in automated tests and assert every `@id` reference resolves to a matching node in `@graph`.\n3. Validate canonical uniqueness: assert `document.querySelectorAll('link[rel=\"canonical\"]').length === 1` and its `href` starts with `https://` and has zero `utm_` params.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Implement lossless technical SEO with unified @graph JSON-LD structured data, stable @id entity cross-references, XSS-safe SSR serialization, self-referencing canonicals, bidirectional x-default hreflang, and truthful XML sitemap lastmod hygiene.\"\nglobs: app/**/page.tsx, app/**/layout.tsx, app/sitemap.ts, src/lib/seo/**/*.ts\nalwaysApply: false\n---\n\n# Technical SEO & Unified `@graph` JSON-LD Schema\n\n## When to Activate\n- Implementing Schema.org JSON-LD structured data (`Organization`, `WebSite`, `SoftwareApplication`, `Product`, `TechArticle`, `FAQPage`, `BreadcrumbList`) for search engines and knowledge graphs.\n- Configuring Next.js / SSR `<head>` metadata: canonical URLs, `hreflang` alternates, `robots` directives, and dynamic XML sitemaps.\n- Auditing indexing drops caused by duplicate URL query parameters, disconnected JSON-LD islands, client-only metadata injection, or fake `<lastmod>` timestamps.\n\n## Why Default LLM Output Fails\n- **Disconnected JSON-LD script islands:** LLMs paste three separate `<script type=\"application/ld+json\">` tags that repeat `Organization` inline without `@id` URIs, preventing Google and AI knowledge graphs from resolving entity ownership across pages.\n- **XSS vulnerability in `dangerouslySetInnerHTML`:** Calling `JSON.stringify(schema)` directly without escaping `<` as `\\u003c` lets any user-supplied title or FAQ string containing `<\/script>` break out into arbitrary script execution.\n- **Invisible/spammy schema mismatch:** Emitting `FAQPage` or `AggregateRating` fields in JSON-LD that do not visibly appear on the rendered HTML page triggers Google manual structured-data penalties.\n- **Dishonest `new Date()` sitemap timestamps & relative canonicals:** Setting `lastModified: new Date()` on every route during build teaches crawlers to distrust the entire `sitemap.xml`, while relative canonicals or query-polluted canonicals split PageRank.\n\n## Production Patterns\n\n### 1. Connected `@graph` JSON-LD Builder with Stable `@id` Nodes & XSS-Safe SSR Output\nAssemble one deterministic `@graph` per page linking `#organization`, `#website`, `#webpage`, `#breadcrumb`, and the primary domain entity (`SoftwareApplication`, `TechArticle`, or `FAQPage`).\n\n```tsx\n// src/lib/seo/json-ld.tsx\nconst SITE_URL = 'https://acme.dev';\nconst ORG_ID = `${SITE_URL}/#organization`;\nconst WEBSITE_ID = `${SITE_URL}/#website`;\n\nexport interface FaqEntry {\n  question: string;\n  answer: string;\n}\n\nexport function buildSoftwarePageGraph(opts: {\n  path: string;\n  title: string;\n  description: string;\n  version: string;\n  priceUsd: string;\n  breadcrumbs: Array<{ name: string; path: string }>;\n  visibleFaqs?: FaqEntry[];\n}) {\n  const pageUrl = new URL(opts.path, SITE_URL).toString();\n  const webpageId = `${pageUrl}#webpage`;\n  const breadcrumbId = `${pageUrl}#breadcrumb`;\n\n  const graph: Record<string, unknown>[] = [\n    {\n      '@type': 'Organization',\n      '@id': ORG_ID,\n      name: 'Acme Systems Inc.',\n      url: SITE_URL,\n      logo: { '@type': 'ImageObject', url: `${SITE_URL}/brand/logo-512.png`, width: 512, height: 512 },\n      sameAs: ['https://github.com/acme-systems', 'https://x.com/acmesystems'],\n    },\n    {\n      '@type': 'WebSite',\n      '@id': WEBSITE_ID,\n      url: SITE_URL,\n      name: 'Acme Systems',\n      publisher: { '@id': ORG_ID },\n    },\n    {\n      '@type': 'WebPage',\n      '@id': webpageId,\n      url: pageUrl,\n      name: opts.title,\n      description: opts.description,\n      isPartOf: { '@id': WEBSITE_ID },\n      breadcrumb: { '@id': breadcrumbId },\n      about: { '@id': `${pageUrl}#app` },\n    },\n    {\n      '@type': 'SoftwareApplication',\n      '@id': `${pageUrl}#app`,\n      name: opts.title,\n      applicationCategory: 'DeveloperApplication',\n      operatingSystem: 'Linux, macOS, Windows',\n      softwareVersion: opts.version,\n      publisher: { '@id': ORG_ID },\n      offers: { '@type': 'Offer', price: opts.priceUsd, priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: pageUrl },\n    },\n    {\n      '@type': 'BreadcrumbList',\n      '@id': breadcrumbId,\n      itemListElement: opts.breadcrumbs.map((crumb, idx) => ({\n        '@type': 'ListItem',\n        position: idx + 1,\n        name: crumb.name,\n        item: new URL(crumb.path, SITE_URL).toString(),\n      })),\n    },\n  ];\n\n  if (opts.visibleFaqs && opts.visibleFaqs.length > 0) {\n    graph.push({\n      '@type': 'FAQPage',\n      '@id': `${pageUrl}#faq`,\n      isPartOf: { '@id': webpageId },\n      mainEntity: opts.visibleFaqs.map((faq) => ({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.answer } })),\n    });\n  }\n\n  return { '@context': 'https://schema.org', '@graph': graph };\n}\n\nexport function JsonLdScript({ data }: { data: Record<string, unknown> }) {\n  // Escape `<` as `\\u003c` so user/CMS strings containing `<\/script>` can never execute XSS\n  const safeJson = JSON.stringify(data).replace(/<\/g, '\\\\u003c');\n  return <script type=\"application/ld+json\" dangerouslySetInnerHTML={{ __html: safeJson }} />;\n}\n```\n\n### 2. Clean Canonical + `x-default` `hreflang` Metadata & Truthful Sitemap `lastModified`\nStrip tracking query parameters from self-referencing canonicals, include `x-default` in every localized cluster, and source `<lastmod>` from real content commit/database timestamps.\n\n```ts\n// src/lib/seo/page-metadata.ts\nimport type { Metadata } from 'next';\n\nconst SITE_URL = 'https://acme.dev';\n\nexport function buildCanonicalMetadata(opts: {\n  cleanPath: string; // e.g. \"/docs/cli\" — NEVER include ?utm_source or filter query strings\n  title: string;\n  description: string;\n  locales?: Array<{ hreflang: string; path: string }>;\n}): Metadata {\n  const canonicalUrl = new URL(opts.cleanPath, SITE_URL).toString();\n  const languages: Record<string, string> = { 'x-default': canonicalUrl };\n\n  for (const loc of opts.locales ?? []) {\n    languages[loc.hreflang] = new URL(loc.path, SITE_URL).toString();\n  }\n\n  return {\n    metadataBase: new URL(SITE_URL),\n    title: opts.title,\n    description: opts.description,\n    alternates: { canonical: canonicalUrl, languages },\n    robots: {\n      index: true,\n      follow: true,\n      googleBot: { index: true, follow: true, 'max-snippet': -1, 'max-image-preview': 'large' },\n    },\n  };\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER inject JSON-LD, `<title>`, or `<link rel=\"canonical\">` inside a client-only `useEffect`**; emit all SEO metadata and JSON-LD synchronously in the initial server-rendered HTML response.\n2. **NEVER serialize JSON-LD into `dangerouslySetInnerHTML` without `.replace(/<\/g, '\\\\u003c')`.**\n3. **NEVER include structured data (`FAQPage`, `Review`, `AggregateRating`, `Price`) for content not visibly rendered to human users on that exact URL.**\n4. **NEVER include tracking/session query parameters (`?utm_*`, `?ref=`, `?page=1`) in canonical URLs**, and never emit two `<link rel=\"canonical\">` tags on the same document.\n5. **NEVER stamp `lastModified: new Date()` across unchanged URLs in `sitemap.xml`** or include `noindex`, `404`, or `301`-redirecting URLs inside sitemaps.\n\n## Verification Gate\n1. Inspect live SSR HTML (`curl -s https://localhost:3000/ | rg 'rel=\"canonical\"|application/ld\\+json'`) to confirm server-rendered presence without executing client JavaScript.\n2. Parse every `<script type=\"application/ld+json\">` block with `JSON.parse()` in automated tests and assert every `@id` reference resolves to a matching node in `@graph`.\n3. Validate canonical uniqueness: assert `document.querySelectorAll('link[rel=\"canonical\"]').length === 1` and its `href` starts with `https://` and has zero `utm_` params.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

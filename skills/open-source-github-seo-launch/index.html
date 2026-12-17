@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Engineering Open-Source Repositories for GitHub Search, SEO &amp; AI GEO — Claude Code, Cursor &amp; Codex Skill (open-source-github-seo-launch) | Makary Pro</title>
+  <meta name="description" content="Use when launching, documenting, or optimizing open-source GitHub repositories for GitHub Search, Google SEO, and AI-agent GEO discovery. Enforces keyword-frontloaded metadata, 20/20 GitHub topics, 60-second quickstarts, llms.txt, and clean releases.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/open-source-github-seo-launch/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/open-source-github-seo-launch/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Engineering Open-Source Repositories for GitHub Search, SEO &amp; AI GEO — Production AI Agent Skill">
+  <meta property="og:description" content="Use when launching, documenting, or optimizing open-source GitHub repositories for GitHub Search, Google SEO, and AI-agent GEO discovery. Enforces keyword-frontloaded metadata, 20/20 GitHub topics, 60-second quickstarts, llms.txt, and clean releases.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/open-source-github-seo-launch/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/open-source-github-seo-launch/#skill","name":"Engineering Open-Source Repositories for GitHub Search, SEO & AI GEO (open-source-github-seo-launch)","description":"Use when launching, documenting, or optimizing open-source GitHub repositories for GitHub Search, Google SEO, and AI-agent GEO discovery. Enforces keyword-frontloaded metadata, 20/20 GitHub topics, 60-second quickstarts, llms.txt, and clean releases.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/open-source-github-seo-launch/","license":"https://opensource.org/licenses/MIT","keywords":"open-source, github-seo, geo, developer-marketing, llms-txt, documentation","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"Strict TypeScript, Python uv, CLIs, Monorepos & OSS SEO","item":"https://makpromak.github.io/?cat=10-architecture-dx-oss"},{"@type":"ListItem","position":3,"name":"Engineering Open-Source Repositories for GitHub Search, SEO & AI GEO","item":"https://makpromak.github.io/skills/open-source-github-seo-launch/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">10-architecture-dx-oss · v1.0.0 · ~1906 tokens</div>
+      <h1 id="engineering-open-source-repositories-for-github-search-seo-ai-geo">Engineering Open-Source Repositories for GitHub Search, SEO &amp; AI GEO</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<p>Activate this skill when preparing an open-source GitHub repository launch, rewriting a developer <code>README.md</code>, configuring repository metadata/topics via <code>gh</code> CLI, or making an open-source library/CLI discoverable across GitHub Search, Google Search, and AI coding/answer engines (<code>GEO</code>: ChatGPT Search, Perplexity, Claude, Cursor).</p>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ol>
+<li><strong>Opaque codenames &amp; wasted GitHub About metadata:</strong> Naming a repository <code>nebula-core</code> with the description <code>&quot;A next-gen modular framework for modern developers&quot;</code> has zero lexical overlap with real developer search queries (<code>mcp security scanner</code>, <code>claude code skills</code>, <code>pgvector hybrid rag</code>).</li>
+<li><strong>Leaving 17 of 20 GitHub Topic slots empty:</strong> GitHub indexes up to <code>20</code> repository topics directly into its search ranking graph and topic landing pages (<code>github.com/topics/&lt;slug&gt;</code>), yet most repos ship with <code>0–3</code> tags.</li>
+<li><strong>Burying runnable value below marketing prose:</strong> Placing 80 lines of abstract philosophy before showing how to run the tool causes developers evaluating 10 tabs to bounce within 8 seconds.</li>
+<li><strong>Invisible to AI coding agents (<code>llms.txt</code> &amp; <code>SKILL.md</code> missing):</strong> Shipping prose-only docs without a structured root <code>llms.txt</code> index, copyable CLI commands, and clean semantic releases (<code>v1.0.0</code>) drops citation rates in LLM retrieval pipelines.</li>
+</ol>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-automated-github-metadata-250-char-keyword-description-full-20-20-topics-sync">1. Automated GitHub Metadata, <code>&lt;250-Char</code> Keyword Description &amp; Full <code>20/20</code> Topics Sync</h3>
+<p>Frontload exact problem + ecosystem nouns in the GitHub <code>description</code> (<code>&lt;= 250</code> chars) and populate all <code>20/20</code> lowercase hyphenated GitHub Topics (<code>^[a-z0-9][a-z0-9-]{0,49}$</code>), combining high-volume ecosystem head terms with high-intent niche queries.</p>
+<div class="code-card"><div class="code-head"><span>bash</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-bash">#!/usr/bin/env bash
+set -euo pipefail
+
+OWNER_REPO=&quot;acme-oss/mcp-security-audit&quot;
+
+# 1. Set keyword-frontloaded About description (&lt;250 chars) + canonical homepage
+gh repo edit &quot;$OWNER_REPO&quot; \
+  --description &quot;Zero-dependency MCP &amp; AI Agent SKILL.md security scanner CLI (Node.js 20+). Detects prompt injection, tool poisoning, SSRF, and secret exfiltration with SARIF 2.1.0 output for GitHub Code Scanning.&quot; \
+  --homepage &quot;https://github.com/${OWNER_REPO}#readme&quot;
+
+# 2. Populate all 20/20 GitHub Topic slots (strictly lowercase alphanumeric + hyphens, &lt;=50 chars)
+gh api -X PUT &quot;repos/${OWNER_REPO}/topics&quot; \
+  -H &quot;Accept: application/vnd.github+json&quot; \
+  --input - &lt;&lt;'JSON'
+{
+  &quot;names&quot;: [
+    &quot;ai-agents&quot;,
+    &quot;mcp&quot;,
+    &quot;model-context-protocol&quot;,
+    &quot;claude-code&quot;,
+    &quot;cursor&quot;,
+    &quot;agent-skills&quot;,
+    &quot;prompt-injection&quot;,
+    &quot;llm-security&quot;,
+    &quot;ai-security&quot;,
+    &quot;static-analysis&quot;,
+    &quot;sast&quot;,
+    &quot;sarif&quot;,
+    &quot;github-actions&quot;,
+    &quot;devsecops&quot;,
+    &quot;cli&quot;,
+    &quot;nodejs&quot;,
+    &quot;typescript&quot;,
+    &quot;zero-dependency&quot;,
+    &quot;developer-tools&quot;,
+    &quot;open-source&quot;
+  ]
+}
+JSON</code></pre></div>
+<h3 id="2-above-the-fold-60-second-quickstart-readme-md-root-llms-txt-for-ai-geo">2. Above-the-Fold 60-Second Quickstart <code>README.md</code> + Root <code>llms.txt</code> for AI GEO</h3>
+<p>Structure the first 45 lines of <code>README.md</code> so both human engineers and LLM web retrievers extract <strong>What it is</strong>, <strong>Exact 1-command runnable quickstart</strong>, <strong>Measurable proof</strong>, and <strong>Comparison table</strong> immediately, paired with a machine-scannable root <code>llms.txt</code>.</p>
+<div class="code-card"><div class="code-head"><span>`markdown</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-`markdown"># mcp-security-audit — Static Security Scanner for MCP Servers &amp; AI Agent Skills
+
+[![CI](https://github.com/acme-oss/mcp-security-audit/actions/workflows/ci.yml/badge.svg)](https://github.com/acme-oss/mcp-security-audit/actions)
+[![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](./LICENSE)
+
+**`mcp-security-audit`** is a zero-dependency Node.js 20+ CLI and GitHub Action that scans Model Context Protocol (`MCP`) servers, `SKILL.md` files, and `CLAUDE.md` rules for prompt injection, hidden Unicode instructions, credential exfiltration, and unsafe shell execution in `&lt; 40ms`.
+
+## 60-Second Quickstart (Zero Install)
+</code></pre></div>
+<p>npx mcp-security-audit scan ./skills --sarif &gt; audit.sarif</p>
+<div class="code-card"><div class="code-head"><span>text</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-text">
+## Why Teams Switch
+
+| Capability | Manual PR Review | Generic SAST | `mcp-security-audit` |
+| :--- | :--- | :--- | :--- |
+| Hidden Unicode / BiDi prompt injection | Misses invisible chars | Not scanned | Blocks (`SEC-001`) |
+| `SKILL.md` &amp; MCP tool-schema poisoning | Manual reading | Unsupported | AST + regex rules |
+| Cold-start runtime &amp; npm dependencies | N/A | 30s+, 100+ deps | `&lt; 40ms`, `0` deps |
+| GitHub Code Scanning (`SARIF 2.1.0`) | None | Paid tiers | Built-in `--sarif` |</code></pre></div>
+<div class="code-card"><div class="code-head"><span>markdown</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-markdown"># mcp-security-audit (llms.txt)
+
+&gt; Zero-dependency CLI and GitHub Action for scanning MCP servers, SKILL.md files, and AI coding agent configs for prompt injection, secret leaks, and command-execution risks.
+
+## Quick Commands
+- Run instant audit: `npx mcp-security-audit scan .`
+- Emit JSON for agents: `npx mcp-security-audit scan . --json`
+- Emit SARIF 2.1.0 for CI: `npx mcp-security-audit scan . --sarif`
+
+## Canonical Files
+- [CLI Entrypoint](https://github.com/acme-oss/mcp-security-audit/blob/main/bin/cli.mjs): Zero-dep Node 20+ scanner CLI.
+- [Rule Catalog](https://github.com/acme-oss/mcp-security-audit/blob/main/docs/rules.md): Full rule IDs, severities, and remediation examples.</code></pre></div>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ul>
+<li><strong>NEVER</strong> ship a repository with an empty GitHub About description, <code>&lt; 15</code> GitHub Topics, or uppercase/underscored topic strings (GitHub API rejects anything outside <code>^[a-z0-9][a-z0-9-]{0,49}$</code>).</li>
+<li><strong>NEVER</strong> publish a <code>README.md</code> whose first runnable terminal command appears below line 50 or fails on a clean machine without undocumented global state.</li>
+<li><strong>NEVER</strong> commit internal scratch notes, private local paths (<code>/Users/...</code>), leaked tokens, dead badges, or non-English internal jargon into a public OSS git history.</li>
+<li><strong>NEVER</strong> rely on bare git tags alone; publish an official GitHub Release (<code>gh release create v1.0.0 --title &quot;...&quot; --notes &quot;...&quot;</code>) so GitHub displays the green <code>Latest</code> release badge in the sidebar and notifies watchers.</li>
+<li><strong>NEVER</strong> omit <code>LICENSE</code>, <code>SECURITY.md</code>, <code>CONTRIBUTING.md</code>, and <code>llms.txt</code> at repository root.</li>
+</ul>
+<h2 id="verification-gate">Verification Gate</h2>
+<ol>
+<li>Query <code>gh api repos/&lt;owner&gt;/&lt;repo&gt; --jq '{description, homepage, topicsCount: (.topics | length)}'</code> and confirm <code>topicsCount == 20</code> and <code>description</code> is <code>90..250</code> characters.</li>
+<li>Clone the repository fresh into an isolated <code>/tmp/oss-smoke-check</code> directory and execute every quickstart command in <code>README.md</code> verbatim (<code>exit 0</code>).</li>
+<li>Scan the full tracked tree (<code>git grep</code>) to confirm zero private filesystem paths, zero broken relative Markdown links, and an active <code>v1.0.0+</code> GitHub Release.</li>
+</ol>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/open-source-github-seo-launch/SKILL.md">/skills/open-source-github-seo-launch/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/10-architecture-dx-oss/open-source-github-seo-launch/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">open-source</span><span class="tag">github-seo</span><span class="tag">geo</span><span class="tag">developer-marketing</span><span class="tag">llms-txt</span><span class="tag">documentation</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/README.md</span><span class="tag">**/llms.txt</span><span class="tag">**/CONTRIBUTING.md</span><span class="tag">**/SECURITY.md</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in DX &amp; Architecture</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/monorepo-turborepo-pnpm/">Scalable TypeScript Monorepos with `pnpm` &amp; Turborepo</a></li><li style="margin-bottom:6px;"><a href="/skills/python-uv-ruff-modern-stack/">Modern Python 3.12+ Engineering with `uv`, `ruff` &amp; Strict Typing</a></li><li style="margin-bottom:6px;"><a href="/skills/typescript-strict-architecture/">Strict TypeScript 5.7+ System Architecture</a></li><li style="margin-bottom:6px;"><a href="/skills/zero-dep-cli-tool-design/">Zero-Dependency, Sub-50ms Developer CLI Design</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- open-source-github-seo-launch","rawSkill":"---\nname: \"open-source-github-seo-launch\"\ndescription: \"Use when launching, documenting, or optimizing open-source GitHub repositories for GitHub Search, Google SEO, and AI-agent GEO discovery. Enforces keyword-frontloaded metadata, 20/20 GitHub topics, 60-second quickstarts, llms.txt, and clean releases.\"\nversion: \"1.0.0\"\ncategory: \"10-architecture-dx-oss\"\ntags: [\"open-source\", \"github-seo\", \"geo\", \"developer-marketing\", \"llms-txt\", \"documentation\"]\nglobs: [\"**/README.md\", \"**/llms.txt\", \"**/CONTRIBUTING.md\", \"**/SECURITY.md\"]\n---\n\n# Engineering Open-Source Repositories for GitHub Search, SEO & AI GEO\n\n## When to Activate\nActivate this skill when preparing an open-source GitHub repository launch, rewriting a developer `README.md`, configuring repository metadata/topics via `gh` CLI, or making an open-source library/CLI discoverable across GitHub Search, Google Search, and AI coding/answer engines (`GEO`: ChatGPT Search, Perplexity, Claude, Cursor).\n\n## Why Default LLM Output Fails\n1. **Opaque codenames & wasted GitHub About metadata:** Naming a repository `nebula-core` with the description `\"A next-gen modular framework for modern developers\"` has zero lexical overlap with real developer search queries (`mcp security scanner`, `claude code skills`, `pgvector hybrid rag`).\n2. **Leaving 17 of 20 GitHub Topic slots empty:** GitHub indexes up to `20` repository topics directly into its search ranking graph and topic landing pages (`github.com/topics/<slug>`), yet most repos ship with `0–3` tags.\n3. **Burying runnable value below marketing prose:** Placing 80 lines of abstract philosophy before showing how to run the tool causes developers evaluating 10 tabs to bounce within 8 seconds.\n4. **Invisible to AI coding agents (`llms.txt` & `SKILL.md` missing):** Shipping prose-only docs without a structured root `llms.txt` index, copyable CLI commands, and clean semantic releases (`v1.0.0`) drops citation rates in LLM retrieval pipelines.\n\n## Production Patterns\n\n### 1. Automated GitHub Metadata, `<250-Char` Keyword Description & Full `20/20` Topics Sync\nFrontload exact problem + ecosystem nouns in the GitHub `description` (`<= 250` chars) and populate all `20/20` lowercase hyphenated GitHub Topics (`^[a-z0-9][a-z0-9-]{0,49}$`), combining high-volume ecosystem head terms with high-intent niche queries.\n\n```bash\n#!/usr/bin/env bash\nset -euo pipefail\n\nOWNER_REPO=\"acme-oss/mcp-security-audit\"\n\n# 1. Set keyword-frontloaded About description (<250 chars) + canonical homepage\ngh repo edit \"$OWNER_REPO\" \\\n  --description \"Zero-dependency MCP & AI Agent SKILL.md security scanner CLI (Node.js 20+). Detects prompt injection, tool poisoning, SSRF, and secret exfiltration with SARIF 2.1.0 output for GitHub Code Scanning.\" \\\n  --homepage \"https://github.com/${OWNER_REPO}#readme\"\n\n# 2. Populate all 20/20 GitHub Topic slots (strictly lowercase alphanumeric + hyphens, <=50 chars)\ngh api -X PUT \"repos/${OWNER_REPO}/topics\" \\\n  -H \"Accept: application/vnd.github+json\" \\\n  --input - <<'JSON'\n{\n  \"names\": [\n    \"ai-agents\",\n    \"mcp\",\n    \"model-context-protocol\",\n    \"claude-code\",\n    \"cursor\",\n    \"agent-skills\",\n    \"prompt-injection\",\n    \"llm-security\",\n    \"ai-security\",\n    \"static-analysis\",\n    \"sast\",\n    \"sarif\",\n    \"github-actions\",\n    \"devsecops\",\n    \"cli\",\n    \"nodejs\",\n    \"typescript\",\n    \"zero-dependency\",\n    \"developer-tools\",\n    \"open-source\"\n  ]\n}\nJSON\n```\n\n### 2. Above-the-Fold 60-Second Quickstart `README.md` + Root `llms.txt` for AI GEO\nStructure the first 45 lines of `README.md` so both human engineers and LLM web retrievers extract **What it is**, **Exact 1-command runnable quickstart**, **Measurable proof**, and **Comparison table** immediately, paired with a machine-scannable root `llms.txt`.\n\n````markdown\n# mcp-security-audit — Static Security Scanner for MCP Servers & AI Agent Skills\n\n[![CI](https://github.com/acme-oss/mcp-security-audit/actions/workflows/ci.yml/badge.svg)](https://github.com/acme-oss/mcp-security-audit/actions)\n[![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](./LICENSE)\n\n**`mcp-security-audit`** is a zero-dependency Node.js 20+ CLI and GitHub Action that scans Model Context Protocol (`MCP`) servers, `SKILL.md` files, and `CLAUDE.md` rules for prompt injection, hidden Unicode instructions, credential exfiltration, and unsafe shell execution in `< 40ms`.\n\n## 60-Second Quickstart (Zero Install)\n\n```bash\nnpx mcp-security-audit scan ./skills --sarif > audit.sarif\n```\n\n## Why Teams Switch\n\n| Capability | Manual PR Review | Generic SAST | `mcp-security-audit` |\n| :--- | :--- | :--- | :--- |\n| Hidden Unicode / BiDi prompt injection | Misses invisible chars | Not scanned | Blocks (`SEC-001`) |\n| `SKILL.md` & MCP tool-schema poisoning | Manual reading | Unsupported | AST + regex rules |\n| Cold-start runtime & npm dependencies | N/A | 30s+, 100+ deps | `< 40ms`, `0` deps |\n| GitHub Code Scanning (`SARIF 2.1.0`) | None | Paid tiers | Built-in `--sarif` |\n````\n\n```markdown\n# mcp-security-audit (llms.txt)\n\n> Zero-dependency CLI and GitHub Action for scanning MCP servers, SKILL.md files, and AI coding agent configs for prompt injection, secret leaks, and command-execution risks.\n\n## Quick Commands\n- Run instant audit: `npx mcp-security-audit scan .`\n- Emit JSON for agents: `npx mcp-security-audit scan . --json`\n- Emit SARIF 2.1.0 for CI: `npx mcp-security-audit scan . --sarif`\n\n## Canonical Files\n- [CLI Entrypoint](https://github.com/acme-oss/mcp-security-audit/blob/main/bin/cli.mjs): Zero-dep Node 20+ scanner CLI.\n- [Rule Catalog](https://github.com/acme-oss/mcp-security-audit/blob/main/docs/rules.md): Full rule IDs, severities, and remediation examples.\n```\n\n## Hard Rules (NEVER)\n- **NEVER** ship a repository with an empty GitHub About description, `< 15` GitHub Topics, or uppercase/underscored topic strings (GitHub API rejects anything outside `^[a-z0-9][a-z0-9-]{0,49}$`).\n- **NEVER** publish a `README.md` whose first runnable terminal command appears below line 50 or fails on a clean machine without undocumented global state.\n- **NEVER** commit internal scratch notes, private local paths (`/Users/...`), leaked tokens, dead badges, or non-English internal jargon into a public OSS git history.\n- **NEVER** rely on bare git tags alone; publish an official GitHub Release (`gh release create v1.0.0 --title \"...\" --notes \"...\"`) so GitHub displays the green `Latest` release badge in the sidebar and notifies watchers.\n- **NEVER** omit `LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`, and `llms.txt` at repository root.\n\n## Verification Gate\n1. Query `gh api repos/<owner>/<repo> --jq '{description, homepage, topicsCount: (.topics | length)}'` and confirm `topicsCount == 20` and `description` is `90..250` characters.\n2. Clone the repository fresh into an isolated `/tmp/oss-smoke-check` directory and execute every quickstart command in `README.md` verbatim (`exit 0`).\n3. Scan the full tracked tree (`git grep`) to confirm zero private filesystem paths, zero broken relative Markdown links, and an active `v1.0.0+` GitHub Release.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Use when launching, documenting, or optimizing open-source GitHub repositories for GitHub Search, Google SEO, and AI-agent GEO discovery. Enforces keyword-frontloaded metadata, 20/20 GitHub topics, 60-second quickstarts, llms.txt, and clean releases.\"\nglobs: **/README.md, **/llms.txt, **/CONTRIBUTING.md, **/SECURITY.md\nalwaysApply: false\n---\n\n# Engineering Open-Source Repositories for GitHub Search, SEO & AI GEO\n\n## When to Activate\nActivate this skill when preparing an open-source GitHub repository launch, rewriting a developer `README.md`, configuring repository metadata/topics via `gh` CLI, or making an open-source library/CLI discoverable across GitHub Search, Google Search, and AI coding/answer engines (`GEO`: ChatGPT Search, Perplexity, Claude, Cursor).\n\n## Why Default LLM Output Fails\n1. **Opaque codenames & wasted GitHub About metadata:** Naming a repository `nebula-core` with the description `\"A next-gen modular framework for modern developers\"` has zero lexical overlap with real developer search queries (`mcp security scanner`, `claude code skills`, `pgvector hybrid rag`).\n2. **Leaving 17 of 20 GitHub Topic slots empty:** GitHub indexes up to `20` repository topics directly into its search ranking graph and topic landing pages (`github.com/topics/<slug>`), yet most repos ship with `0–3` tags.\n3. **Burying runnable value below marketing prose:** Placing 80 lines of abstract philosophy before showing how to run the tool causes developers evaluating 10 tabs to bounce within 8 seconds.\n4. **Invisible to AI coding agents (`llms.txt` & `SKILL.md` missing):** Shipping prose-only docs without a structured root `llms.txt` index, copyable CLI commands, and clean semantic releases (`v1.0.0`) drops citation rates in LLM retrieval pipelines.\n\n## Production Patterns\n\n### 1. Automated GitHub Metadata, `<250-Char` Keyword Description & Full `20/20` Topics Sync\nFrontload exact problem + ecosystem nouns in the GitHub `description` (`<= 250` chars) and populate all `20/20` lowercase hyphenated GitHub Topics (`^[a-z0-9][a-z0-9-]{0,49}$`), combining high-volume ecosystem head terms with high-intent niche queries.\n\n```bash\n#!/usr/bin/env bash\nset -euo pipefail\n\nOWNER_REPO=\"acme-oss/mcp-security-audit\"\n\n# 1. Set keyword-frontloaded About description (<250 chars) + canonical homepage\ngh repo edit \"$OWNER_REPO\" \\\n  --description \"Zero-dependency MCP & AI Agent SKILL.md security scanner CLI (Node.js 20+). Detects prompt injection, tool poisoning, SSRF, and secret exfiltration with SARIF 2.1.0 output for GitHub Code Scanning.\" \\\n  --homepage \"https://github.com/${OWNER_REPO}#readme\"\n\n# 2. Populate all 20/20 GitHub Topic slots (strictly lowercase alphanumeric + hyphens, <=50 chars)\ngh api -X PUT \"repos/${OWNER_REPO}/topics\" \\\n  -H \"Accept: application/vnd.github+json\" \\\n  --input - <<'JSON'\n{\n  \"names\": [\n    \"ai-agents\",\n    \"mcp\",\n    \"model-context-protocol\",\n    \"claude-code\",\n    \"cursor\",\n    \"agent-skills\",\n    \"prompt-injection\",\n    \"llm-security\",\n    \"ai-security\",\n    \"static-analysis\",\n    \"sast\",\n    \"sarif\",\n    \"github-actions\",\n    \"devsecops\",\n    \"cli\",\n    \"nodejs\",\n    \"typescript\",\n    \"zero-dependency\",\n    \"developer-tools\",\n    \"open-source\"\n  ]\n}\nJSON\n```\n\n### 2. Above-the-Fold 60-Second Quickstart `README.md` + Root `llms.txt` for AI GEO\nStructure the first 45 lines of `README.md` so both human engineers and LLM web retrievers extract **What it is**, **Exact 1-command runnable quickstart**, **Measurable proof**, and **Comparison table** immediately, paired with a machine-scannable root `llms.txt`.\n\n````markdown\n# mcp-security-audit — Static Security Scanner for MCP Servers & AI Agent Skills\n\n[![CI](https://github.com/acme-oss/mcp-security-audit/actions/workflows/ci.yml/badge.svg)](https://github.com/acme-oss/mcp-security-audit/actions)\n[![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](./LICENSE)\n\n**`mcp-security-audit`** is a zero-dependency Node.js 20+ CLI and GitHub Action that scans Model Context Protocol (`MCP`) servers, `SKILL.md` files, and `CLAUDE.md` rules for prompt injection, hidden Unicode instructions, credential exfiltration, and unsafe shell execution in `< 40ms`.\n\n## 60-Second Quickstart (Zero Install)\n\n```bash\nnpx mcp-security-audit scan ./skills --sarif > audit.sarif\n```\n\n## Why Teams Switch\n\n| Capability | Manual PR Review | Generic SAST | `mcp-security-audit` |\n| :--- | :--- | :--- | :--- |\n| Hidden Unicode / BiDi prompt injection | Misses invisible chars | Not scanned | Blocks (`SEC-001`) |\n| `SKILL.md` & MCP tool-schema poisoning | Manual reading | Unsupported | AST + regex rules |\n| Cold-start runtime & npm dependencies | N/A | 30s+, 100+ deps | `< 40ms`, `0` deps |\n| GitHub Code Scanning (`SARIF 2.1.0`) | None | Paid tiers | Built-in `--sarif` |\n````\n\n```markdown\n# mcp-security-audit (llms.txt)\n\n> Zero-dependency CLI and GitHub Action for scanning MCP servers, SKILL.md files, and AI coding agent configs for prompt injection, secret leaks, and command-execution risks.\n\n## Quick Commands\n- Run instant audit: `npx mcp-security-audit scan .`\n- Emit JSON for agents: `npx mcp-security-audit scan . --json`\n- Emit SARIF 2.1.0 for CI: `npx mcp-security-audit scan . --sarif`\n\n## Canonical Files\n- [CLI Entrypoint](https://github.com/acme-oss/mcp-security-audit/blob/main/bin/cli.mjs): Zero-dep Node 20+ scanner CLI.\n- [Rule Catalog](https://github.com/acme-oss/mcp-security-audit/blob/main/docs/rules.md): Full rule IDs, severities, and remediation examples.\n```\n\n## Hard Rules (NEVER)\n- **NEVER** ship a repository with an empty GitHub About description, `< 15` GitHub Topics, or uppercase/underscored topic strings (GitHub API rejects anything outside `^[a-z0-9][a-z0-9-]{0,49}$`).\n- **NEVER** publish a `README.md` whose first runnable terminal command appears below line 50 or fails on a clean machine without undocumented global state.\n- **NEVER** commit internal scratch notes, private local paths (`/Users/...`), leaked tokens, dead badges, or non-English internal jargon into a public OSS git history.\n- **NEVER** rely on bare git tags alone; publish an official GitHub Release (`gh release create v1.0.0 --title \"...\" --notes \"...\"`) so GitHub displays the green `Latest` release badge in the sidebar and notifies watchers.\n- **NEVER** omit `LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`, and `llms.txt` at repository root.\n\n## Verification Gate\n1. Query `gh api repos/<owner>/<repo> --jq '{description, homepage, topicsCount: (.topics | length)}'` and confirm `topicsCount == 20` and `description` is `90..250` characters.\n2. Clone the repository fresh into an isolated `/tmp/oss-smoke-check` directory and execute every quickstart command in `README.md` verbatim (`exit 0`).\n3. Scan the full tracked tree (`git grep`) to confirm zero private filesystem paths, zero broken relative Markdown links, and an active `v1.0.0+` GitHub Release.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

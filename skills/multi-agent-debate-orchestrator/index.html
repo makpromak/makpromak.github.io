@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>5-Role Multi-Agent Debate &amp; Model-Routed Orchestration — Claude Code, Cursor &amp; Codex Skill (multi-agent-debate-orchestrator) | Makary Pro</title>
+  <meta name="description" content="Orchestrate 5-role parallel AI agent debates (Scout, Advocate, Skeptic, Security Veto, Synthesizer) with asymmetric model routing for 60%+ token savings, strict JSON ballots, and hard risk vetoes.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/multi-agent-debate-orchestrator/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/multi-agent-debate-orchestrator/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="5-Role Multi-Agent Debate &amp; Model-Routed Orchestration — Production AI Agent Skill">
+  <meta property="og:description" content="Orchestrate 5-role parallel AI agent debates (Scout, Advocate, Skeptic, Security Veto, Synthesizer) with asymmetric model routing for 60%+ token savings, strict JSON ballots, and hard risk vetoes.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/multi-agent-debate-orchestrator/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/multi-agent-debate-orchestrator/#skill","name":"5-Role Multi-Agent Debate & Model-Routed Orchestration (multi-agent-debate-orchestrator)","description":"Orchestrate 5-role parallel AI agent debates (Scout, Advocate, Skeptic, Security Veto, Synthesizer) with asymmetric model routing for 60%+ token savings, strict JSON ballots, and hard risk vetoes.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/multi-agent-debate-orchestrator/","license":"https://opensource.org/licenses/MIT","keywords":"multi-agent, orchestration, agent-debate, model-routing, subagents, architecture-review","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"AI Agents, MCP & Multi-Agent Orchestration","item":"https://makpromak.github.io/?cat=01-ai-agents-mcp"},{"@type":"ListItem","position":3,"name":"5-Role Multi-Agent Debate & Model-Routed Orchestration","item":"https://makpromak.github.io/skills/multi-agent-debate-orchestrator/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">01-ai-agents-mcp · v1.0.0 · ~2442 tokens</div>
+      <h1 id="5-role-multi-agent-debate-model-routed-orchestration">5-Role Multi-Agent Debate &amp; Model-Routed Orchestration</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<p>Activate this skill when building multi-agent review pipelines, architectural decision engines, automated PR/RFC design debates, high-stakes migration planners, or parallel subagent orchestrators where single-agent bias is unacceptable and frontier-model token spend must stay bounded.</p>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ul>
+<li><strong>Single-context sycophancy:</strong> Prompting one LLM session to &quot;propose a design, critique it, and finalize&quot; triggers autoregressive confirmation bias — the critic rationalizes the proposal's blind spots instead of uncovering fatal flaws.</li>
+<li><strong>Sequential echo chambers:</strong> Passing Agent A's draft directly into Agent B and Agent C before independent evaluation anchors every downstream agent on the first framing error.</li>
+<li><strong>5x frontier token burn:</strong> Spawning five frontier reasoning models that each re-read 120k tokens of raw repository files multiplies cost and latency by 5x without improving accuracy.</li>
+<li><strong>Unstructured prose consensus:</strong> Merging free-form markdown essays drops minority security warnings; majority voting lets three optimistic builders outvote one catastrophic SQL lock or authz bypass finding.</li>
+</ul>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-strict-json-ballot-contract-asymmetric-model-routing-table">1. Strict JSON Ballot Contract &amp; Asymmetric Model Routing Table</h3>
+<p>Route 1 fast low-cost <strong>Scout</strong> model to distil raw repo files into a compact factual <code>EvidencePack</code> (<code>&lt;= 3,000</code> tokens), fan out <strong>Advocate</strong>, <strong>Skeptic</strong>, and <strong>SecurityVeto</strong> in parallel on mid-tier models with <strong>zero visibility into each other's drafts</strong>, and reserve the <strong>Frontier</strong> model strictly for final <strong>Synthesizer</strong> arbitration (saving <code>60-72%</code> total tokens vs homogeneous frontier swarms).</p>
+<div class="code-card"><div class="code-head"><span>typescript</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-typescript">import { z } from &quot;zod&quot;;
+
+export const MODEL_ROUTING = {
+  scout: &quot;fast-tier&quot;,         // e.g., claude-haiku-4-5 / gemini-2.5-flash (high throughput, cheap)
+  advocate: &quot;mid-coding&quot;,     // e.g., claude-sonnet-4-5 (concrete implementation proposal)
+  skeptic: &quot;mid-reasoning&quot;,   // e.g., claude-sonnet-4-5 / o4-mini (failure modes, race conditions)
+  securityVeto: &quot;mid-sec&quot;,    // e.g., claude-sonnet-4-5 (authz, data loss, lock/injection audit)
+  synthesizer: &quot;frontier&quot;,    // e.g., claude-opus-4-6 / gemini-2.5-pro (final conflict resolution)
+} as const;
+
+export const FindingSchema = z.object({
+  id: z.string().min(2).max(32),
+  severity: z.enum([&quot;INFO&quot;, &quot;MEDIUM&quot;, &quot;HIGH&quot;, &quot;CRITICAL&quot;]),
+  evidenceRef: z.string().min(3).max(200).describe(&quot;Exact file:line or metric from EvidencePack&quot;),
+  claim: z.string().min(10).max(500),
+  remediation: z.string().min(10).max(500),
+});
+
+export const AgentBallotSchema = z.object({
+  role: z.enum([&quot;advocate&quot;, &quot;skeptic&quot;, &quot;securityVeto&quot;]),
+  stance: z.enum([&quot;APPROVE&quot;, &quot;APPROVE_WITH_CHANGES&quot;, &quot;VETO&quot;]),
+  confidence: z.number().min(0).max(1),
+  proposedPlanSummary: z.string().max(1200),
+  findings: z.array(FindingSchema).max(12),
+});
+
+export const SynthesisDecisionSchema = z.object({
+  finalVerdict: z.enum([&quot;PROCEED&quot;, &quot;REVISE_BEFORE_MERGE&quot;, &quot;HARD_BLOCKED&quot;]),
+  activeVetoes: z.array(z.string()),
+  disagreementsResolved: z.array(
+    z.object({ topic: z.string(), winningSide: z.enum([&quot;advocate&quot;, &quot;skeptic&quot;, &quot;securityVeto&quot;]), rationale: z.string() }),
+  ),
+  executionSteps: z.array(z.string().min(5)).min(1).max(15),
+});
+
+export type AgentBallot = z.infer&lt;typeof AgentBallotSchema&gt;;
+export type SynthesisDecision = z.infer&lt;typeof SynthesisDecisionSchema&gt;;</code></pre></div>
+<h3 id="2-blind-parallel-fan-out-deterministic-security-veto-arbitrator">2. Blind Parallel Fan-Out &amp; Deterministic Security Veto Arbitrator</h3>
+<div class="code-card"><div class="code-head"><span>typescript</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-typescript">export interface LlmRunner {
+  generateStructured&lt;T&gt;(args: {
+    tier: (typeof MODEL_ROUTING)[keyof typeof MODEL_ROUTING];
+    system: string;
+    user: string;
+    schema: z.ZodType&lt;T&gt;;
+    timeoutMs: number;
+  }): Promise&lt;{ data: T; inputTokens: number; outputTokens: number }&gt;;
+}
+
+const EvidencePackSchema = z.object({
+  problemStatement: z.string(),
+  verifiedFacts: z.array(z.object({ ref: z.string(), snippet: z.string().max(400) })).min(1).max(25),
+  constraints: z.array(z.string()).max(15),
+});
+
+export async function runMultiAgentDebate(
+  llm: LlmRunner,
+  rawContext: string,
+  proposalQuestion: string,
+): Promise&lt;{ decision: SynthesisDecision; ballots: AgentBallot[]; totalTokens: number }&gt; {
+  let totalTokens = 0;
+
+  // Stage 1: Fast Scout compresses raw context once so downstream agents never re-read 100k tokens.
+  const scoutRes = await llm.generateStructured({
+    tier: MODEL_ROUTING.scout,
+    system: &quot;Extract only verifiable file:line facts and hard system constraints. Zero speculation.&quot;,
+    user: `Question:\n${proposalQuestion}\n\nRepository Context:\n${rawContext}`,
+    schema: EvidencePackSchema,
+    timeoutMs: 20_000,
+  });
+  totalTokens += scoutRes.inputTokens + scoutRes.outputTokens;
+  const compactBrief = JSON.stringify(scoutRes.data);
+
+  // Stage 2: Blind parallel evaluation — panelists see ONLY compactBrief, never each other's drafts.
+  const rolePrompts: Array&lt;{ role: AgentBallot[&quot;role&quot;]; tier: (typeof MODEL_ROUTING)[keyof typeof MODEL_ROUTING]; focus: string }&gt; = [
+    { role: &quot;advocate&quot;, tier: MODEL_ROUTING.advocate, focus: &quot;Design the simplest production architecture solving the problem within stated constraints.&quot; },
+    { role: &quot;skeptic&quot;, tier: MODEL_ROUTING.skeptic, focus: &quot;Attack concurrency races, p99 latency cliffs, partial failure states, and hidden coupling.&quot; },
+    { role: &quot;securityVeto&quot;, tier: MODEL_ROUTING.securityVeto, focus: &quot;Audit authz bypass, tenant leakage, injection, irreversible data loss, and DDL table locks. Issue VETO on any CRITICAL flaw.&quot; },
+  ];
+
+  const ballotResults = await Promise.all(
+    rolePrompts.map((p) =&gt;
+      llm.generateStructured({
+        tier: p.tier,
+        system: `Role: ${p.role}. ${p.focus} Cite exact evidenceRef from EvidencePack for every finding.`,
+        user: compactBrief,
+        schema: AgentBallotSchema,
+        timeoutMs: 35_000,
+      }),
+    ),
+  );
+
+  const ballots = ballotResults.map((r) =&gt; {
+    totalTokens += r.inputTokens + r.outputTokens;
+    return r.data;
+  });
+
+  // Deterministic hard veto rule: majority optimism NEVER overrides an unmitigated CRITICAL security/data-loss veto.
+  const hardVetoes = ballots
+    .filter((b) =&gt; b.role === &quot;securityVeto&quot; || b.stance === &quot;VETO&quot;)
+    .flatMap((b) =&gt; b.findings.filter((f) =&gt; f.severity === &quot;CRITICAL&quot;).map((f) =&gt; `${b.role}:${f.id}`));
+
+  // Stage 3: Frontier Synthesizer resolves conflicts and honors hard vetoes.
+  const synthRes = await llm.generateStructured({
+    tier: MODEL_ROUTING.synthesizer,
+    system:
+      &quot;Arbitrate ballots objectively. If hardVetoes is non-empty, finalVerdict MUST be HARD_BLOCKED or REVISE_BEFORE_MERGE until every CRITICAL remediation is embedded in executionSteps.&quot;,
+    user: JSON.stringify({ evidence: scoutRes.data, hardVetoes, ballots }),
+    schema: SynthesisDecisionSchema,
+    timeoutMs: 45_000,
+  });
+  totalTokens += synthRes.inputTokens + synthRes.outputTokens;
+
+  const decision = synthRes.data;
+  if (hardVetoes.length &gt; 0 &amp;&amp; decision.finalVerdict === &quot;PROCEED&quot;) {
+    decision.finalVerdict = &quot;REVISE_BEFORE_MERGE&quot;;
+    decision.activeVetoes = hardVetoes;
+  }
+  return { decision, ballots, totalTokens };
+}</code></pre></div>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ol>
+<li><strong>NEVER</strong> expose the Advocate's draft to the Skeptic or Security Veto agent during initial ballot generation — run panel roles concurrently from the neutral Scout <code>EvidencePack</code> to prevent anchoring bias.</li>
+<li><strong>NEVER</strong> allow simple majority vote (<code>2 APPROVE vs 1 VETO</code>) to override a <code>CRITICAL</code> security, authz, or irreversible data-loss veto without mandatory remediation gates.</li>
+<li><strong>NEVER</strong> feed raw multi-file repository dumps into all 5 agents when a single fast-tier Scout pass can emit a verified <code>&lt; 3,000</code>-token <code>EvidencePack</code>.</li>
+<li><strong>NEVER</strong> accept debate findings lacking a concrete <code>evidenceRef</code> (<code>file:line</code>, schema constraint, or measured metric); discard ungrounded hypothetical complaints.</li>
+<li><strong>NEVER</strong> run unbounded multi-round debate loops (<code>&gt; 2</code> rounds); enforce per-agent timeouts (<code>AbortSignal</code>) and a hard token ceiling per orchestration run.</li>
+</ol>
+<h2 id="verification-gate">Verification Gate</h2>
+<ul>
+<li>Unit-test the deterministic veto guard: inject <code>[Advocate: APPROVE, Skeptic: APPROVE, SecurityVeto: VETO (CRITICAL)]</code> and assert <code>finalVerdict !== &quot;PROCEED&quot;</code> even if the Synthesizer LLM hallucinates approval.</li>
+<li>Log token telemetry across all 5 roles and verify total token consumption is at least <code>55-60%</code> lower than running 5 homogeneous frontier-model calls on raw context.</li>
+<li>Confirm parallel execution wall-clock latency equals <code>Scout + max(Advocate, Skeptic, SecurityVeto) + Synthesizer</code> rather than the sequential sum of 5 calls.</li>
+</ul>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/multi-agent-debate-orchestrator/SKILL.md">/skills/multi-agent-debate-orchestrator/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/01-ai-agents-mcp/multi-agent-debate-orchestrator/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">multi-agent</span><span class="tag">orchestration</span><span class="tag">agent-debate</span><span class="tag">model-routing</span><span class="tag">subagents</span><span class="tag">architecture-review</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/agents/**/*.ts</span><span class="tag">**/orchestrator/**/*.ts</span><span class="tag">**/workflows/**/*.ts</span><span class="tag">**/agents/**/*.py</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in Agents &amp; MCP</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/blind-10-point-qa-auditor/">Blind 10-Point Quality Gate &amp; Author-Auditor Separation</a></li><li style="margin-bottom:6px;"><a href="/skills/claude-code-workflow-architect/">Agentic Repository &amp; CLAUDE.md Workflow Architecture</a></li><li style="margin-bottom:6px;"><a href="/skills/mcp-server-architect/">Production MCP Server Architecture (TypeScript &amp; Python)</a></li><li style="margin-bottom:6px;"><a href="/skills/prompt-structured-outputs/">Deterministic Structured Outputs &amp; Prompt-Caching Engineering</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- multi-agent-debate-orchestrator","rawSkill":"---\nname: \"multi-agent-debate-orchestrator\"\ndescription: \"Orchestrate 5-role parallel AI agent debates (Scout, Advocate, Skeptic, Security Veto, Synthesizer) with asymmetric model routing for 60%+ token savings, strict JSON ballots, and hard risk vetoes.\"\nversion: \"1.0.0\"\ncategory: \"01-ai-agents-mcp\"\ntags: [\"multi-agent\", \"orchestration\", \"agent-debate\", \"model-routing\", \"subagents\", \"architecture-review\"]\nglobs: [\"**/agents/**/*.ts\", \"**/orchestrator/**/*.ts\", \"**/workflows/**/*.ts\", \"**/agents/**/*.py\"]\n---\n\n# 5-Role Multi-Agent Debate & Model-Routed Orchestration\n\n## When to Activate\nActivate this skill when building multi-agent review pipelines, architectural decision engines, automated PR/RFC design debates, high-stakes migration planners, or parallel subagent orchestrators where single-agent bias is unacceptable and frontier-model token spend must stay bounded.\n\n## Why Default LLM Output Fails\n- **Single-context sycophancy:** Prompting one LLM session to \"propose a design, critique it, and finalize\" triggers autoregressive confirmation bias — the critic rationalizes the proposal's blind spots instead of uncovering fatal flaws.\n- **Sequential echo chambers:** Passing Agent A's draft directly into Agent B and Agent C before independent evaluation anchors every downstream agent on the first framing error.\n- **5x frontier token burn:** Spawning five frontier reasoning models that each re-read 120k tokens of raw repository files multiplies cost and latency by 5x without improving accuracy.\n- **Unstructured prose consensus:** Merging free-form markdown essays drops minority security warnings; majority voting lets three optimistic builders outvote one catastrophic SQL lock or authz bypass finding.\n\n## Production Patterns\n\n### 1. Strict JSON Ballot Contract & Asymmetric Model Routing Table\nRoute 1 fast low-cost **Scout** model to distil raw repo files into a compact factual `EvidencePack` (`<= 3,000` tokens), fan out **Advocate**, **Skeptic**, and **SecurityVeto** in parallel on mid-tier models with **zero visibility into each other's drafts**, and reserve the **Frontier** model strictly for final **Synthesizer** arbitration (saving `60-72%` total tokens vs homogeneous frontier swarms).\n\n```typescript\nimport { z } from \"zod\";\n\nexport const MODEL_ROUTING = {\n  scout: \"fast-tier\",         // e.g., claude-haiku-4-5 / gemini-2.5-flash (high throughput, cheap)\n  advocate: \"mid-coding\",     // e.g., claude-sonnet-4-5 (concrete implementation proposal)\n  skeptic: \"mid-reasoning\",   // e.g., claude-sonnet-4-5 / o4-mini (failure modes, race conditions)\n  securityVeto: \"mid-sec\",    // e.g., claude-sonnet-4-5 (authz, data loss, lock/injection audit)\n  synthesizer: \"frontier\",    // e.g., claude-opus-4-6 / gemini-2.5-pro (final conflict resolution)\n} as const;\n\nexport const FindingSchema = z.object({\n  id: z.string().min(2).max(32),\n  severity: z.enum([\"INFO\", \"MEDIUM\", \"HIGH\", \"CRITICAL\"]),\n  evidenceRef: z.string().min(3).max(200).describe(\"Exact file:line or metric from EvidencePack\"),\n  claim: z.string().min(10).max(500),\n  remediation: z.string().min(10).max(500),\n});\n\nexport const AgentBallotSchema = z.object({\n  role: z.enum([\"advocate\", \"skeptic\", \"securityVeto\"]),\n  stance: z.enum([\"APPROVE\", \"APPROVE_WITH_CHANGES\", \"VETO\"]),\n  confidence: z.number().min(0).max(1),\n  proposedPlanSummary: z.string().max(1200),\n  findings: z.array(FindingSchema).max(12),\n});\n\nexport const SynthesisDecisionSchema = z.object({\n  finalVerdict: z.enum([\"PROCEED\", \"REVISE_BEFORE_MERGE\", \"HARD_BLOCKED\"]),\n  activeVetoes: z.array(z.string()),\n  disagreementsResolved: z.array(\n    z.object({ topic: z.string(), winningSide: z.enum([\"advocate\", \"skeptic\", \"securityVeto\"]), rationale: z.string() }),\n  ),\n  executionSteps: z.array(z.string().min(5)).min(1).max(15),\n});\n\nexport type AgentBallot = z.infer<typeof AgentBallotSchema>;\nexport type SynthesisDecision = z.infer<typeof SynthesisDecisionSchema>;\n```\n\n### 2. Blind Parallel Fan-Out & Deterministic Security Veto Arbitrator\n```typescript\nexport interface LlmRunner {\n  generateStructured<T>(args: {\n    tier: (typeof MODEL_ROUTING)[keyof typeof MODEL_ROUTING];\n    system: string;\n    user: string;\n    schema: z.ZodType<T>;\n    timeoutMs: number;\n  }): Promise<{ data: T; inputTokens: number; outputTokens: number }>;\n}\n\nconst EvidencePackSchema = z.object({\n  problemStatement: z.string(),\n  verifiedFacts: z.array(z.object({ ref: z.string(), snippet: z.string().max(400) })).min(1).max(25),\n  constraints: z.array(z.string()).max(15),\n});\n\nexport async function runMultiAgentDebate(\n  llm: LlmRunner,\n  rawContext: string,\n  proposalQuestion: string,\n): Promise<{ decision: SynthesisDecision; ballots: AgentBallot[]; totalTokens: number }> {\n  let totalTokens = 0;\n\n  // Stage 1: Fast Scout compresses raw context once so downstream agents never re-read 100k tokens.\n  const scoutRes = await llm.generateStructured({\n    tier: MODEL_ROUTING.scout,\n    system: \"Extract only verifiable file:line facts and hard system constraints. Zero speculation.\",\n    user: `Question:\\n${proposalQuestion}\\n\\nRepository Context:\\n${rawContext}`,\n    schema: EvidencePackSchema,\n    timeoutMs: 20_000,\n  });\n  totalTokens += scoutRes.inputTokens + scoutRes.outputTokens;\n  const compactBrief = JSON.stringify(scoutRes.data);\n\n  // Stage 2: Blind parallel evaluation — panelists see ONLY compactBrief, never each other's drafts.\n  const rolePrompts: Array<{ role: AgentBallot[\"role\"]; tier: (typeof MODEL_ROUTING)[keyof typeof MODEL_ROUTING]; focus: string }> = [\n    { role: \"advocate\", tier: MODEL_ROUTING.advocate, focus: \"Design the simplest production architecture solving the problem within stated constraints.\" },\n    { role: \"skeptic\", tier: MODEL_ROUTING.skeptic, focus: \"Attack concurrency races, p99 latency cliffs, partial failure states, and hidden coupling.\" },\n    { role: \"securityVeto\", tier: MODEL_ROUTING.securityVeto, focus: \"Audit authz bypass, tenant leakage, injection, irreversible data loss, and DDL table locks. Issue VETO on any CRITICAL flaw.\" },\n  ];\n\n  const ballotResults = await Promise.all(\n    rolePrompts.map((p) =>\n      llm.generateStructured({\n        tier: p.tier,\n        system: `Role: ${p.role}. ${p.focus} Cite exact evidenceRef from EvidencePack for every finding.`,\n        user: compactBrief,\n        schema: AgentBallotSchema,\n        timeoutMs: 35_000,\n      }),\n    ),\n  );\n\n  const ballots = ballotResults.map((r) => {\n    totalTokens += r.inputTokens + r.outputTokens;\n    return r.data;\n  });\n\n  // Deterministic hard veto rule: majority optimism NEVER overrides an unmitigated CRITICAL security/data-loss veto.\n  const hardVetoes = ballots\n    .filter((b) => b.role === \"securityVeto\" || b.stance === \"VETO\")\n    .flatMap((b) => b.findings.filter((f) => f.severity === \"CRITICAL\").map((f) => `${b.role}:${f.id}`));\n\n  // Stage 3: Frontier Synthesizer resolves conflicts and honors hard vetoes.\n  const synthRes = await llm.generateStructured({\n    tier: MODEL_ROUTING.synthesizer,\n    system:\n      \"Arbitrate ballots objectively. If hardVetoes is non-empty, finalVerdict MUST be HARD_BLOCKED or REVISE_BEFORE_MERGE until every CRITICAL remediation is embedded in executionSteps.\",\n    user: JSON.stringify({ evidence: scoutRes.data, hardVetoes, ballots }),\n    schema: SynthesisDecisionSchema,\n    timeoutMs: 45_000,\n  });\n  totalTokens += synthRes.inputTokens + synthRes.outputTokens;\n\n  const decision = synthRes.data;\n  if (hardVetoes.length > 0 && decision.finalVerdict === \"PROCEED\") {\n    decision.finalVerdict = \"REVISE_BEFORE_MERGE\";\n    decision.activeVetoes = hardVetoes;\n  }\n  return { decision, ballots, totalTokens };\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER** expose the Advocate's draft to the Skeptic or Security Veto agent during initial ballot generation — run panel roles concurrently from the neutral Scout `EvidencePack` to prevent anchoring bias.\n2. **NEVER** allow simple majority vote (`2 APPROVE vs 1 VETO`) to override a `CRITICAL` security, authz, or irreversible data-loss veto without mandatory remediation gates.\n3. **NEVER** feed raw multi-file repository dumps into all 5 agents when a single fast-tier Scout pass can emit a verified `< 3,000`-token `EvidencePack`.\n4. **NEVER** accept debate findings lacking a concrete `evidenceRef` (`file:line`, schema constraint, or measured metric); discard ungrounded hypothetical complaints.\n5. **NEVER** run unbounded multi-round debate loops (`> 2` rounds); enforce per-agent timeouts (`AbortSignal`) and a hard token ceiling per orchestration run.\n\n## Verification Gate\n- Unit-test the deterministic veto guard: inject `[Advocate: APPROVE, Skeptic: APPROVE, SecurityVeto: VETO (CRITICAL)]` and assert `finalVerdict !== \"PROCEED\"` even if the Synthesizer LLM hallucinates approval.\n- Log token telemetry across all 5 roles and verify total token consumption is at least `55-60%` lower than running 5 homogeneous frontier-model calls on raw context.\n- Confirm parallel execution wall-clock latency equals `Scout + max(Advocate, Skeptic, SecurityVeto) + Synthesizer` rather than the sequential sum of 5 calls.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Orchestrate 5-role parallel AI agent debates (Scout, Advocate, Skeptic, Security Veto, Synthesizer) with asymmetric model routing for 60%+ token savings, strict JSON ballots, and hard risk vetoes.\"\nglobs: **/agents/**/*.ts, **/orchestrator/**/*.ts, **/workflows/**/*.ts, **/agents/**/*.py\nalwaysApply: false\n---\n\n# 5-Role Multi-Agent Debate & Model-Routed Orchestration\n\n## When to Activate\nActivate this skill when building multi-agent review pipelines, architectural decision engines, automated PR/RFC design debates, high-stakes migration planners, or parallel subagent orchestrators where single-agent bias is unacceptable and frontier-model token spend must stay bounded.\n\n## Why Default LLM Output Fails\n- **Single-context sycophancy:** Prompting one LLM session to \"propose a design, critique it, and finalize\" triggers autoregressive confirmation bias — the critic rationalizes the proposal's blind spots instead of uncovering fatal flaws.\n- **Sequential echo chambers:** Passing Agent A's draft directly into Agent B and Agent C before independent evaluation anchors every downstream agent on the first framing error.\n- **5x frontier token burn:** Spawning five frontier reasoning models that each re-read 120k tokens of raw repository files multiplies cost and latency by 5x without improving accuracy.\n- **Unstructured prose consensus:** Merging free-form markdown essays drops minority security warnings; majority voting lets three optimistic builders outvote one catastrophic SQL lock or authz bypass finding.\n\n## Production Patterns\n\n### 1. Strict JSON Ballot Contract & Asymmetric Model Routing Table\nRoute 1 fast low-cost **Scout** model to distil raw repo files into a compact factual `EvidencePack` (`<= 3,000` tokens), fan out **Advocate**, **Skeptic**, and **SecurityVeto** in parallel on mid-tier models with **zero visibility into each other's drafts**, and reserve the **Frontier** model strictly for final **Synthesizer** arbitration (saving `60-72%` total tokens vs homogeneous frontier swarms).\n\n```typescript\nimport { z } from \"zod\";\n\nexport const MODEL_ROUTING = {\n  scout: \"fast-tier\",         // e.g., claude-haiku-4-5 / gemini-2.5-flash (high throughput, cheap)\n  advocate: \"mid-coding\",     // e.g., claude-sonnet-4-5 (concrete implementation proposal)\n  skeptic: \"mid-reasoning\",   // e.g., claude-sonnet-4-5 / o4-mini (failure modes, race conditions)\n  securityVeto: \"mid-sec\",    // e.g., claude-sonnet-4-5 (authz, data loss, lock/injection audit)\n  synthesizer: \"frontier\",    // e.g., claude-opus-4-6 / gemini-2.5-pro (final conflict resolution)\n} as const;\n\nexport const FindingSchema = z.object({\n  id: z.string().min(2).max(32),\n  severity: z.enum([\"INFO\", \"MEDIUM\", \"HIGH\", \"CRITICAL\"]),\n  evidenceRef: z.string().min(3).max(200).describe(\"Exact file:line or metric from EvidencePack\"),\n  claim: z.string().min(10).max(500),\n  remediation: z.string().min(10).max(500),\n});\n\nexport const AgentBallotSchema = z.object({\n  role: z.enum([\"advocate\", \"skeptic\", \"securityVeto\"]),\n  stance: z.enum([\"APPROVE\", \"APPROVE_WITH_CHANGES\", \"VETO\"]),\n  confidence: z.number().min(0).max(1),\n  proposedPlanSummary: z.string().max(1200),\n  findings: z.array(FindingSchema).max(12),\n});\n\nexport const SynthesisDecisionSchema = z.object({\n  finalVerdict: z.enum([\"PROCEED\", \"REVISE_BEFORE_MERGE\", \"HARD_BLOCKED\"]),\n  activeVetoes: z.array(z.string()),\n  disagreementsResolved: z.array(\n    z.object({ topic: z.string(), winningSide: z.enum([\"advocate\", \"skeptic\", \"securityVeto\"]), rationale: z.string() }),\n  ),\n  executionSteps: z.array(z.string().min(5)).min(1).max(15),\n});\n\nexport type AgentBallot = z.infer<typeof AgentBallotSchema>;\nexport type SynthesisDecision = z.infer<typeof SynthesisDecisionSchema>;\n```\n\n### 2. Blind Parallel Fan-Out & Deterministic Security Veto Arbitrator\n```typescript\nexport interface LlmRunner {\n  generateStructured<T>(args: {\n    tier: (typeof MODEL_ROUTING)[keyof typeof MODEL_ROUTING];\n    system: string;\n    user: string;\n    schema: z.ZodType<T>;\n    timeoutMs: number;\n  }): Promise<{ data: T; inputTokens: number; outputTokens: number }>;\n}\n\nconst EvidencePackSchema = z.object({\n  problemStatement: z.string(),\n  verifiedFacts: z.array(z.object({ ref: z.string(), snippet: z.string().max(400) })).min(1).max(25),\n  constraints: z.array(z.string()).max(15),\n});\n\nexport async function runMultiAgentDebate(\n  llm: LlmRunner,\n  rawContext: string,\n  proposalQuestion: string,\n): Promise<{ decision: SynthesisDecision; ballots: AgentBallot[]; totalTokens: number }> {\n  let totalTokens = 0;\n\n  // Stage 1: Fast Scout compresses raw context once so downstream agents never re-read 100k tokens.\n  const scoutRes = await llm.generateStructured({\n    tier: MODEL_ROUTING.scout,\n    system: \"Extract only verifiable file:line facts and hard system constraints. Zero speculation.\",\n    user: `Question:\\n${proposalQuestion}\\n\\nRepository Context:\\n${rawContext}`,\n    schema: EvidencePackSchema,\n    timeoutMs: 20_000,\n  });\n  totalTokens += scoutRes.inputTokens + scoutRes.outputTokens;\n  const compactBrief = JSON.stringify(scoutRes.data);\n\n  // Stage 2: Blind parallel evaluation — panelists see ONLY compactBrief, never each other's drafts.\n  const rolePrompts: Array<{ role: AgentBallot[\"role\"]; tier: (typeof MODEL_ROUTING)[keyof typeof MODEL_ROUTING]; focus: string }> = [\n    { role: \"advocate\", tier: MODEL_ROUTING.advocate, focus: \"Design the simplest production architecture solving the problem within stated constraints.\" },\n    { role: \"skeptic\", tier: MODEL_ROUTING.skeptic, focus: \"Attack concurrency races, p99 latency cliffs, partial failure states, and hidden coupling.\" },\n    { role: \"securityVeto\", tier: MODEL_ROUTING.securityVeto, focus: \"Audit authz bypass, tenant leakage, injection, irreversible data loss, and DDL table locks. Issue VETO on any CRITICAL flaw.\" },\n  ];\n\n  const ballotResults = await Promise.all(\n    rolePrompts.map((p) =>\n      llm.generateStructured({\n        tier: p.tier,\n        system: `Role: ${p.role}. ${p.focus} Cite exact evidenceRef from EvidencePack for every finding.`,\n        user: compactBrief,\n        schema: AgentBallotSchema,\n        timeoutMs: 35_000,\n      }),\n    ),\n  );\n\n  const ballots = ballotResults.map((r) => {\n    totalTokens += r.inputTokens + r.outputTokens;\n    return r.data;\n  });\n\n  // Deterministic hard veto rule: majority optimism NEVER overrides an unmitigated CRITICAL security/data-loss veto.\n  const hardVetoes = ballots\n    .filter((b) => b.role === \"securityVeto\" || b.stance === \"VETO\")\n    .flatMap((b) => b.findings.filter((f) => f.severity === \"CRITICAL\").map((f) => `${b.role}:${f.id}`));\n\n  // Stage 3: Frontier Synthesizer resolves conflicts and honors hard vetoes.\n  const synthRes = await llm.generateStructured({\n    tier: MODEL_ROUTING.synthesizer,\n    system:\n      \"Arbitrate ballots objectively. If hardVetoes is non-empty, finalVerdict MUST be HARD_BLOCKED or REVISE_BEFORE_MERGE until every CRITICAL remediation is embedded in executionSteps.\",\n    user: JSON.stringify({ evidence: scoutRes.data, hardVetoes, ballots }),\n    schema: SynthesisDecisionSchema,\n    timeoutMs: 45_000,\n  });\n  totalTokens += synthRes.inputTokens + synthRes.outputTokens;\n\n  const decision = synthRes.data;\n  if (hardVetoes.length > 0 && decision.finalVerdict === \"PROCEED\") {\n    decision.finalVerdict = \"REVISE_BEFORE_MERGE\";\n    decision.activeVetoes = hardVetoes;\n  }\n  return { decision, ballots, totalTokens };\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER** expose the Advocate's draft to the Skeptic or Security Veto agent during initial ballot generation — run panel roles concurrently from the neutral Scout `EvidencePack` to prevent anchoring bias.\n2. **NEVER** allow simple majority vote (`2 APPROVE vs 1 VETO`) to override a `CRITICAL` security, authz, or irreversible data-loss veto without mandatory remediation gates.\n3. **NEVER** feed raw multi-file repository dumps into all 5 agents when a single fast-tier Scout pass can emit a verified `< 3,000`-token `EvidencePack`.\n4. **NEVER** accept debate findings lacking a concrete `evidenceRef` (`file:line`, schema constraint, or measured metric); discard ungrounded hypothetical complaints.\n5. **NEVER** run unbounded multi-round debate loops (`> 2` rounds); enforce per-agent timeouts (`AbortSignal`) and a hard token ceiling per orchestration run.\n\n## Verification Gate\n- Unit-test the deterministic veto guard: inject `[Advocate: APPROVE, Skeptic: APPROVE, SecurityVeto: VETO (CRITICAL)]` and assert `finalVerdict !== \"PROCEED\"` even if the Synthesizer LLM hallucinates approval.\n- Log token telemetry across all 5 roles and verify total token consumption is at least `55-60%` lower than running 5 homogeneous frontier-model calls on raw context.\n- Confirm parallel execution wall-clock latency equals `Scout + max(Advocate, Skeptic, SecurityVeto) + Synthesizer` rather than the sequential sum of 5 calls.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

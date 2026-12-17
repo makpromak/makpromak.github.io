@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Supabase RLS Performance &amp; SSR Auth Architecture — Claude Code, Cursor &amp; Codex Skill (supabase-rls-auth-architect) | Makary Pro</title>
+  <meta name="description" content="Architect high-performance Supabase Row-Level Security (RLS) policies, hardened SECURITY DEFINER helpers, and SSR cookie authentication. Use when configuring Supabase tables, fixing slow RLS policies, or wiring Next.js SSR auth.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/supabase-rls-auth-architect/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/supabase-rls-auth-architect/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Supabase RLS Performance &amp; SSR Auth Architecture — Production AI Agent Skill">
+  <meta property="og:description" content="Architect high-performance Supabase Row-Level Security (RLS) policies, hardened SECURITY DEFINER helpers, and SSR cookie authentication. Use when configuring Supabase tables, fixing slow RLS policies, or wiring Next.js SSR auth.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/supabase-rls-auth-architect/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/supabase-rls-auth-architect/#skill","name":"Supabase RLS Performance & SSR Auth Architecture (supabase-rls-auth-architect)","description":"Architect high-performance Supabase Row-Level Security (RLS) policies, hardened SECURITY DEFINER helpers, and SSR cookie authentication. Use when configuring Supabase tables, fixing slow RLS policies, or wiring Next.js SSR auth.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/supabase-rls-auth-architect/","license":"https://opensource.org/licenses/MIT","keywords":"supabase, rls, postgresql, authentication, multi-tenant, ssr, nextjs","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"Postgres, Supabase RLS, FastAPI, ORMs & Queues","item":"https://makpromak.github.io/?cat=05-backend-api-data"},{"@type":"ListItem","position":3,"name":"Supabase RLS Performance & SSR Auth Architecture","item":"https://makpromak.github.io/skills/supabase-rls-auth-architect/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">05-backend-api-data · v1.0.0 · ~2135 tokens</div>
+      <h1 id="supabase-rls-performance-ssr-auth-architecture">Supabase RLS Performance &amp; SSR Auth Architecture</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<ul>
+<li>Creating or auditing Supabase <code>public</code> schema tables, multi-tenant authorization rules, or Storage bucket policies.</li>
+<li>Optimizing slow Supabase queries caused by per-row <code>auth.uid()</code> / <code>auth.jwt()</code> evaluation inside RLS policies.</li>
+<li>Authoring <code>SECURITY DEFINER</code> Postgres functions or workspace membership lookup helpers.</li>
+<li>Implementing Supabase Auth in Next.js App Router, Remix, SvelteKit, or server actions via <code>@supabase/ssr</code>.</li>
+</ul>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ul>
+<li><strong>100x slower uncached <code>auth.uid()</code> calls:</strong> Writing <code>USING (user_id = auth.uid())</code> forces Postgres to invoke <code>auth.uid()</code> on <strong>every single candidate row</strong>. Wrapping it in <code>(select auth.uid())</code> allows the query planner to hoist the call into a single <code>initPlan</code> evaluated once per query.</li>
+<li><strong>Missing <code>WITH CHECK</code> on mutations:</strong> LLMs frequently write <code>FOR UPDATE USING (tenant_id = ...)</code> without a matching <code>WITH CHECK (...)</code> clause, allowing an authenticated user to mutate <code>tenant_id</code> or <code>owner_id</code> on an owned row and transfer poisoned data into another tenant.</li>
+<li><strong>Search-path hijacking in <code>SECURITY DEFINER</code>:</strong> Defining helper functions with <code>SECURITY DEFINER</code> without <code>SET search_path = ''</code> and explicit <code>public.</code> table qualification exposes superuser/owner privileges to object-shadowing attacks.</li>
+<li><strong>Server-side <code>getSession()</code> spoofing:</strong> Calling <code>supabase.auth.getSession()</code> in server components, route handlers, or middleware trusts raw, unverified cookie JSON that a client can forge; only <code>supabase.auth.getUser()</code> cryptographically re-verifies the token with Supabase Auth.</li>
+<li><strong>Client-bundle <code>SERVICE_ROLE</code> leaks:</strong> Importing <code>SUPABASE_SERVICE_ROLE_KEY</code> in shared utilities or prefixing it with <code>NEXT_PUBLIC_</code> grants every browser visitor unrestricted admin bypass over all RLS policies.</li>
+</ul>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-initplan-cached-rls-policies-hardened-security-definer-helpers">1. <code>initPlan</code>-Cached RLS Policies + Hardened <code>SECURITY DEFINER</code> Helpers</h3>
+<p>Enable RLS on every <code>public</code> table immediately at creation, index all policy predicate columns, wrap <code>(select auth.uid())</code> in scalar subqueries, and define explicit per-operation policies (<code>SELECT</code>, <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>) with strict <code>USING</code> + <code>WITH CHECK</code> symmetry.</p>
+<div class="code-card"><div class="code-head"><span>sql</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-sql">CREATE TABLE public.projects (
+    id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    workspace_id  uuid NOT NULL REFERENCES public.workspaces(id) ON DELETE CASCADE,
+    created_by    uuid NOT NULL REFERENCES auth.users(id),
+    name          text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 140),
+    created_at    timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX idx_projects_workspace_id ON public.projects (workspace_id);
+CREATE INDEX idx_workspace_members_lookup ON public.workspace_members (user_id, workspace_id, role);
+
+ALTER TABLE public.projects ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.projects FORCE ROW LEVEL SECURITY;
+
+-- Hardened membership helper: empty search_path, schema-qualified tables, restricted EXECUTE
+CREATE OR REPLACE FUNCTION public.is_workspace_member(target_workspace uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+    SELECT EXISTS (
+        SELECT 1
+        FROM public.workspace_members AS wm
+        WHERE wm.workspace_id = target_workspace
+          AND wm.user_id = (SELECT auth.uid())
+    );
+$$;
+
+REVOKE ALL ON FUNCTION public.is_workspace_member(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.is_workspace_member(uuid) TO authenticated;
+
+CREATE POLICY &quot;projects_select_members&quot;
+    ON public.projects FOR SELECT TO authenticated
+    USING ((SELECT public.is_workspace_member(workspace_id)));
+
+CREATE POLICY &quot;projects_insert_members&quot;
+    ON public.projects FOR INSERT TO authenticated
+    WITH CHECK (
+        created_by = (SELECT auth.uid())
+        AND (SELECT public.is_workspace_member(workspace_id))
+    );
+
+CREATE POLICY &quot;projects_update_members&quot;
+    ON public.projects FOR UPDATE TO authenticated
+    USING ((SELECT public.is_workspace_member(workspace_id)))
+    WITH CHECK ((SELECT public.is_workspace_member(workspace_id)));
+
+CREATE POLICY &quot;projects_delete_admins&quot;
+    ON public.projects FOR DELETE TO authenticated
+    USING (
+        EXISTS (
+            SELECT 1 FROM public.workspace_members AS wm
+            WHERE wm.workspace_id = projects.workspace_id
+              AND wm.user_id = (SELECT auth.uid())
+              AND wm.role IN ('owner', 'admin')
+        )
+    );</code></pre></div>
+<h3 id="2-server-verified-ssr-auth-getuser-server-only-admin-isolation">2. Server-Verified SSR Auth (<code>getUser()</code>) &amp; Server-Only Admin Isolation</h3>
+<p>Separate cookie-backed user clients from privileged service-role clients enforced by <code>import &quot;server-only&quot;</code>.</p>
+<div class="code-card"><div class="code-head"><span>typescript</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-typescript">import &quot;server-only&quot;;
+import { cookies } from &quot;next/headers&quot;;
+import { createServerClient } from &quot;@supabase/ssr&quot;;
+import { createClient } from &quot;@supabase/supabase-js&quot;;
+
+export async function createAuthenticatedServerClient() {
+  const cookieStore = await cookies();
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll: () =&gt; cookieStore.getAll(),
+        setAll: (cookiesToSet) =&gt; {
+          try {
+            cookiesToSet.forEach(({ name, value, options }) =&gt;
+              cookieStore.set(name, value, options)
+            );
+          } catch {
+            // Server Component render context; middleware refreshes session cookies
+          }
+        },
+      },
+    }
+  );
+
+  // CRITICAL: Always verify via getUser(), NEVER getSession() on the server
+  const { data: { user }, error } = await supabase.auth.getUser();
+  if (error || !user) {
+    throw new Response(&quot;Unauthorized&quot;, { status: 401 });
+  }
+  return { supabase, user };
+}
+
+export function createServiceRoleAdminClient() {
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!serviceKey) throw new Error(&quot;Missing SUPABASE_SERVICE_ROLE_KEY&quot;);
+  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+}</code></pre></div>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ol>
+<li><strong>NEVER</strong> create a table in an exposed schema (<code>public</code>) without enabling RLS (<code>ENABLE ROW LEVEL SECURITY</code>) in the same migration.</li>
+<li><strong>NEVER</strong> write bare <code>auth.uid()</code> or <code>auth.jwt()</code> directly in RLS expressions; always wrap as <code>(SELECT auth.uid())</code> so Postgres caches the <code>initPlan</code>.</li>
+<li><strong>NEVER</strong> write <code>FOR UPDATE</code> or <code>FOR ALL</code> RLS policies without an explicit <code>WITH CHECK (...)</code> clause.</li>
+<li><strong>NEVER</strong> write a <code>SECURITY DEFINER</code> function without <code>SET search_path = ''</code>, fully qualified <code>schema.table</code> names, and <code>REVOKE ALL ... FROM PUBLIC, anon</code>.</li>
+<li><strong>NEVER</strong> use <code>supabase.auth.getSession()</code> for server-side authorization decisions; always call <code>supabase.auth.getUser()</code>.</li>
+<li><strong>NEVER</strong> expose <code>SUPABASE_SERVICE_ROLE_KEY</code> to client code or <code>NEXT_PUBLIC_*</code> environment variables.</li>
+</ol>
+<h2 id="verification-gate">Verification Gate</h2>
+<ul>
+<li>Query <code>pg_tables</code> to ensure zero exposed tables lack RLS:</li>
+</ul>
+<p>```sql</p>
+<p>SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND NOT rowsecurity;</p>
+<p>```</p>
+<ul>
+<li>Run <code>EXPLAIN (ANALYZE, BUFFERS)</code> under <code>SET LOCAL ROLE authenticated; SET LOCAL &quot;request.jwt.claim.sub&quot; = '&lt;uuid&gt;';</code> and verify <code>InitPlan 1 (returns $0)</code> appears once at the top of the plan instead of a per-row function filter.</li>
+<li>Grep the codebase for <code>getSession(</code> inside server routes/actions and <code>SUPABASE_SERVICE_ROLE_KEY</code> outside <code>server-only</code> modules; both counts must be zero.</li>
+</ul>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/supabase-rls-auth-architect/SKILL.md">/skills/supabase-rls-auth-architect/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/05-backend-api-data/supabase-rls-auth-architect/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">supabase</span><span class="tag">rls</span><span class="tag">postgresql</span><span class="tag">authentication</span><span class="tag">multi-tenant</span><span class="tag">ssr</span><span class="tag">nextjs</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/supabase/**/*.sql</span><span class="tag">**/migrations/**/*.sql</span><span class="tag">**/lib/supabase/**/*.ts</span><span class="tag">**/middleware.ts</span><span class="tag">**/proxy.ts</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in Backend &amp; Data</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/fastapi-async-production/">Production FastAPI &amp; Pydantic v2 Async Architecture</a></li><li style="margin-bottom:6px;"><a href="/skills/postgres-schema-indexing/">PostgreSQL 16/17 Schema, Indexing &amp; Zero-Downtime Migrations</a></li><li style="margin-bottom:6px;"><a href="/skills/prisma-drizzle-query-tuning/">Prisma &amp; Drizzle ORM Query Tuning &amp; Connection Pooling</a></li><li style="margin-bottom:6px;"><a href="/skills/redis-bullmq-idempotent-workers/">Redis &amp; BullMQ Idempotent Background Workers</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- supabase-rls-auth-architect","rawSkill":"---\nname: \"supabase-rls-auth-architect\"\ndescription: \"Architect high-performance Supabase Row-Level Security (RLS) policies, hardened SECURITY DEFINER helpers, and SSR cookie authentication. Use when configuring Supabase tables, fixing slow RLS policies, or wiring Next.js SSR auth.\"\nversion: \"1.0.0\"\ncategory: \"05-backend-api-data\"\ntags: [\"supabase\", \"rls\", \"postgresql\", \"authentication\", \"multi-tenant\", \"ssr\", \"nextjs\"]\nglobs: [\"**/supabase/**/*.sql\", \"**/migrations/**/*.sql\", \"**/lib/supabase/**/*.ts\", \"**/middleware.ts\", \"**/proxy.ts\"]\n---\n\n# Supabase RLS Performance & SSR Auth Architecture\n\n## When to Activate\n- Creating or auditing Supabase `public` schema tables, multi-tenant authorization rules, or Storage bucket policies.\n- Optimizing slow Supabase queries caused by per-row `auth.uid()` / `auth.jwt()` evaluation inside RLS policies.\n- Authoring `SECURITY DEFINER` Postgres functions or workspace membership lookup helpers.\n- Implementing Supabase Auth in Next.js App Router, Remix, SvelteKit, or server actions via `@supabase/ssr`.\n\n## Why Default LLM Output Fails\n- **100x slower uncached `auth.uid()` calls:** Writing `USING (user_id = auth.uid())` forces Postgres to invoke `auth.uid()` on **every single candidate row**. Wrapping it in `(select auth.uid())` allows the query planner to hoist the call into a single `initPlan` evaluated once per query.\n- **Missing `WITH CHECK` on mutations:** LLMs frequently write `FOR UPDATE USING (tenant_id = ...)` without a matching `WITH CHECK (...)` clause, allowing an authenticated user to mutate `tenant_id` or `owner_id` on an owned row and transfer poisoned data into another tenant.\n- **Search-path hijacking in `SECURITY DEFINER`:** Defining helper functions with `SECURITY DEFINER` without `SET search_path = ''` and explicit `public.` table qualification exposes superuser/owner privileges to object-shadowing attacks.\n- **Server-side `getSession()` spoofing:** Calling `supabase.auth.getSession()` in server components, route handlers, or middleware trusts raw, unverified cookie JSON that a client can forge; only `supabase.auth.getUser()` cryptographically re-verifies the token with Supabase Auth.\n- **Client-bundle `SERVICE_ROLE` leaks:** Importing `SUPABASE_SERVICE_ROLE_KEY` in shared utilities or prefixing it with `NEXT_PUBLIC_` grants every browser visitor unrestricted admin bypass over all RLS policies.\n\n## Production Patterns\n\n### 1. `initPlan`-Cached RLS Policies + Hardened `SECURITY DEFINER` Helpers\nEnable RLS on every `public` table immediately at creation, index all policy predicate columns, wrap `(select auth.uid())` in scalar subqueries, and define explicit per-operation policies (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) with strict `USING` + `WITH CHECK` symmetry.\n\n```sql\nCREATE TABLE public.projects (\n    id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n    workspace_id  uuid NOT NULL REFERENCES public.workspaces(id) ON DELETE CASCADE,\n    created_by    uuid NOT NULL REFERENCES auth.users(id),\n    name          text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 140),\n    created_at    timestamptz NOT NULL DEFAULT now()\n);\n\nCREATE INDEX idx_projects_workspace_id ON public.projects (workspace_id);\nCREATE INDEX idx_workspace_members_lookup ON public.workspace_members (user_id, workspace_id, role);\n\nALTER TABLE public.projects ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.projects FORCE ROW LEVEL SECURITY;\n\n-- Hardened membership helper: empty search_path, schema-qualified tables, restricted EXECUTE\nCREATE OR REPLACE FUNCTION public.is_workspace_member(target_workspace uuid)\nRETURNS boolean\nLANGUAGE sql\nSTABLE\nSECURITY DEFINER\nSET search_path = ''\nAS $$\n    SELECT EXISTS (\n        SELECT 1\n        FROM public.workspace_members AS wm\n        WHERE wm.workspace_id = target_workspace\n          AND wm.user_id = (SELECT auth.uid())\n    );\n$$;\n\nREVOKE ALL ON FUNCTION public.is_workspace_member(uuid) FROM PUBLIC, anon;\nGRANT EXECUTE ON FUNCTION public.is_workspace_member(uuid) TO authenticated;\n\nCREATE POLICY \"projects_select_members\"\n    ON public.projects FOR SELECT TO authenticated\n    USING ((SELECT public.is_workspace_member(workspace_id)));\n\nCREATE POLICY \"projects_insert_members\"\n    ON public.projects FOR INSERT TO authenticated\n    WITH CHECK (\n        created_by = (SELECT auth.uid())\n        AND (SELECT public.is_workspace_member(workspace_id))\n    );\n\nCREATE POLICY \"projects_update_members\"\n    ON public.projects FOR UPDATE TO authenticated\n    USING ((SELECT public.is_workspace_member(workspace_id)))\n    WITH CHECK ((SELECT public.is_workspace_member(workspace_id)));\n\nCREATE POLICY \"projects_delete_admins\"\n    ON public.projects FOR DELETE TO authenticated\n    USING (\n        EXISTS (\n            SELECT 1 FROM public.workspace_members AS wm\n            WHERE wm.workspace_id = projects.workspace_id\n              AND wm.user_id = (SELECT auth.uid())\n              AND wm.role IN ('owner', 'admin')\n        )\n    );\n```\n\n### 2. Server-Verified SSR Auth (`getUser()`) & Server-Only Admin Isolation\nSeparate cookie-backed user clients from privileged service-role clients enforced by `import \"server-only\"`.\n\n```typescript\nimport \"server-only\";\nimport { cookies } from \"next/headers\";\nimport { createServerClient } from \"@supabase/ssr\";\nimport { createClient } from \"@supabase/supabase-js\";\n\nexport async function createAuthenticatedServerClient() {\n  const cookieStore = await cookies();\n  const supabase = createServerClient(\n    process.env.NEXT_PUBLIC_SUPABASE_URL!,\n    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,\n    {\n      cookies: {\n        getAll: () => cookieStore.getAll(),\n        setAll: (cookiesToSet) => {\n          try {\n            cookiesToSet.forEach(({ name, value, options }) =>\n              cookieStore.set(name, value, options)\n            );\n          } catch {\n            // Server Component render context; middleware refreshes session cookies\n          }\n        },\n      },\n    }\n  );\n\n  // CRITICAL: Always verify via getUser(), NEVER getSession() on the server\n  const { data: { user }, error } = await supabase.auth.getUser();\n  if (error || !user) {\n    throw new Response(\"Unauthorized\", { status: 401 });\n  }\n  return { supabase, user };\n}\n\nexport function createServiceRoleAdminClient() {\n  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;\n  if (!serviceKey) throw new Error(\"Missing SUPABASE_SERVICE_ROLE_KEY\");\n  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceKey, {\n    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },\n  });\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER** create a table in an exposed schema (`public`) without enabling RLS (`ENABLE ROW LEVEL SECURITY`) in the same migration.\n2. **NEVER** write bare `auth.uid()` or `auth.jwt()` directly in RLS expressions; always wrap as `(SELECT auth.uid())` so Postgres caches the `initPlan`.\n3. **NEVER** write `FOR UPDATE` or `FOR ALL` RLS policies without an explicit `WITH CHECK (...)` clause.\n4. **NEVER** write a `SECURITY DEFINER` function without `SET search_path = ''`, fully qualified `schema.table` names, and `REVOKE ALL ... FROM PUBLIC, anon`.\n5. **NEVER** use `supabase.auth.getSession()` for server-side authorization decisions; always call `supabase.auth.getUser()`.\n6. **NEVER** expose `SUPABASE_SERVICE_ROLE_KEY` to client code or `NEXT_PUBLIC_*` environment variables.\n\n## Verification Gate\n- Query `pg_tables` to ensure zero exposed tables lack RLS:\n  ```sql\n  SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND NOT rowsecurity;\n  ```\n- Run `EXPLAIN (ANALYZE, BUFFERS)` under `SET LOCAL ROLE authenticated; SET LOCAL \"request.jwt.claim.sub\" = '<uuid>';` and verify `InitPlan 1 (returns $0)` appears once at the top of the plan instead of a per-row function filter.\n- Grep the codebase for `getSession(` inside server routes/actions and `SUPABASE_SERVICE_ROLE_KEY` outside `server-only` modules; both counts must be zero.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Architect high-performance Supabase Row-Level Security (RLS) policies, hardened SECURITY DEFINER helpers, and SSR cookie authentication. Use when configuring Supabase tables, fixing slow RLS policies, or wiring Next.js SSR auth.\"\nglobs: **/supabase/**/*.sql, **/migrations/**/*.sql, **/lib/supabase/**/*.ts, **/middleware.ts, **/proxy.ts\nalwaysApply: false\n---\n\n# Supabase RLS Performance & SSR Auth Architecture\n\n## When to Activate\n- Creating or auditing Supabase `public` schema tables, multi-tenant authorization rules, or Storage bucket policies.\n- Optimizing slow Supabase queries caused by per-row `auth.uid()` / `auth.jwt()` evaluation inside RLS policies.\n- Authoring `SECURITY DEFINER` Postgres functions or workspace membership lookup helpers.\n- Implementing Supabase Auth in Next.js App Router, Remix, SvelteKit, or server actions via `@supabase/ssr`.\n\n## Why Default LLM Output Fails\n- **100x slower uncached `auth.uid()` calls:** Writing `USING (user_id = auth.uid())` forces Postgres to invoke `auth.uid()` on **every single candidate row**. Wrapping it in `(select auth.uid())` allows the query planner to hoist the call into a single `initPlan` evaluated once per query.\n- **Missing `WITH CHECK` on mutations:** LLMs frequently write `FOR UPDATE USING (tenant_id = ...)` without a matching `WITH CHECK (...)` clause, allowing an authenticated user to mutate `tenant_id` or `owner_id` on an owned row and transfer poisoned data into another tenant.\n- **Search-path hijacking in `SECURITY DEFINER`:** Defining helper functions with `SECURITY DEFINER` without `SET search_path = ''` and explicit `public.` table qualification exposes superuser/owner privileges to object-shadowing attacks.\n- **Server-side `getSession()` spoofing:** Calling `supabase.auth.getSession()` in server components, route handlers, or middleware trusts raw, unverified cookie JSON that a client can forge; only `supabase.auth.getUser()` cryptographically re-verifies the token with Supabase Auth.\n- **Client-bundle `SERVICE_ROLE` leaks:** Importing `SUPABASE_SERVICE_ROLE_KEY` in shared utilities or prefixing it with `NEXT_PUBLIC_` grants every browser visitor unrestricted admin bypass over all RLS policies.\n\n## Production Patterns\n\n### 1. `initPlan`-Cached RLS Policies + Hardened `SECURITY DEFINER` Helpers\nEnable RLS on every `public` table immediately at creation, index all policy predicate columns, wrap `(select auth.uid())` in scalar subqueries, and define explicit per-operation policies (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) with strict `USING` + `WITH CHECK` symmetry.\n\n```sql\nCREATE TABLE public.projects (\n    id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n    workspace_id  uuid NOT NULL REFERENCES public.workspaces(id) ON DELETE CASCADE,\n    created_by    uuid NOT NULL REFERENCES auth.users(id),\n    name          text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 140),\n    created_at    timestamptz NOT NULL DEFAULT now()\n);\n\nCREATE INDEX idx_projects_workspace_id ON public.projects (workspace_id);\nCREATE INDEX idx_workspace_members_lookup ON public.workspace_members (user_id, workspace_id, role);\n\nALTER TABLE public.projects ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.projects FORCE ROW LEVEL SECURITY;\n\n-- Hardened membership helper: empty search_path, schema-qualified tables, restricted EXECUTE\nCREATE OR REPLACE FUNCTION public.is_workspace_member(target_workspace uuid)\nRETURNS boolean\nLANGUAGE sql\nSTABLE\nSECURITY DEFINER\nSET search_path = ''\nAS $$\n    SELECT EXISTS (\n        SELECT 1\n        FROM public.workspace_members AS wm\n        WHERE wm.workspace_id = target_workspace\n          AND wm.user_id = (SELECT auth.uid())\n    );\n$$;\n\nREVOKE ALL ON FUNCTION public.is_workspace_member(uuid) FROM PUBLIC, anon;\nGRANT EXECUTE ON FUNCTION public.is_workspace_member(uuid) TO authenticated;\n\nCREATE POLICY \"projects_select_members\"\n    ON public.projects FOR SELECT TO authenticated\n    USING ((SELECT public.is_workspace_member(workspace_id)));\n\nCREATE POLICY \"projects_insert_members\"\n    ON public.projects FOR INSERT TO authenticated\n    WITH CHECK (\n        created_by = (SELECT auth.uid())\n        AND (SELECT public.is_workspace_member(workspace_id))\n    );\n\nCREATE POLICY \"projects_update_members\"\n    ON public.projects FOR UPDATE TO authenticated\n    USING ((SELECT public.is_workspace_member(workspace_id)))\n    WITH CHECK ((SELECT public.is_workspace_member(workspace_id)));\n\nCREATE POLICY \"projects_delete_admins\"\n    ON public.projects FOR DELETE TO authenticated\n    USING (\n        EXISTS (\n            SELECT 1 FROM public.workspace_members AS wm\n            WHERE wm.workspace_id = projects.workspace_id\n              AND wm.user_id = (SELECT auth.uid())\n              AND wm.role IN ('owner', 'admin')\n        )\n    );\n```\n\n### 2. Server-Verified SSR Auth (`getUser()`) & Server-Only Admin Isolation\nSeparate cookie-backed user clients from privileged service-role clients enforced by `import \"server-only\"`.\n\n```typescript\nimport \"server-only\";\nimport { cookies } from \"next/headers\";\nimport { createServerClient } from \"@supabase/ssr\";\nimport { createClient } from \"@supabase/supabase-js\";\n\nexport async function createAuthenticatedServerClient() {\n  const cookieStore = await cookies();\n  const supabase = createServerClient(\n    process.env.NEXT_PUBLIC_SUPABASE_URL!,\n    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,\n    {\n      cookies: {\n        getAll: () => cookieStore.getAll(),\n        setAll: (cookiesToSet) => {\n          try {\n            cookiesToSet.forEach(({ name, value, options }) =>\n              cookieStore.set(name, value, options)\n            );\n          } catch {\n            // Server Component render context; middleware refreshes session cookies\n          }\n        },\n      },\n    }\n  );\n\n  // CRITICAL: Always verify via getUser(), NEVER getSession() on the server\n  const { data: { user }, error } = await supabase.auth.getUser();\n  if (error || !user) {\n    throw new Response(\"Unauthorized\", { status: 401 });\n  }\n  return { supabase, user };\n}\n\nexport function createServiceRoleAdminClient() {\n  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;\n  if (!serviceKey) throw new Error(\"Missing SUPABASE_SERVICE_ROLE_KEY\");\n  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceKey, {\n    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },\n  });\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER** create a table in an exposed schema (`public`) without enabling RLS (`ENABLE ROW LEVEL SECURITY`) in the same migration.\n2. **NEVER** write bare `auth.uid()` or `auth.jwt()` directly in RLS expressions; always wrap as `(SELECT auth.uid())` so Postgres caches the `initPlan`.\n3. **NEVER** write `FOR UPDATE` or `FOR ALL` RLS policies without an explicit `WITH CHECK (...)` clause.\n4. **NEVER** write a `SECURITY DEFINER` function without `SET search_path = ''`, fully qualified `schema.table` names, and `REVOKE ALL ... FROM PUBLIC, anon`.\n5. **NEVER** use `supabase.auth.getSession()` for server-side authorization decisions; always call `supabase.auth.getUser()`.\n6. **NEVER** expose `SUPABASE_SERVICE_ROLE_KEY` to client code or `NEXT_PUBLIC_*` environment variables.\n\n## Verification Gate\n- Query `pg_tables` to ensure zero exposed tables lack RLS:\n  ```sql\n  SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND NOT rowsecurity;\n  ```\n- Run `EXPLAIN (ANALYZE, BUFFERS)` under `SET LOCAL ROLE authenticated; SET LOCAL \"request.jwt.claim.sub\" = '<uuid>';` and verify `InitPlan 1 (returns $0)` appears once at the top of the plan instead of a per-row function filter.\n- Grep the codebase for `getSession(` inside server routes/actions and `SUPABASE_SERVICE_ROLE_KEY` outside `server-only` modules; both counts must be zero.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vitest &amp; API Contract Testing Architecture — Claude Code, Cursor &amp; Codex Skill (vitest-contract-testing) | Makary Pro</title>
+  <meta name="description" content="Build high-signal Vitest and pytest unit and API contract suites with shared Zod/OpenAPI boundary schemas, transactional Postgres rollback fixtures, deterministic fake timers, and error-branch coverage.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/vitest-contract-testing/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/vitest-contract-testing/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Vitest &amp; API Contract Testing Architecture — Production AI Agent Skill">
+  <meta property="og:description" content="Build high-signal Vitest and pytest unit and API contract suites with shared Zod/OpenAPI boundary schemas, transactional Postgres rollback fixtures, deterministic fake timers, and error-branch coverage.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/vitest-contract-testing/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/vitest-contract-testing/#skill","name":"Vitest & API Contract Testing Architecture (vitest-contract-testing)","description":"Build high-signal Vitest and pytest unit and API contract suites with shared Zod/OpenAPI boundary schemas, transactional Postgres rollback fixtures, deterministic fake timers, and error-branch coverage.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/vitest-contract-testing/","license":"https://opensource.org/licenses/MIT","keywords":"vitest, contract-testing, zod, openapi, pytest, unit-testing","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"Playwright E2E, Vitest, WCAG A11y & Profiling","item":"https://makpromak.github.io/?cat=07-testing-qa-debugging"},{"@type":"ListItem","position":3,"name":"Vitest & API Contract Testing Architecture","item":"https://makpromak.github.io/skills/vitest-contract-testing/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">07-testing-qa-debugging · v1.0.0 · ~2126 tokens</div>
+      <h1 id="vitest-api-contract-testing-architecture">Vitest &amp; API Contract Testing Architecture</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<ul>
+<li>Authoring or reviewing Vitest (<code>*.test.ts</code>) or <code>pytest</code> unit, service, and API boundary test suites.</li>
+<li>Preventing silent backend-to-frontend payload drift across REST, RPC, webhook, or queue message boundaries.</li>
+<li>Replacing brittle, high-maintenance ORM/fetch mock chains with fast transactional database fixtures and deterministic clock controls.</li>
+</ul>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ul>
+<li><strong>Tautological over-mocking:</strong> Default generated tests mock Prisma/Drizzle/SQLAlchemy methods (<code>vi.mocked(db.user.findUnique).mockResolvedValue(...)</code>) and then assert that the service returns the exact mocked object—proving nothing about SQL constraints, joins, nullability, or serialization.</li>
+<li><strong>Unverified hand-typed fixtures:</strong> Frontend tests hardcode <code>{ userId: &quot;1&quot;, plan: &quot;pro&quot; }</code> after the backend renamed <code>userId</code> to <code>account_id</code> and <code>plan</code> to <code>tier</code>. Both test suites stay 100% green while production throws runtime parsing errors.</li>
+<li><strong>Wall-clock time flakiness:</strong> Tests relying on <code>new Date()</code> or real <code>setTimeout</code> fail on UTC midnight boundaries, leap days, or DST transitions and waste seconds waiting on retry backoff timers.</li>
+<li><strong>Happy-path tunnel vision:</strong> Asserting only <code>200 OK</code> responses while leaving <code>400</code> validation rejections, <code>409</code> idempotency conflicts, expired tokens, and partial upstream failures completely untested.</li>
+</ul>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-shared-zod-boundary-contract-testing-producer-consumer-parity">1. Shared Zod Boundary Contract Testing (Producer + Consumer Parity)</h3>
+<p>Define strict wire schemas once (or generate them from OpenAPI) and validate <strong>both</strong> the server route handler's serialized HTTP JSON response and the client SDK's parser against the identical schema—including structured error envelopes.</p>
+<div class="code-card"><div class="code-head"><span>ts</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-ts">// packages/contracts/src/invoice.contract.ts
+import { z } from 'zod';
+
+export const InvoiceDtoSchema = z.strictObject({
+  id: z.string().uuid(),
+  organizationId: z.string().uuid(),
+  amountCents: z.number().int().nonnegative(),
+  currency: z.enum(['USD', 'EUR', 'GBP']),
+  status: z.enum(['draft', 'open', 'paid', 'void']),
+  issuedAt: z.string().datetime(),
+});
+
+export const ApiErrorEnvelopeSchema = z.strictObject({
+  error: z.strictObject({
+    code: z.enum(['VALIDATION_FAILED', 'CONFLICT', 'UNAUTHORIZED', 'NOT_FOUND']),
+    message: z.string().min(1),
+    requestId: z.string().min(8),
+  }),
+});
+
+export type InvoiceDto = z.infer&lt;typeof InvoiceDtoSchema&gt;;</code></pre></div>
+<div class="code-card"><div class="code-head"><span>ts</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-ts">// apps/api/src/routes/invoices.contract.test.ts
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { InvoiceDtoSchema, ApiErrorEnvelopeSchema } from '@acme/contracts/invoice';
+import { buildTestApp } from '../test-utils/app';
+import { withRollbackTx } from '../test-utils/db-tx';
+
+describe('POST /v1/invoices contract', () =&gt; {
+  beforeEach(() =&gt; {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-03-29T01:30:00.000Z')); // DST boundary timestamp
+  });
+
+  afterEach(() =&gt; {
+    vi.useRealTimers();
+  });
+
+  it('emits wire JSON matching InvoiceDtoSchema with no undeclared keys', async () =&gt; {
+    await withRollbackTx(async (tx) =&gt; {
+      const app = buildTestApp({ db: tx });
+      const org = await app.seedOrganization({ name: 'Acme Freight' });
+
+      const res = await app.request('/v1/invoices', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'Idempotency-Key': 'idem-8f12c9a1' },
+        body: JSON.stringify({ organizationId: org.id, amountCents: 14900, currency: 'USD' }),
+      });
+
+      expect(res.status).toBe(201);
+      const parsed = InvoiceDtoSchema.parse(await res.json());
+      expect(parsed.amountCents).toBe(14900);
+      expect(parsed.issuedAt).toBe('2026-03-29T01:30:00.000Z');
+    });
+  });
+
+  it('returns canonical 400 error envelope on negative amountCents', async () =&gt; {
+    await withRollbackTx(async (tx) =&gt; {
+      const app = buildTestApp({ db: tx });
+      const res = await app.request('/v1/invoices', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ organizationId: 'not-a-uuid', amountCents: -50, currency: 'USD' }),
+      });
+
+      expect(res.status).toBe(400);
+      const err = ApiErrorEnvelopeSchema.parse(await res.json());
+      expect(err.error.code).toBe('VALIDATION_FAILED');
+    });
+  });
+});</code></pre></div>
+<h3 id="2-transactional-postgres-rollback-wrapper-zero-orm-mocking">2. Transactional Postgres Rollback Wrapper (Zero ORM Mocking)</h3>
+<p>Execute repository and service queries against a real local/CI Postgres container inside a <code>SAVEPOINT</code> or rolled-back transaction so foreign keys, unique indexes, <code>CHECK</code> constraints, and JSONB operators are genuinely exercised in <code>&lt;15ms</code> per test.</p>
+<div class="code-card"><div class="code-head"><span>ts</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-ts">// apps/api/src/test-utils/db-tx.ts
+import { Pool, PoolClient } from 'pg';
+import { drizzle, NodePgDatabase } from 'drizzle-orm/node-postgres';
+
+const pool = new Pool({ connectionString: process.env.TEST_DATABASE_URL });
+
+class RollbackSignal extends Error {}
+
+export async function withRollbackTx&lt;T&gt;(fn: (db: NodePgDatabase) =&gt; Promise&lt;T&gt;): Promise&lt;T | undefined&gt; {
+  const client: PoolClient = await pool.connect();
+  let result: T | undefined;
+  try {
+    await client.query('BEGIN');
+    const txDb = drizzle(client);
+    result = await fn(txDb);
+    throw new RollbackSignal();
+  } catch (err) {
+    await client.query('ROLLBACK');
+    if (!(err instanceof RollbackSignal)) throw err;
+    return result;
+  } finally {
+    client.release();
+  }
+}</code></pre></div>
+<h3 id="3-deterministic-retry-timer-testing-without-real-sleeps">3. Deterministic Retry &amp; Timer Testing Without Real Sleeps</h3>
+<p>When testing exponential backoff, rate-limit windows, or token expiry, combine <code>vi.useFakeTimers()</code> with <code>vi.advanceTimersByTimeAsync(ms)</code>—and mock external HTTP upstreams at the <code>fetch</code> transport boundary via MSW (<code>msw/node</code>), never by stubbing internal helper functions.</p>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ul>
+<li><strong>NEVER mock your own ORM, SQL query builder, or internal pure domain modules.</strong> Mock only external network boundaries (Stripe, OpenAI, SMTP, S3), system clocks, or OS entropy when determinism requires it.</li>
+<li><strong>NEVER maintain duplicate hand-written mock JSON payloads</strong> on the frontend that are not parsed through the shared Zod/OpenAPI contract schema (<code>Schema.parse(fixture)</code>).</li>
+<li><strong>NEVER use <code>z.object()</code> without <code>.strict()</code> (or <code>z.strictObject()</code>) in API output contract assertions</strong>—loose parsing silently ignores extra leaked fields like <code>passwordHash</code> or <code>internalNotes</code>.</li>
+<li><strong>NEVER leak <code>vi.useFakeTimers()</code>, environment variable mutations, or MSW <code>server.use(...)</code> overrides across tests.</strong> Always restore them in <code>afterEach</code> (<code>vi.useRealTimers()</code>, <code>vi.unstubAllEnvs()</code>, <code>server.resetHandlers()</code>).</li>
+<li><strong>NEVER ship a suite that tests only the <code>2xx</code> happy path.</strong> Every endpoint or domain command requires explicit assertions for invalid input, unauthorized access, duplicate/conflict state, and boundary values (<code>0</code>, empty list, max length, UTC midnight).</li>
+</ul>
+<h2 id="verification-gate">Verification Gate</h2>
+<ol>
+<li>Confirm every mocked frontend API fixture runs <code>ContractSchema.parse(mockPayload)</code> so any backend schema change breaks consumer tests immediately at compile/test time.</li>
+<li>Mutate one production field or constraint intentionally (e.g., rename a response property or violate a DB <code>UNIQUE</code> constraint) and verify the test suite fails loudly.</li>
+<li>Run <code>vitest run --shuffle</code> (or <code>pytest --random-order</code>) to prove zero hidden state leakage between test cases.</li>
+<li>Check suite execution speed: unit + contract tests should avoid real network calls and <code>setTimeout</code> sleeps, keeping individual pure/contract specs under <code>50ms</code>.</li>
+</ol>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/vitest-contract-testing/SKILL.md">/skills/vitest-contract-testing/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/07-testing-qa-debugging/vitest-contract-testing/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">vitest</span><span class="tag">contract-testing</span><span class="tag">zod</span><span class="tag">openapi</span><span class="tag">pytest</span><span class="tag">unit-testing</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">vitest.config.ts</span><span class="tag">**/*.test.ts</span><span class="tag">**/*.test.tsx</span><span class="tag">tests/**/*.py</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in Testing &amp; Debug</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/memory-leak-cpu-profiler/">Node.js &amp; Browser Memory Leak and CPU Profiler</a></li><li style="margin-bottom:6px;"><a href="/skills/playwright-e2e-flake-free/">Flake-Free Playwright E2E Engineering</a></li><li style="margin-bottom:6px;"><a href="/skills/root-cause-systematic-debugger/">4-Phase Systematic Root-Cause Debugger</a></li><li style="margin-bottom:6px;"><a href="/skills/wcag-a11y-keyboard-audit/">WCAG 2.2 AA Accessibility &amp; Keyboard Engineering</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- vitest-contract-testing","rawSkill":"---\nname: \"vitest-contract-testing\"\ndescription: \"Build high-signal Vitest and pytest unit and API contract suites with shared Zod/OpenAPI boundary schemas, transactional Postgres rollback fixtures, deterministic fake timers, and error-branch coverage.\"\nversion: \"1.0.0\"\ncategory: \"07-testing-qa-debugging\"\ntags: [\"vitest\", \"contract-testing\", \"zod\", \"openapi\", \"pytest\", \"unit-testing\"]\nglobs: [\"vitest.config.ts\", \"**/*.test.ts\", \"**/*.test.tsx\", \"tests/**/*.py\"]\n---\n\n# Vitest & API Contract Testing Architecture\n\n## When to Activate\n- Authoring or reviewing Vitest (`*.test.ts`) or `pytest` unit, service, and API boundary test suites.\n- Preventing silent backend-to-frontend payload drift across REST, RPC, webhook, or queue message boundaries.\n- Replacing brittle, high-maintenance ORM/fetch mock chains with fast transactional database fixtures and deterministic clock controls.\n\n## Why Default LLM Output Fails\n- **Tautological over-mocking:** Default generated tests mock Prisma/Drizzle/SQLAlchemy methods (`vi.mocked(db.user.findUnique).mockResolvedValue(...)`) and then assert that the service returns the exact mocked object—proving nothing about SQL constraints, joins, nullability, or serialization.\n- **Unverified hand-typed fixtures:** Frontend tests hardcode `{ userId: \"1\", plan: \"pro\" }` after the backend renamed `userId` to `account_id` and `plan` to `tier`. Both test suites stay 100% green while production throws runtime parsing errors.\n- **Wall-clock time flakiness:** Tests relying on `new Date()` or real `setTimeout` fail on UTC midnight boundaries, leap days, or DST transitions and waste seconds waiting on retry backoff timers.\n- **Happy-path tunnel vision:** Asserting only `200 OK` responses while leaving `400` validation rejections, `409` idempotency conflicts, expired tokens, and partial upstream failures completely untested.\n\n## Production Patterns\n\n### 1. Shared Zod Boundary Contract Testing (Producer + Consumer Parity)\nDefine strict wire schemas once (or generate them from OpenAPI) and validate **both** the server route handler's serialized HTTP JSON response and the client SDK's parser against the identical schema—including structured error envelopes.\n\n```ts\n// packages/contracts/src/invoice.contract.ts\nimport { z } from 'zod';\n\nexport const InvoiceDtoSchema = z.strictObject({\n  id: z.string().uuid(),\n  organizationId: z.string().uuid(),\n  amountCents: z.number().int().nonnegative(),\n  currency: z.enum(['USD', 'EUR', 'GBP']),\n  status: z.enum(['draft', 'open', 'paid', 'void']),\n  issuedAt: z.string().datetime(),\n});\n\nexport const ApiErrorEnvelopeSchema = z.strictObject({\n  error: z.strictObject({\n    code: z.enum(['VALIDATION_FAILED', 'CONFLICT', 'UNAUTHORIZED', 'NOT_FOUND']),\n    message: z.string().min(1),\n    requestId: z.string().min(8),\n  }),\n});\n\nexport type InvoiceDto = z.infer<typeof InvoiceDtoSchema>;\n```\n\n```ts\n// apps/api/src/routes/invoices.contract.test.ts\nimport { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';\nimport { InvoiceDtoSchema, ApiErrorEnvelopeSchema } from '@acme/contracts/invoice';\nimport { buildTestApp } from '../test-utils/app';\nimport { withRollbackTx } from '../test-utils/db-tx';\n\ndescribe('POST /v1/invoices contract', () => {\n  beforeEach(() => {\n    vi.useFakeTimers();\n    vi.setSystemTime(new Date('2026-03-29T01:30:00.000Z')); // DST boundary timestamp\n  });\n\n  afterEach(() => {\n    vi.useRealTimers();\n  });\n\n  it('emits wire JSON matching InvoiceDtoSchema with no undeclared keys', async () => {\n    await withRollbackTx(async (tx) => {\n      const app = buildTestApp({ db: tx });\n      const org = await app.seedOrganization({ name: 'Acme Freight' });\n\n      const res = await app.request('/v1/invoices', {\n        method: 'POST',\n        headers: { 'content-type': 'application/json', 'Idempotency-Key': 'idem-8f12c9a1' },\n        body: JSON.stringify({ organizationId: org.id, amountCents: 14900, currency: 'USD' }),\n      });\n\n      expect(res.status).toBe(201);\n      const parsed = InvoiceDtoSchema.parse(await res.json());\n      expect(parsed.amountCents).toBe(14900);\n      expect(parsed.issuedAt).toBe('2026-03-29T01:30:00.000Z');\n    });\n  });\n\n  it('returns canonical 400 error envelope on negative amountCents', async () => {\n    await withRollbackTx(async (tx) => {\n      const app = buildTestApp({ db: tx });\n      const res = await app.request('/v1/invoices', {\n        method: 'POST',\n        headers: { 'content-type': 'application/json' },\n        body: JSON.stringify({ organizationId: 'not-a-uuid', amountCents: -50, currency: 'USD' }),\n      });\n\n      expect(res.status).toBe(400);\n      const err = ApiErrorEnvelopeSchema.parse(await res.json());\n      expect(err.error.code).toBe('VALIDATION_FAILED');\n    });\n  });\n});\n```\n\n### 2. Transactional Postgres Rollback Wrapper (Zero ORM Mocking)\nExecute repository and service queries against a real local/CI Postgres container inside a `SAVEPOINT` or rolled-back transaction so foreign keys, unique indexes, `CHECK` constraints, and JSONB operators are genuinely exercised in `<15ms` per test.\n\n```ts\n// apps/api/src/test-utils/db-tx.ts\nimport { Pool, PoolClient } from 'pg';\nimport { drizzle, NodePgDatabase } from 'drizzle-orm/node-postgres';\n\nconst pool = new Pool({ connectionString: process.env.TEST_DATABASE_URL });\n\nclass RollbackSignal extends Error {}\n\nexport async function withRollbackTx<T>(fn: (db: NodePgDatabase) => Promise<T>): Promise<T | undefined> {\n  const client: PoolClient = await pool.connect();\n  let result: T | undefined;\n  try {\n    await client.query('BEGIN');\n    const txDb = drizzle(client);\n    result = await fn(txDb);\n    throw new RollbackSignal();\n  } catch (err) {\n    await client.query('ROLLBACK');\n    if (!(err instanceof RollbackSignal)) throw err;\n    return result;\n  } finally {\n    client.release();\n  }\n}\n```\n\n### 3. Deterministic Retry & Timer Testing Without Real Sleeps\nWhen testing exponential backoff, rate-limit windows, or token expiry, combine `vi.useFakeTimers()` with `vi.advanceTimersByTimeAsync(ms)`—and mock external HTTP upstreams at the `fetch` transport boundary via MSW (`msw/node`), never by stubbing internal helper functions.\n\n## Hard Rules (NEVER)\n- **NEVER mock your own ORM, SQL query builder, or internal pure domain modules.** Mock only external network boundaries (Stripe, OpenAI, SMTP, S3), system clocks, or OS entropy when determinism requires it.\n- **NEVER maintain duplicate hand-written mock JSON payloads** on the frontend that are not parsed through the shared Zod/OpenAPI contract schema (`Schema.parse(fixture)`).\n- **NEVER use `z.object()` without `.strict()` (or `z.strictObject()`) in API output contract assertions**—loose parsing silently ignores extra leaked fields like `passwordHash` or `internalNotes`.\n- **NEVER leak `vi.useFakeTimers()`, environment variable mutations, or MSW `server.use(...)` overrides across tests.** Always restore them in `afterEach` (`vi.useRealTimers()`, `vi.unstubAllEnvs()`, `server.resetHandlers()`).\n- **NEVER ship a suite that tests only the `2xx` happy path.** Every endpoint or domain command requires explicit assertions for invalid input, unauthorized access, duplicate/conflict state, and boundary values (`0`, empty list, max length, UTC midnight).\n\n## Verification Gate\n1. Confirm every mocked frontend API fixture runs `ContractSchema.parse(mockPayload)` so any backend schema change breaks consumer tests immediately at compile/test time.\n2. Mutate one production field or constraint intentionally (e.g., rename a response property or violate a DB `UNIQUE` constraint) and verify the test suite fails loudly.\n3. Run `vitest run --shuffle` (or `pytest --random-order`) to prove zero hidden state leakage between test cases.\n4. Check suite execution speed: unit + contract tests should avoid real network calls and `setTimeout` sleeps, keeping individual pure/contract specs under `50ms`.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Build high-signal Vitest and pytest unit and API contract suites with shared Zod/OpenAPI boundary schemas, transactional Postgres rollback fixtures, deterministic fake timers, and error-branch coverage.\"\nglobs: vitest.config.ts, **/*.test.ts, **/*.test.tsx, tests/**/*.py\nalwaysApply: false\n---\n\n# Vitest & API Contract Testing Architecture\n\n## When to Activate\n- Authoring or reviewing Vitest (`*.test.ts`) or `pytest` unit, service, and API boundary test suites.\n- Preventing silent backend-to-frontend payload drift across REST, RPC, webhook, or queue message boundaries.\n- Replacing brittle, high-maintenance ORM/fetch mock chains with fast transactional database fixtures and deterministic clock controls.\n\n## Why Default LLM Output Fails\n- **Tautological over-mocking:** Default generated tests mock Prisma/Drizzle/SQLAlchemy methods (`vi.mocked(db.user.findUnique).mockResolvedValue(...)`) and then assert that the service returns the exact mocked object—proving nothing about SQL constraints, joins, nullability, or serialization.\n- **Unverified hand-typed fixtures:** Frontend tests hardcode `{ userId: \"1\", plan: \"pro\" }` after the backend renamed `userId` to `account_id` and `plan` to `tier`. Both test suites stay 100% green while production throws runtime parsing errors.\n- **Wall-clock time flakiness:** Tests relying on `new Date()` or real `setTimeout` fail on UTC midnight boundaries, leap days, or DST transitions and waste seconds waiting on retry backoff timers.\n- **Happy-path tunnel vision:** Asserting only `200 OK` responses while leaving `400` validation rejections, `409` idempotency conflicts, expired tokens, and partial upstream failures completely untested.\n\n## Production Patterns\n\n### 1. Shared Zod Boundary Contract Testing (Producer + Consumer Parity)\nDefine strict wire schemas once (or generate them from OpenAPI) and validate **both** the server route handler's serialized HTTP JSON response and the client SDK's parser against the identical schema—including structured error envelopes.\n\n```ts\n// packages/contracts/src/invoice.contract.ts\nimport { z } from 'zod';\n\nexport const InvoiceDtoSchema = z.strictObject({\n  id: z.string().uuid(),\n  organizationId: z.string().uuid(),\n  amountCents: z.number().int().nonnegative(),\n  currency: z.enum(['USD', 'EUR', 'GBP']),\n  status: z.enum(['draft', 'open', 'paid', 'void']),\n  issuedAt: z.string().datetime(),\n});\n\nexport const ApiErrorEnvelopeSchema = z.strictObject({\n  error: z.strictObject({\n    code: z.enum(['VALIDATION_FAILED', 'CONFLICT', 'UNAUTHORIZED', 'NOT_FOUND']),\n    message: z.string().min(1),\n    requestId: z.string().min(8),\n  }),\n});\n\nexport type InvoiceDto = z.infer<typeof InvoiceDtoSchema>;\n```\n\n```ts\n// apps/api/src/routes/invoices.contract.test.ts\nimport { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';\nimport { InvoiceDtoSchema, ApiErrorEnvelopeSchema } from '@acme/contracts/invoice';\nimport { buildTestApp } from '../test-utils/app';\nimport { withRollbackTx } from '../test-utils/db-tx';\n\ndescribe('POST /v1/invoices contract', () => {\n  beforeEach(() => {\n    vi.useFakeTimers();\n    vi.setSystemTime(new Date('2026-03-29T01:30:00.000Z')); // DST boundary timestamp\n  });\n\n  afterEach(() => {\n    vi.useRealTimers();\n  });\n\n  it('emits wire JSON matching InvoiceDtoSchema with no undeclared keys', async () => {\n    await withRollbackTx(async (tx) => {\n      const app = buildTestApp({ db: tx });\n      const org = await app.seedOrganization({ name: 'Acme Freight' });\n\n      const res = await app.request('/v1/invoices', {\n        method: 'POST',\n        headers: { 'content-type': 'application/json', 'Idempotency-Key': 'idem-8f12c9a1' },\n        body: JSON.stringify({ organizationId: org.id, amountCents: 14900, currency: 'USD' }),\n      });\n\n      expect(res.status).toBe(201);\n      const parsed = InvoiceDtoSchema.parse(await res.json());\n      expect(parsed.amountCents).toBe(14900);\n      expect(parsed.issuedAt).toBe('2026-03-29T01:30:00.000Z');\n    });\n  });\n\n  it('returns canonical 400 error envelope on negative amountCents', async () => {\n    await withRollbackTx(async (tx) => {\n      const app = buildTestApp({ db: tx });\n      const res = await app.request('/v1/invoices', {\n        method: 'POST',\n        headers: { 'content-type': 'application/json' },\n        body: JSON.stringify({ organizationId: 'not-a-uuid', amountCents: -50, currency: 'USD' }),\n      });\n\n      expect(res.status).toBe(400);\n      const err = ApiErrorEnvelopeSchema.parse(await res.json());\n      expect(err.error.code).toBe('VALIDATION_FAILED');\n    });\n  });\n});\n```\n\n### 2. Transactional Postgres Rollback Wrapper (Zero ORM Mocking)\nExecute repository and service queries against a real local/CI Postgres container inside a `SAVEPOINT` or rolled-back transaction so foreign keys, unique indexes, `CHECK` constraints, and JSONB operators are genuinely exercised in `<15ms` per test.\n\n```ts\n// apps/api/src/test-utils/db-tx.ts\nimport { Pool, PoolClient } from 'pg';\nimport { drizzle, NodePgDatabase } from 'drizzle-orm/node-postgres';\n\nconst pool = new Pool({ connectionString: process.env.TEST_DATABASE_URL });\n\nclass RollbackSignal extends Error {}\n\nexport async function withRollbackTx<T>(fn: (db: NodePgDatabase) => Promise<T>): Promise<T | undefined> {\n  const client: PoolClient = await pool.connect();\n  let result: T | undefined;\n  try {\n    await client.query('BEGIN');\n    const txDb = drizzle(client);\n    result = await fn(txDb);\n    throw new RollbackSignal();\n  } catch (err) {\n    await client.query('ROLLBACK');\n    if (!(err instanceof RollbackSignal)) throw err;\n    return result;\n  } finally {\n    client.release();\n  }\n}\n```\n\n### 3. Deterministic Retry & Timer Testing Without Real Sleeps\nWhen testing exponential backoff, rate-limit windows, or token expiry, combine `vi.useFakeTimers()` with `vi.advanceTimersByTimeAsync(ms)`—and mock external HTTP upstreams at the `fetch` transport boundary via MSW (`msw/node`), never by stubbing internal helper functions.\n\n## Hard Rules (NEVER)\n- **NEVER mock your own ORM, SQL query builder, or internal pure domain modules.** Mock only external network boundaries (Stripe, OpenAI, SMTP, S3), system clocks, or OS entropy when determinism requires it.\n- **NEVER maintain duplicate hand-written mock JSON payloads** on the frontend that are not parsed through the shared Zod/OpenAPI contract schema (`Schema.parse(fixture)`).\n- **NEVER use `z.object()` without `.strict()` (or `z.strictObject()`) in API output contract assertions**—loose parsing silently ignores extra leaked fields like `passwordHash` or `internalNotes`.\n- **NEVER leak `vi.useFakeTimers()`, environment variable mutations, or MSW `server.use(...)` overrides across tests.** Always restore them in `afterEach` (`vi.useRealTimers()`, `vi.unstubAllEnvs()`, `server.resetHandlers()`).\n- **NEVER ship a suite that tests only the `2xx` happy path.** Every endpoint or domain command requires explicit assertions for invalid input, unauthorized access, duplicate/conflict state, and boundary values (`0`, empty list, max length, UTC midnight).\n\n## Verification Gate\n1. Confirm every mocked frontend API fixture runs `ContractSchema.parse(mockPayload)` so any backend schema change breaks consumer tests immediately at compile/test time.\n2. Mutate one production field or constraint intentionally (e.g., rename a response property or violate a DB `UNIQUE` constraint) and verify the test suite fails loudly.\n3. Run `vitest run --shuffle` (or `pytest --random-order`) to prove zero hidden state leakage between test cases.\n4. Check suite execution speed: unit + contract tests should avoid real network calls and `setTimeout` sleeps, keeping individual pure/contract specs under `50ms`.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

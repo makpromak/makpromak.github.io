@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zero-Leak Secrets, Env Validation &amp; Supply-Chain Hardening — Claude Code, Cursor &amp; Codex Skill (secrets-env-supply-chain) | Makary Pro</title>
+  <meta name="description" content="Eliminate secret leaks, misconfigured environment variables, static CI cloud keys, and npm/PyPI supply-chain attacks. Use when wiring Zod/Pydantic startup env validation, separating client/server env modules, configuring OIDC, or locking dependencies.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/secrets-env-supply-chain/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/secrets-env-supply-chain/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Zero-Leak Secrets, Env Validation &amp; Supply-Chain Hardening — Production AI Agent Skill">
+  <meta property="og:description" content="Eliminate secret leaks, misconfigured environment variables, static CI cloud keys, and npm/PyPI supply-chain attacks. Use when wiring Zod/Pydantic startup env validation, separating client/server env modules, configuring OIDC, or locking dependencies.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/secrets-env-supply-chain/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/secrets-env-supply-chain/#skill","name":"Zero-Leak Secrets, Env Validation & Supply-Chain Hardening (secrets-env-supply-chain)","description":"Eliminate secret leaks, misconfigured environment variables, static CI cloud keys, and npm/PyPI supply-chain attacks. Use when wiring Zod/Pydantic startup env validation, separating client/server env modules, configuring OIDC, or locking dependencies.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/secrets-env-supply-chain/","license":"https://opensource.org/licenses/MIT","keywords":"secrets, environment-variables, supply-chain, oidc, zod, ci-security, devsecops","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"Agent Security, Passkeys/OAuth, Stripe & OWASP","item":"https://makpromak.github.io/?cat=06-security-auth-payments"},{"@type":"ListItem","position":3,"name":"Zero-Leak Secrets, Env Validation & Supply-Chain Hardening","item":"https://makpromak.github.io/skills/secrets-env-supply-chain/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">06-security-auth-payments · v1.0.0 · ~1881 tokens</div>
+      <h1 id="zero-leak-secrets-env-validation-supply-chain-hardening">Zero-Leak Secrets, Env Validation &amp; Supply-Chain Hardening</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<ul>
+<li>Setting up environment variable loaders (<code>env.ts</code>, <code>config.py</code>), <code>.env.example</code> templates, or <code>.gitignore</code> rules.</li>
+<li>Separating browser-exposed (<code>NEXT_PUBLIC_<em></code>, <code>VITE_</em></code>) variables from privileged server-only credentials.</li>
+<li>Configuring GitHub Actions / GitLab CI cloud deployments (AWS, GCP, Azure, Vercel, npm publishing).</li>
+<li>Auditing <code>package.json</code>, <code>pnpm-workspace.yaml</code>, <code>pyproject.toml</code>, and CI install steps against dependency hijacking and malicious <code>postinstall</code> scripts.</li>
+</ul>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ul>
+<li><strong>Lazy <code>process.env.X!</code> crashes hours later in production:</strong> Reading raw <code>process.env.STRIPE_SECRET_KEY!</code> deep inside a route handler lets a misconfigured deploy pass health checks and crash only when a real customer checks out.</li>
+<li><strong>Accidental client-bundle secret exposure:</strong> Importing a shared <code>config.ts</code> containing both server secrets and <code>NEXT_PUBLIC_*</code> keys into a React Client Component risks bundling server configuration or failing only by luck of dead-code elimination.</li>
+<li><strong>Long-lived static cloud keys in GitHub Secrets:</strong> Storing static <code>AWS_ACCESS_KEY_ID</code> / <code>AWS_SECRET_ACCESS_KEY</code> or <code>GCP_SA_KEY</code> JSON blobs in CI secrets creates permanent non-expiring blast radius instead of 15-minute keyless OIDC tokens.</li>
+<li><strong>Unrestricted <code>npm install</code> running arbitrary <code>postinstall</code> shell scripts:</strong> Running <code>npm install</code> instead of <code>npm ci --ignore-scripts</code> (or pnpm without <code>onlyBuiltDependencies</code>) executes arbitrary attacker shell code from newly compromised transitive packages during CI builds (carrying access to CI environment variables).</li>
+</ul>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-fail-fast-server-vs-public-env-modules-server-only-zod-startup-validation">1. Fail-Fast Server vs. Public Env Modules (<code>server-only</code> + Zod Startup Validation)</h3>
+<p>Split server secrets and public client config into separate modules. Enforce <code>import &quot;server-only&quot;</code> on the server module, validate every variable at boot, and report only variable names—never raw secret values—on failure.</p>
+<div class="code-card"><div class="code-head"><span>typescript</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-typescript">// src/env/server.ts
+import &quot;server-only&quot;;
+import { z } from &quot;zod&quot;;
+
+const serverEnvSchema = z.object({
+  NODE_ENV: z.enum([&quot;development&quot;, &quot;test&quot;, &quot;production&quot;]),
+  DATABASE_URL: z.string().url().startsWith(&quot;postgres&quot;),
+  REDIS_QUEUE_URL: z.string().url().startsWith(&quot;redis&quot;),
+  STRIPE_SECRET_KEY: z.string().min(20).startsWith(&quot;sk_&quot;),
+  STRIPE_WEBHOOK_SECRET: z.string().min(20).startsWith(&quot;whsec_&quot;),
+  INTERNAL_SIGNING_SECRET: z.string().min(32),
+});
+
+function parseServerEnv() {
+  const parsed = serverEnvSchema.safeParse(process.env);
+  if (!parsed.success) {
+    const invalidKeys = parsed.error.issues.map((i) =&gt; `${i.path.join(&quot;.&quot;)}: ${i.message}`);
+    // Log ONLY key names and schema errors — NEVER print process.env values!
+    console.error(&quot;FATAL: Invalid server environment configuration:\n&quot; + invalidKeys.join(&quot;\n&quot;));
+    process.exit(1);
+  }
+  return Object.freeze(parsed.data);
+}
+
+export const serverEnv = parseServerEnv();</code></pre></div>
+<div class="code-card"><div class="code-head"><span>typescript</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-typescript">// src/env/client.ts — Safe for browser bundles: explicit NEXT_PUBLIC_* mapping only
+import { z } from &quot;zod&quot;;
+
+const clientEnvSchema = z.object({
+  NEXT_PUBLIC_APP_URL: z.string().url(),
+  NEXT_PUBLIC_SUPABASE_URL: z.string().url(),
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(20),
+});
+
+export const clientEnv = Object.freeze(
+  clientEnvSchema.parse({
+    NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
+    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  })
+);</code></pre></div>
+<h3 id="2-keyless-github-oidc-cloud-federation-ignore-scripts-frozen-lockfile-gate">2. Keyless GitHub OIDC Cloud Federation &amp; <code>--ignore-scripts</code> Frozen Lockfile Gate</h3>
+<p>Authenticate CI jobs via short-lived OIDC JWTs scoped to exact branch/environment <code>sub</code> claims, disable lifecycle scripts by default, and scan git diffs with <code>gitleaks</code> on every pull request.</p>
+<div class="code-card"><div class="code-head"><span>yaml</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-yaml">name: hardened-ci-deploy
+on:
+  push:
+    branches: [&quot;main&quot;]
+
+permissions:
+  contents: read
+  id-token: write # Required strictly for short-lived OIDC federation
+
+jobs:
+  verify-and-deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Scan commit history for leaked secrets
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Frozen install with lifecycle scripts disabled
+        run: npm ci --ignore-scripts --audit-level=high
+
+      - name: Assume short-lived AWS role via OIDC (zero static keys)
+        uses: aws-actions/configure-aws-credentials@ececac1a45f3b08a01d2dd070d28d111c5fe6722 # v4.1.0
+        with:
+          role-to-assume: arn:aws:iam::123456789012:role/prod-github-oidc-deploy
+          aws-region: us-east-1</code></pre></div>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ol>
+<li><strong>NEVER</strong> commit <code>.env</code>, <code>.env.local</code>, <code>.env.production</code>, <code>.pem</code>, or service-account <code>.json</code> files to git; enforce <code>.env<em></code> (<code>!.env.example</code>) in <code>.gitignore</code> and <code>chmod 600 .env</em></code> on local workstations and servers.</li>
+<li><strong>NEVER</strong> log <code>process.env</code>, <code>os.environ</code>, full request <code>Authorization</code>/<code>Cookie</code> headers, or connection strings containing embedded passwords.</li>
+<li><strong>NEVER</strong> import a module referencing server secrets into client/shared UI components; guard server config files with <code>import &quot;server-only&quot;</code>.</li>
+<li><strong>NEVER</strong> store long-lived static AWS, GCP, Azure, or npm publish tokens in CI when OIDC Workload Identity Federation / Trusted Publishing is supported.</li>
+<li><strong>NEVER</strong> run <code>npm install</code>, <code>pnpm install</code> (without <code>--frozen-lockfile</code>), or unrestricted <code>postinstall</code> scripts in CI pipelines; use <code>npm ci --ignore-scripts</code>, <code>pnpm install --frozen-lockfile --ignore-scripts</code> (with explicit <code>pnpm.onlyBuiltDependencies</code>), or <code>uv sync --frozen</code>.</li>
+<li><strong>NEVER</strong> consider a leaked secret &quot;fixed&quot; by deleting it in a follow-up git commit; immediately revoke and rotate the credential at the provider.</li>
+</ol>
+<h2 id="verification-gate">Verification Gate</h2>
+<ul>
+<li>Boot the application with one required secret unset and confirm it exits immediately with code <code>1</code>, naming the missing key without printing any sibling environment values.</li>
+<li>Inspect built frontend assets (<code>.next/static</code> or <code>dist/assets</code>) with <code>grep -rnE 'whsec_|sk_live_|PRIVATE KEY|POSTGRES'</code> and confirm zero matches.</li>
+<li>Verify <code>git check-ignore .env .env.local .env.production</code> succeeds for all three paths and <code>stat -f '%Lp' .env</code> (macOS) / <code>stat -c '%a' .env</code> (Linux) equals <code>600</code>.</li>
+</ul>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/secrets-env-supply-chain/SKILL.md">/skills/secrets-env-supply-chain/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/06-security-auth-payments/secrets-env-supply-chain/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">secrets</span><span class="tag">environment-variables</span><span class="tag">supply-chain</span><span class="tag">oidc</span><span class="tag">zod</span><span class="tag">ci-security</span><span class="tag">devsecops</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/env.ts</span><span class="tag">**/config.py</span><span class="tag">**/.gitignore</span><span class="tag">**/.github/workflows/*.yml</span><span class="tag">**/package.json</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in Security &amp; Billing</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/ai-agent-mcp-security-audit/">AI Coding Agent &amp; MCP Stack Security Audit</a></li><li style="margin-bottom:6px;"><a href="/skills/oauth2-passkeys-session-auth/">OAuth 2.1 PKCE, WebAuthn Passkeys &amp; Hardened Session Auth</a></li><li style="margin-bottom:6px;"><a href="/skills/owasp-api-rate-limiting/">OWASP API Hardening, Rate Limiting &amp; SSRF Defense</a></li><li style="margin-bottom:6px;"><a href="/skills/stripe-webhooks-idempotent-billing/">Stripe Webhooks &amp; Idempotent Subscription Billing</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- secrets-env-supply-chain","rawSkill":"---\nname: \"secrets-env-supply-chain\"\ndescription: \"Eliminate secret leaks, misconfigured environment variables, static CI cloud keys, and npm/PyPI supply-chain attacks. Use when wiring Zod/Pydantic startup env validation, separating client/server env modules, configuring OIDC, or locking dependencies.\"\nversion: \"1.0.0\"\ncategory: \"06-security-auth-payments\"\ntags: [\"secrets\", \"environment-variables\", \"supply-chain\", \"oidc\", \"zod\", \"ci-security\", \"devsecops\"]\nglobs: [\"**/env.ts\", \"**/config.py\", \"**/.gitignore\", \"**/.github/workflows/*.yml\", \"**/package.json\"]\n---\n\n# Zero-Leak Secrets, Env Validation & Supply-Chain Hardening\n\n## When to Activate\n- Setting up environment variable loaders (`env.ts`, `config.py`), `.env.example` templates, or `.gitignore` rules.\n- Separating browser-exposed (`NEXT_PUBLIC_*`, `VITE_*`) variables from privileged server-only credentials.\n- Configuring GitHub Actions / GitLab CI cloud deployments (AWS, GCP, Azure, Vercel, npm publishing).\n- Auditing `package.json`, `pnpm-workspace.yaml`, `pyproject.toml`, and CI install steps against dependency hijacking and malicious `postinstall` scripts.\n\n## Why Default LLM Output Fails\n- **Lazy `process.env.X!` crashes hours later in production:** Reading raw `process.env.STRIPE_SECRET_KEY!` deep inside a route handler lets a misconfigured deploy pass health checks and crash only when a real customer checks out.\n- **Accidental client-bundle secret exposure:** Importing a shared `config.ts` containing both server secrets and `NEXT_PUBLIC_*` keys into a React Client Component risks bundling server configuration or failing only by luck of dead-code elimination.\n- **Long-lived static cloud keys in GitHub Secrets:** Storing static `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` or `GCP_SA_KEY` JSON blobs in CI secrets creates permanent non-expiring blast radius instead of 15-minute keyless OIDC tokens.\n- **Unrestricted `npm install` running arbitrary `postinstall` shell scripts:** Running `npm install` instead of `npm ci --ignore-scripts` (or pnpm without `onlyBuiltDependencies`) executes arbitrary attacker shell code from newly compromised transitive packages during CI builds (carrying access to CI environment variables).\n\n## Production Patterns\n\n### 1. Fail-Fast Server vs. Public Env Modules (`server-only` + Zod Startup Validation)\nSplit server secrets and public client config into separate modules. Enforce `import \"server-only\"` on the server module, validate every variable at boot, and report only variable names—never raw secret values—on failure.\n\n```typescript\n// src/env/server.ts\nimport \"server-only\";\nimport { z } from \"zod\";\n\nconst serverEnvSchema = z.object({\n  NODE_ENV: z.enum([\"development\", \"test\", \"production\"]),\n  DATABASE_URL: z.string().url().startsWith(\"postgres\"),\n  REDIS_QUEUE_URL: z.string().url().startsWith(\"redis\"),\n  STRIPE_SECRET_KEY: z.string().min(20).startsWith(\"sk_\"),\n  STRIPE_WEBHOOK_SECRET: z.string().min(20).startsWith(\"whsec_\"),\n  INTERNAL_SIGNING_SECRET: z.string().min(32),\n});\n\nfunction parseServerEnv() {\n  const parsed = serverEnvSchema.safeParse(process.env);\n  if (!parsed.success) {\n    const invalidKeys = parsed.error.issues.map((i) => `${i.path.join(\".\")}: ${i.message}`);\n    // Log ONLY key names and schema errors — NEVER print process.env values!\n    console.error(\"FATAL: Invalid server environment configuration:\\n\" + invalidKeys.join(\"\\n\"));\n    process.exit(1);\n  }\n  return Object.freeze(parsed.data);\n}\n\nexport const serverEnv = parseServerEnv();\n```\n\n```typescript\n// src/env/client.ts — Safe for browser bundles: explicit NEXT_PUBLIC_* mapping only\nimport { z } from \"zod\";\n\nconst clientEnvSchema = z.object({\n  NEXT_PUBLIC_APP_URL: z.string().url(),\n  NEXT_PUBLIC_SUPABASE_URL: z.string().url(),\n  NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(20),\n});\n\nexport const clientEnv = Object.freeze(\n  clientEnvSchema.parse({\n    NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,\n    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,\n    NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,\n  })\n);\n```\n\n### 2. Keyless GitHub OIDC Cloud Federation & `--ignore-scripts` Frozen Lockfile Gate\nAuthenticate CI jobs via short-lived OIDC JWTs scoped to exact branch/environment `sub` claims, disable lifecycle scripts by default, and scan git diffs with `gitleaks` on every pull request.\n\n```yaml\nname: hardened-ci-deploy\non:\n  push:\n    branches: [\"main\"]\n\npermissions:\n  contents: read\n  id-token: write # Required strictly for short-lived OIDC federation\n\njobs:\n  verify-and-deploy:\n    runs-on: ubuntu-latest\n    environment: production\n    steps:\n      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2\n\n      - name: Scan commit history for leaked secrets\n        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9\n        env:\n          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n\n      - name: Frozen install with lifecycle scripts disabled\n        run: npm ci --ignore-scripts --audit-level=high\n\n      - name: Assume short-lived AWS role via OIDC (zero static keys)\n        uses: aws-actions/configure-aws-credentials@ececac1a45f3b08a01d2dd070d28d111c5fe6722 # v4.1.0\n        with:\n          role-to-assume: arn:aws:iam::123456789012:role/prod-github-oidc-deploy\n          aws-region: us-east-1\n```\n\n## Hard Rules (NEVER)\n1. **NEVER** commit `.env`, `.env.local`, `.env.production`, `.pem`, or service-account `.json` files to git; enforce `.env*` (`!.env.example`) in `.gitignore` and `chmod 600 .env*` on local workstations and servers.\n2. **NEVER** log `process.env`, `os.environ`, full request `Authorization`/`Cookie` headers, or connection strings containing embedded passwords.\n3. **NEVER** import a module referencing server secrets into client/shared UI components; guard server config files with `import \"server-only\"`.\n4. **NEVER** store long-lived static AWS, GCP, Azure, or npm publish tokens in CI when OIDC Workload Identity Federation / Trusted Publishing is supported.\n5. **NEVER** run `npm install`, `pnpm install` (without `--frozen-lockfile`), or unrestricted `postinstall` scripts in CI pipelines; use `npm ci --ignore-scripts`, `pnpm install --frozen-lockfile --ignore-scripts` (with explicit `pnpm.onlyBuiltDependencies`), or `uv sync --frozen`.\n6. **NEVER** consider a leaked secret \"fixed\" by deleting it in a follow-up git commit; immediately revoke and rotate the credential at the provider.\n\n## Verification Gate\n- Boot the application with one required secret unset and confirm it exits immediately with code `1`, naming the missing key without printing any sibling environment values.\n- Inspect built frontend assets (`.next/static` or `dist/assets`) with `grep -rnE 'whsec_|sk_live_|PRIVATE KEY|POSTGRES'` and confirm zero matches.\n- Verify `git check-ignore .env .env.local .env.production` succeeds for all three paths and `stat -f '%Lp' .env` (macOS) / `stat -c '%a' .env` (Linux) equals `600`.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Eliminate secret leaks, misconfigured environment variables, static CI cloud keys, and npm/PyPI supply-chain attacks. Use when wiring Zod/Pydantic startup env validation, separating client/server env modules, configuring OIDC, or locking dependencies.\"\nglobs: **/env.ts, **/config.py, **/.gitignore, **/.github/workflows/*.yml, **/package.json\nalwaysApply: false\n---\n\n# Zero-Leak Secrets, Env Validation & Supply-Chain Hardening\n\n## When to Activate\n- Setting up environment variable loaders (`env.ts`, `config.py`), `.env.example` templates, or `.gitignore` rules.\n- Separating browser-exposed (`NEXT_PUBLIC_*`, `VITE_*`) variables from privileged server-only credentials.\n- Configuring GitHub Actions / GitLab CI cloud deployments (AWS, GCP, Azure, Vercel, npm publishing).\n- Auditing `package.json`, `pnpm-workspace.yaml`, `pyproject.toml`, and CI install steps against dependency hijacking and malicious `postinstall` scripts.\n\n## Why Default LLM Output Fails\n- **Lazy `process.env.X!` crashes hours later in production:** Reading raw `process.env.STRIPE_SECRET_KEY!` deep inside a route handler lets a misconfigured deploy pass health checks and crash only when a real customer checks out.\n- **Accidental client-bundle secret exposure:** Importing a shared `config.ts` containing both server secrets and `NEXT_PUBLIC_*` keys into a React Client Component risks bundling server configuration or failing only by luck of dead-code elimination.\n- **Long-lived static cloud keys in GitHub Secrets:** Storing static `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` or `GCP_SA_KEY` JSON blobs in CI secrets creates permanent non-expiring blast radius instead of 15-minute keyless OIDC tokens.\n- **Unrestricted `npm install` running arbitrary `postinstall` shell scripts:** Running `npm install` instead of `npm ci --ignore-scripts` (or pnpm without `onlyBuiltDependencies`) executes arbitrary attacker shell code from newly compromised transitive packages during CI builds (carrying access to CI environment variables).\n\n## Production Patterns\n\n### 1. Fail-Fast Server vs. Public Env Modules (`server-only` + Zod Startup Validation)\nSplit server secrets and public client config into separate modules. Enforce `import \"server-only\"` on the server module, validate every variable at boot, and report only variable names—never raw secret values—on failure.\n\n```typescript\n// src/env/server.ts\nimport \"server-only\";\nimport { z } from \"zod\";\n\nconst serverEnvSchema = z.object({\n  NODE_ENV: z.enum([\"development\", \"test\", \"production\"]),\n  DATABASE_URL: z.string().url().startsWith(\"postgres\"),\n  REDIS_QUEUE_URL: z.string().url().startsWith(\"redis\"),\n  STRIPE_SECRET_KEY: z.string().min(20).startsWith(\"sk_\"),\n  STRIPE_WEBHOOK_SECRET: z.string().min(20).startsWith(\"whsec_\"),\n  INTERNAL_SIGNING_SECRET: z.string().min(32),\n});\n\nfunction parseServerEnv() {\n  const parsed = serverEnvSchema.safeParse(process.env);\n  if (!parsed.success) {\n    const invalidKeys = parsed.error.issues.map((i) => `${i.path.join(\".\")}: ${i.message}`);\n    // Log ONLY key names and schema errors — NEVER print process.env values!\n    console.error(\"FATAL: Invalid server environment configuration:\\n\" + invalidKeys.join(\"\\n\"));\n    process.exit(1);\n  }\n  return Object.freeze(parsed.data);\n}\n\nexport const serverEnv = parseServerEnv();\n```\n\n```typescript\n// src/env/client.ts — Safe for browser bundles: explicit NEXT_PUBLIC_* mapping only\nimport { z } from \"zod\";\n\nconst clientEnvSchema = z.object({\n  NEXT_PUBLIC_APP_URL: z.string().url(),\n  NEXT_PUBLIC_SUPABASE_URL: z.string().url(),\n  NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(20),\n});\n\nexport const clientEnv = Object.freeze(\n  clientEnvSchema.parse({\n    NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,\n    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,\n    NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,\n  })\n);\n```\n\n### 2. Keyless GitHub OIDC Cloud Federation & `--ignore-scripts` Frozen Lockfile Gate\nAuthenticate CI jobs via short-lived OIDC JWTs scoped to exact branch/environment `sub` claims, disable lifecycle scripts by default, and scan git diffs with `gitleaks` on every pull request.\n\n```yaml\nname: hardened-ci-deploy\non:\n  push:\n    branches: [\"main\"]\n\npermissions:\n  contents: read\n  id-token: write # Required strictly for short-lived OIDC federation\n\njobs:\n  verify-and-deploy:\n    runs-on: ubuntu-latest\n    environment: production\n    steps:\n      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2\n\n      - name: Scan commit history for leaked secrets\n        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9\n        env:\n          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n\n      - name: Frozen install with lifecycle scripts disabled\n        run: npm ci --ignore-scripts --audit-level=high\n\n      - name: Assume short-lived AWS role via OIDC (zero static keys)\n        uses: aws-actions/configure-aws-credentials@ececac1a45f3b08a01d2dd070d28d111c5fe6722 # v4.1.0\n        with:\n          role-to-assume: arn:aws:iam::123456789012:role/prod-github-oidc-deploy\n          aws-region: us-east-1\n```\n\n## Hard Rules (NEVER)\n1. **NEVER** commit `.env`, `.env.local`, `.env.production`, `.pem`, or service-account `.json` files to git; enforce `.env*` (`!.env.example`) in `.gitignore` and `chmod 600 .env*` on local workstations and servers.\n2. **NEVER** log `process.env`, `os.environ`, full request `Authorization`/`Cookie` headers, or connection strings containing embedded passwords.\n3. **NEVER** import a module referencing server secrets into client/shared UI components; guard server config files with `import \"server-only\"`.\n4. **NEVER** store long-lived static AWS, GCP, Azure, or npm publish tokens in CI when OIDC Workload Identity Federation / Trusted Publishing is supported.\n5. **NEVER** run `npm install`, `pnpm install` (without `--frozen-lockfile`), or unrestricted `postinstall` scripts in CI pipelines; use `npm ci --ignore-scripts`, `pnpm install --frozen-lockfile --ignore-scripts` (with explicit `pnpm.onlyBuiltDependencies`), or `uv sync --frozen`.\n6. **NEVER** consider a leaked secret \"fixed\" by deleting it in a follow-up git commit; immediately revoke and rotate the credential at the provider.\n\n## Verification Gate\n- Boot the application with one required secret unset and confirm it exits immediately with code `1`, naming the missing key without printing any sibling environment values.\n- Inspect built frontend assets (`.next/static` or `dist/assets`) with `grep -rnE 'whsec_|sk_live_|PRIVATE KEY|POSTGRES'` and confirm zero matches.\n- Verify `git check-ignore .env .env.local .env.production` succeeds for all three paths and `stat -f '%Lp' .env` (macOS) / `stat -c '%a' .env` (Linux) equals `600`.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

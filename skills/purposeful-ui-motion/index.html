@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Purposeful 60fps UI Motion &amp; Micro-Interactions — Claude Code, Cursor &amp; Codex Skill (purposeful-ui-motion) | Makary Pro</title>
+  <meta name="description" content="Build 60fps/120fps purposeful UI micro-interactions animating only compositor transform, opacity, or non-zero clip-path reveals, with fast exits (120-160ms), responsive entrances (180-240ms), tactile feedback, and strict prefers-reduced-motion support.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/purposeful-ui-motion/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/purposeful-ui-motion/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Purposeful 60fps UI Motion &amp; Micro-Interactions — Production AI Agent Skill">
+  <meta property="og:description" content="Build 60fps/120fps purposeful UI micro-interactions animating only compositor transform, opacity, or non-zero clip-path reveals, with fast exits (120-160ms), responsive entrances (180-240ms), tactile feedback, and strict prefers-reduced-motion support.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/purposeful-ui-motion/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/purposeful-ui-motion/#skill","name":"Purposeful 60fps UI Motion & Micro-Interactions (purposeful-ui-motion)","description":"Build 60fps/120fps purposeful UI micro-interactions animating only compositor transform, opacity, or non-zero clip-path reveals, with fast exits (120-160ms), responsive entrances (180-240ms), tactile feedback, and strict prefers-reduced-motion support.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/purposeful-ui-motion/","license":"https://opensource.org/licenses/MIT","keywords":"ui-motion, animation, micro-interactions, 60fps, css-transitions, framer-motion, accessibility","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"Next.js 15, React 19, Design Systems & Motion","item":"https://makpromak.github.io/?cat=03-frontend-react-nextjs"},{"@type":"ListItem","position":3,"name":"Purposeful 60fps UI Motion & Micro-Interactions","item":"https://makpromak.github.io/skills/purposeful-ui-motion/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">03-frontend-react-nextjs · v1.0.0 · ~2119 tokens</div>
+      <h1 id="purposeful-60fps-ui-motion-micro-interactions">Purposeful 60fps UI Motion &amp; Micro-Interactions</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<ul>
+<li>Adding transitions, enter/exit choreographies, popovers, drawers, toasts, command palettes, or tactile button states.</li>
+<li>Auditing sluggish, janky, or overly theatrical animations that trigger main-thread layout reflows or distract power users.</li>
+<li>Fixing first-frame GPU culling flashes on masked/clipped reveals or missing <code>prefers-reduced-motion</code> accessibility compliance.</li>
+</ul>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ul>
+<li><strong>Main-thread layout thrashing (<code>transition-all</code>):</strong> LLMs routinely write <code>transition-all duration-300</code> or animate <code>height</code>, <code>width</code>, <code>top</code>, <code>padding</code>, and <code>box-shadow</code>, forcing per-frame layout and paint recalculations that drop below 30fps on mobile devices.</li>
+<li><strong>Symmetric, sluggish durations &amp; rubbery bounce:</strong> Applying <code>400–600ms</code> ease-in-out or exaggerated spring overshoot to dropdowns and modals makes everyday productivity tools feel underwater; exits should always be faster than entrances.</li>
+<li><strong>Zero-area frame-0 GPU culling bug:</strong> Initializing <code>clip-path: circle(0% at 50% 50%)</code> or <code>inset(0 0 100% 0)</code> at frame 0 causes GPU compositors (Chromium/WebKit/ANGLE) to cull the empty layer entirely, causing a visible hitch or blank flash on frame 1.</li>
+<li><strong>Center-origin popovers &amp; ignored vestibular safety:</strong> Scaling menus from <code>transform-origin: center</code> detaches them from their trigger button, and omitting <code>@media (prefers-reduced-motion: reduce)</code> harms motion-sensitive users.</li>
+</ul>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-calibrated-motion-tokens-asymmetric-enter-exit-non-zero-clip-path-reveal">1. Calibrated Motion Tokens + Asymmetric Enter/Exit + Non-Zero <code>clip-path</code> Reveal</h3>
+<p>Define shared easing curves (<code>--ease-out-quart</code> for snappy entrances, <code>--ease-in-quad</code> for crisp exits), anchor popovers to their trigger origin, and keep initial <code>clip-path</code> area <code>&gt;= 3%</code> so the GPU keeps the layer warm from frame 0.</p>
+<div class="code-card"><div class="code-head"><span>css</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-css">/* src/styles/motion.css */
+:root {
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-in-fast: cubic-bezier(0.4, 0, 1, 1);
+
+  --dur-press: 90ms;
+  --dur-exit: 140ms;
+  --dur-enter: 210ms;
+}
+
+/* Tactile button press: subtle 0.98 scale, compositor-only */
+.interactive-press {
+  transition:
+    transform var(--dur-press) var(--ease-out-quart),
+    opacity var(--dur-press) linear;
+}
+.interactive-press:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* Anchor-aware popover: subtle scale from 0.96 (never 0!), asymmetric enter vs exit */
+.popover-surface {
+  transform-origin: var(--radix-popover-content-transform-origin, top left);
+}
+.popover-surface[data-state=&quot;open&quot;] {
+  animation: popover-enter var(--dur-enter) var(--ease-out-expo) both;
+}
+.popover-surface[data-state=&quot;closed&quot;] {
+  animation: popover-exit var(--dur-exit) var(--ease-in-fast) both;
+}
+
+@keyframes popover-enter {
+  from { opacity: 0; transform: translate3d(0, -4px, 0) scale(0.96); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes popover-exit {
+  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  to { opacity: 0; transform: translate3d(0, -2px, 0) scale(0.98); }
+}
+
+/* GPU-safe spotlight reveal: starts at 3.5% radius (NEVER 0%) so frame 0 is never culled */
+.iris-reveal {
+  animation: iris-expand 240ms var(--ease-out-expo) both;
+}
+@keyframes iris-expand {
+  from { opacity: 0.01; clip-path: circle(3.5% at 50% 50%); }
+  to { opacity: 1; clip-path: circle(145% at 50% 50%); }
+}
+
+/* Vestibular accessibility: replace spatial movement with quick opacity crossfade */
+@media (prefers-reduced-motion: reduce) {
+  .interactive-press:active:not(:disabled) {
+    transform: none;
+  }
+  .popover-surface[data-state=&quot;open&quot;],
+  .popover-surface[data-state=&quot;closed&quot;],
+  .iris-reveal {
+    animation-duration: 100ms;
+    transform: none !important;
+    clip-path: none !important;
+  }
+}</code></pre></div>
+<h3 id="2-interruptible-copy-feedback-micro-interaction-transform-opacity-swap">2. Interruptible Copy-Feedback Micro-Interaction (<code>transform</code> + <code>opacity</code> Swap)</h3>
+<p>Swap states cleanly within a fixed-size container so neighboring controls never shift by even <code>1px</code> and rapid repeated clicks interrupt cleanly.</p>
+<div class="code-card"><div class="code-head"><span>tsx</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-tsx">// src/components/ui/copy-command-button.tsx
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+
+export function CopyCommandButton({ command }: { command: string }) {
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef&lt;ReturnType&lt;typeof setTimeout&gt; | null&gt;(null);
+
+  useEffect(() =&gt; {
+    return () =&gt; {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  async function handleCopy() {
+    await navigator.clipboard.writeText(command);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    setCopied(true);
+    timerRef.current = setTimeout(() =&gt; setCopied(false), 1500);
+  }
+
+  return (
+    &lt;button
+      type=&quot;button&quot;
+      onClick={handleCopy}
+      aria-label={copied ? 'Copied command to clipboard' : 'Copy command to clipboard'}
+      className=&quot;interactive-press relative inline-flex h-8 w-20 items-center justify-center overflow-hidden rounded border border-border-subtle bg-surface-raised text-xs font-medium text-ink-primary&quot;
+    &gt;
+      &lt;span
+        aria-hidden={copied}
+        className={`absolute transition-[transform,opacity] duration-150 ease-out ${
+          copied ? '-translate-y-2 scale-95 opacity-0' : 'translate-y-0 scale-100 opacity-100'
+        }`}
+      &gt;
+        Copy
+      &lt;/span&gt;
+      &lt;span
+        aria-hidden={!copied}
+        className={`absolute text-accent-brand transition-[transform,opacity] duration-150 ease-out ${
+          copied ? 'translate-y-0 scale-100 opacity-100' : 'translate-y-2 scale-95 opacity-0'
+        }`}
+      &gt;
+        Copied
+      &lt;/span&gt;
+    &lt;/button&gt;
+  );
+}</code></pre></div>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ol>
+<li><strong>NEVER use <code>transition-all</code></strong> or animate layout-triggering CSS properties (<code>width</code>, <code>height</code>, <code>top</code>, <code>left</code>, <code>margin</code>, <code>padding</code>, <code>border-width</code>); restrict frame-by-frame motion to <code>transform</code>, <code>opacity</code>, and GPU-safe <code>clip-path</code>.</li>
+<li><strong>NEVER initialize a <code>clip-path</code> animation at zero area (<code>circle(0%)</code>, <code>inset(0 0 100% 0)</code>, <code>polygon</code> with 0px bounds) or <code>scale(0)</code></strong>; start reveals from <code>&gt;= 3%</code> area (and <code>scale(0.95–0.97)</code> for UI overlays) to prevent GPU layer culling flashes.</li>
+<li><strong>NEVER make exit transitions slower than entrance transitions</strong>; keep UI exits crisp (<code>120–160ms</code>) and entrances responsive (<code>180–240ms</code>), and keep high-frequency keyboard actions (<code>Cmd+K</code>, tab switches, list navigation) <code>&lt;120ms</code> or instant.</li>
+<li><strong>NEVER add scroll-jacking, rubbery spring bounce on enterprise controls, or continuous infinite idle animations</strong> that burn battery and distract peripheral vision.</li>
+<li><strong>NEVER ship motion styles without <code>@media (prefers-reduced-motion: reduce)</code></strong> or Motion's <code>MotionConfig reducedMotion=&quot;user&quot;</code> fallback.</li>
+</ol>
+<h2 id="verification-gate">Verification Gate</h2>
+<ol>
+<li>Scan for layout-thrashing wildcards: <code>rg &quot;transition-all&quot; src/</code> must return zero matches; replace each with explicit <code>transition-[transform,opacity]</code> or <code>transition-colors</code>.</li>
+<li>Scan for zero-area frame-0 clipping bugs: <code>rg &quot;circle\(0%|scale\(0\)&quot; src/</code> must return zero matches.</li>
+<li>Verify reduced-motion coverage: <code>rg &quot;prefers-reduced-motion|reducedMotion&quot; src/</code> must confirm active motion suppression across CSS and JS animation primitives.</li>
+<li>Record a 4x CPU-throttled Performance trace in Chrome DevTools during overlay open/close and confirm <code>0</code> purple Layout recalculation bars mid-animation and sustained <code>60fps</code> frame times (<code>&lt;= 16.6ms</code>).</li>
+</ol>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/purposeful-ui-motion/SKILL.md">/skills/purposeful-ui-motion/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/03-frontend-react-nextjs/purposeful-ui-motion/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">ui-motion</span><span class="tag">animation</span><span class="tag">micro-interactions</span><span class="tag">60fps</span><span class="tag">css-transitions</span><span class="tag">framer-motion</span><span class="tag">accessibility</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/*.tsx</span><span class="tag">**/*.css</span><span class="tag">src/components/**/*.ts</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in Frontend &amp; UI</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/anti-slop-editorial-ui/">Anti-Slop Editorial UI Craft</a></li><li style="margin-bottom:6px;"><a href="/skills/nextjs-15-app-router/">Next.js 15 App Router Architecture</a></li><li style="margin-bottom:6px;"><a href="/skills/react-19-composition-perf/">React 19 Composition &amp; Rendering Performance</a></li><li style="margin-bottom:6px;"><a href="/skills/tailwind-v4-design-tokens/">Tailwind CSS v4 &amp; OKLCH Design Tokens</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- purposeful-ui-motion","rawSkill":"---\nname: \"purposeful-ui-motion\"\ndescription: \"Build 60fps/120fps purposeful UI micro-interactions animating only compositor transform, opacity, or non-zero clip-path reveals, with fast exits (120-160ms), responsive entrances (180-240ms), tactile feedback, and strict prefers-reduced-motion support.\"\nversion: \"1.0.0\"\ncategory: \"03-frontend-react-nextjs\"\ntags: [\"ui-motion\", \"animation\", \"micro-interactions\", \"60fps\", \"css-transitions\", \"framer-motion\", \"accessibility\"]\nglobs: [\"**/*.tsx\", \"**/*.css\", \"src/components/**/*.ts\"]\n---\n\n# Purposeful 60fps UI Motion & Micro-Interactions\n\n## When to Activate\n- Adding transitions, enter/exit choreographies, popovers, drawers, toasts, command palettes, or tactile button states.\n- Auditing sluggish, janky, or overly theatrical animations that trigger main-thread layout reflows or distract power users.\n- Fixing first-frame GPU culling flashes on masked/clipped reveals or missing `prefers-reduced-motion` accessibility compliance.\n\n## Why Default LLM Output Fails\n- **Main-thread layout thrashing (`transition-all`):** LLMs routinely write `transition-all duration-300` or animate `height`, `width`, `top`, `padding`, and `box-shadow`, forcing per-frame layout and paint recalculations that drop below 30fps on mobile devices.\n- **Symmetric, sluggish durations & rubbery bounce:** Applying `400–600ms` ease-in-out or exaggerated spring overshoot to dropdowns and modals makes everyday productivity tools feel underwater; exits should always be faster than entrances.\n- **Zero-area frame-0 GPU culling bug:** Initializing `clip-path: circle(0% at 50% 50%)` or `inset(0 0 100% 0)` at frame 0 causes GPU compositors (Chromium/WebKit/ANGLE) to cull the empty layer entirely, causing a visible hitch or blank flash on frame 1.\n- **Center-origin popovers & ignored vestibular safety:** Scaling menus from `transform-origin: center` detaches them from their trigger button, and omitting `@media (prefers-reduced-motion: reduce)` harms motion-sensitive users.\n\n## Production Patterns\n\n### 1. Calibrated Motion Tokens + Asymmetric Enter/Exit + Non-Zero `clip-path` Reveal\nDefine shared easing curves (`--ease-out-quart` for snappy entrances, `--ease-in-quad` for crisp exits), anchor popovers to their trigger origin, and keep initial `clip-path` area `>= 3%` so the GPU keeps the layer warm from frame 0.\n\n```css\n/* src/styles/motion.css */\n:root {\n  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);\n  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);\n  --ease-in-fast: cubic-bezier(0.4, 0, 1, 1);\n\n  --dur-press: 90ms;\n  --dur-exit: 140ms;\n  --dur-enter: 210ms;\n}\n\n/* Tactile button press: subtle 0.98 scale, compositor-only */\n.interactive-press {\n  transition:\n    transform var(--dur-press) var(--ease-out-quart),\n    opacity var(--dur-press) linear;\n}\n.interactive-press:active:not(:disabled) {\n  transform: scale(0.98);\n}\n\n/* Anchor-aware popover: subtle scale from 0.96 (never 0!), asymmetric enter vs exit */\n.popover-surface {\n  transform-origin: var(--radix-popover-content-transform-origin, top left);\n}\n.popover-surface[data-state=\"open\"] {\n  animation: popover-enter var(--dur-enter) var(--ease-out-expo) both;\n}\n.popover-surface[data-state=\"closed\"] {\n  animation: popover-exit var(--dur-exit) var(--ease-in-fast) both;\n}\n\n@keyframes popover-enter {\n  from { opacity: 0; transform: translate3d(0, -4px, 0) scale(0.96); }\n  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }\n}\n\n@keyframes popover-exit {\n  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }\n  to { opacity: 0; transform: translate3d(0, -2px, 0) scale(0.98); }\n}\n\n/* GPU-safe spotlight reveal: starts at 3.5% radius (NEVER 0%) so frame 0 is never culled */\n.iris-reveal {\n  animation: iris-expand 240ms var(--ease-out-expo) both;\n}\n@keyframes iris-expand {\n  from { opacity: 0.01; clip-path: circle(3.5% at 50% 50%); }\n  to { opacity: 1; clip-path: circle(145% at 50% 50%); }\n}\n\n/* Vestibular accessibility: replace spatial movement with quick opacity crossfade */\n@media (prefers-reduced-motion: reduce) {\n  .interactive-press:active:not(:disabled) {\n    transform: none;\n  }\n  .popover-surface[data-state=\"open\"],\n  .popover-surface[data-state=\"closed\"],\n  .iris-reveal {\n    animation-duration: 100ms;\n    transform: none !important;\n    clip-path: none !important;\n  }\n}\n```\n\n### 2. Interruptible Copy-Feedback Micro-Interaction (`transform` + `opacity` Swap)\nSwap states cleanly within a fixed-size container so neighboring controls never shift by even `1px` and rapid repeated clicks interrupt cleanly.\n\n```tsx\n// src/components/ui/copy-command-button.tsx\n'use client';\n\nimport { useEffect, useRef, useState } from 'react';\n\nexport function CopyCommandButton({ command }: { command: string }) {\n  const [copied, setCopied] = useState(false);\n  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);\n\n  useEffect(() => {\n    return () => {\n      if (timerRef.current) clearTimeout(timerRef.current);\n    };\n  }, []);\n\n  async function handleCopy() {\n    await navigator.clipboard.writeText(command);\n    if (timerRef.current) clearTimeout(timerRef.current);\n    setCopied(true);\n    timerRef.current = setTimeout(() => setCopied(false), 1500);\n  }\n\n  return (\n    <button\n      type=\"button\"\n      onClick={handleCopy}\n      aria-label={copied ? 'Copied command to clipboard' : 'Copy command to clipboard'}\n      className=\"interactive-press relative inline-flex h-8 w-20 items-center justify-center overflow-hidden rounded border border-border-subtle bg-surface-raised text-xs font-medium text-ink-primary\"\n    >\n      <span\n        aria-hidden={copied}\n        className={`absolute transition-[transform,opacity] duration-150 ease-out ${\n          copied ? '-translate-y-2 scale-95 opacity-0' : 'translate-y-0 scale-100 opacity-100'\n        }`}\n      >\n        Copy\n      <\/span>\n      <span\n        aria-hidden={!copied}\n        className={`absolute text-accent-brand transition-[transform,opacity] duration-150 ease-out ${\n          copied ? 'translate-y-0 scale-100 opacity-100' : 'translate-y-2 scale-95 opacity-0'\n        }`}\n      >\n        Copied\n      <\/span>\n    <\/button>\n  );\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER use `transition-all`** or animate layout-triggering CSS properties (`width`, `height`, `top`, `left`, `margin`, `padding`, `border-width`); restrict frame-by-frame motion to `transform`, `opacity`, and GPU-safe `clip-path`.\n2. **NEVER initialize a `clip-path` animation at zero area (`circle(0%)`, `inset(0 0 100% 0)`, `polygon` with 0px bounds) or `scale(0)`**; start reveals from `>= 3%` area (and `scale(0.95–0.97)` for UI overlays) to prevent GPU layer culling flashes.\n3. **NEVER make exit transitions slower than entrance transitions**; keep UI exits crisp (`120–160ms`) and entrances responsive (`180–240ms`), and keep high-frequency keyboard actions (`Cmd+K`, tab switches, list navigation) `<120ms` or instant.\n4. **NEVER add scroll-jacking, rubbery spring bounce on enterprise controls, or continuous infinite idle animations** that burn battery and distract peripheral vision.\n5. **NEVER ship motion styles without `@media (prefers-reduced-motion: reduce)`** or Motion's `MotionConfig reducedMotion=\"user\"` fallback.\n\n## Verification Gate\n1. Scan for layout-thrashing wildcards: `rg \"transition-all\" src/` must return zero matches; replace each with explicit `transition-[transform,opacity]` or `transition-colors`.\n2. Scan for zero-area frame-0 clipping bugs: `rg \"circle\\(0%|scale\\(0\\)\" src/` must return zero matches.\n3. Verify reduced-motion coverage: `rg \"prefers-reduced-motion|reducedMotion\" src/` must confirm active motion suppression across CSS and JS animation primitives.\n4. Record a 4x CPU-throttled Performance trace in Chrome DevTools during overlay open/close and confirm `0` purple Layout recalculation bars mid-animation and sustained `60fps` frame times (`<= 16.6ms`).\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Build 60fps/120fps purposeful UI micro-interactions animating only compositor transform, opacity, or non-zero clip-path reveals, with fast exits (120-160ms), responsive entrances (180-240ms), tactile feedback, and strict prefers-reduced-motion support.\"\nglobs: **/*.tsx, **/*.css, src/components/**/*.ts\nalwaysApply: false\n---\n\n# Purposeful 60fps UI Motion & Micro-Interactions\n\n## When to Activate\n- Adding transitions, enter/exit choreographies, popovers, drawers, toasts, command palettes, or tactile button states.\n- Auditing sluggish, janky, or overly theatrical animations that trigger main-thread layout reflows or distract power users.\n- Fixing first-frame GPU culling flashes on masked/clipped reveals or missing `prefers-reduced-motion` accessibility compliance.\n\n## Why Default LLM Output Fails\n- **Main-thread layout thrashing (`transition-all`):** LLMs routinely write `transition-all duration-300` or animate `height`, `width`, `top`, `padding`, and `box-shadow`, forcing per-frame layout and paint recalculations that drop below 30fps on mobile devices.\n- **Symmetric, sluggish durations & rubbery bounce:** Applying `400–600ms` ease-in-out or exaggerated spring overshoot to dropdowns and modals makes everyday productivity tools feel underwater; exits should always be faster than entrances.\n- **Zero-area frame-0 GPU culling bug:** Initializing `clip-path: circle(0% at 50% 50%)` or `inset(0 0 100% 0)` at frame 0 causes GPU compositors (Chromium/WebKit/ANGLE) to cull the empty layer entirely, causing a visible hitch or blank flash on frame 1.\n- **Center-origin popovers & ignored vestibular safety:** Scaling menus from `transform-origin: center` detaches them from their trigger button, and omitting `@media (prefers-reduced-motion: reduce)` harms motion-sensitive users.\n\n## Production Patterns\n\n### 1. Calibrated Motion Tokens + Asymmetric Enter/Exit + Non-Zero `clip-path` Reveal\nDefine shared easing curves (`--ease-out-quart` for snappy entrances, `--ease-in-quad` for crisp exits), anchor popovers to their trigger origin, and keep initial `clip-path` area `>= 3%` so the GPU keeps the layer warm from frame 0.\n\n```css\n/* src/styles/motion.css */\n:root {\n  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);\n  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);\n  --ease-in-fast: cubic-bezier(0.4, 0, 1, 1);\n\n  --dur-press: 90ms;\n  --dur-exit: 140ms;\n  --dur-enter: 210ms;\n}\n\n/* Tactile button press: subtle 0.98 scale, compositor-only */\n.interactive-press {\n  transition:\n    transform var(--dur-press) var(--ease-out-quart),\n    opacity var(--dur-press) linear;\n}\n.interactive-press:active:not(:disabled) {\n  transform: scale(0.98);\n}\n\n/* Anchor-aware popover: subtle scale from 0.96 (never 0!), asymmetric enter vs exit */\n.popover-surface {\n  transform-origin: var(--radix-popover-content-transform-origin, top left);\n}\n.popover-surface[data-state=\"open\"] {\n  animation: popover-enter var(--dur-enter) var(--ease-out-expo) both;\n}\n.popover-surface[data-state=\"closed\"] {\n  animation: popover-exit var(--dur-exit) var(--ease-in-fast) both;\n}\n\n@keyframes popover-enter {\n  from { opacity: 0; transform: translate3d(0, -4px, 0) scale(0.96); }\n  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }\n}\n\n@keyframes popover-exit {\n  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }\n  to { opacity: 0; transform: translate3d(0, -2px, 0) scale(0.98); }\n}\n\n/* GPU-safe spotlight reveal: starts at 3.5% radius (NEVER 0%) so frame 0 is never culled */\n.iris-reveal {\n  animation: iris-expand 240ms var(--ease-out-expo) both;\n}\n@keyframes iris-expand {\n  from { opacity: 0.01; clip-path: circle(3.5% at 50% 50%); }\n  to { opacity: 1; clip-path: circle(145% at 50% 50%); }\n}\n\n/* Vestibular accessibility: replace spatial movement with quick opacity crossfade */\n@media (prefers-reduced-motion: reduce) {\n  .interactive-press:active:not(:disabled) {\n    transform: none;\n  }\n  .popover-surface[data-state=\"open\"],\n  .popover-surface[data-state=\"closed\"],\n  .iris-reveal {\n    animation-duration: 100ms;\n    transform: none !important;\n    clip-path: none !important;\n  }\n}\n```\n\n### 2. Interruptible Copy-Feedback Micro-Interaction (`transform` + `opacity` Swap)\nSwap states cleanly within a fixed-size container so neighboring controls never shift by even `1px` and rapid repeated clicks interrupt cleanly.\n\n```tsx\n// src/components/ui/copy-command-button.tsx\n'use client';\n\nimport { useEffect, useRef, useState } from 'react';\n\nexport function CopyCommandButton({ command }: { command: string }) {\n  const [copied, setCopied] = useState(false);\n  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);\n\n  useEffect(() => {\n    return () => {\n      if (timerRef.current) clearTimeout(timerRef.current);\n    };\n  }, []);\n\n  async function handleCopy() {\n    await navigator.clipboard.writeText(command);\n    if (timerRef.current) clearTimeout(timerRef.current);\n    setCopied(true);\n    timerRef.current = setTimeout(() => setCopied(false), 1500);\n  }\n\n  return (\n    <button\n      type=\"button\"\n      onClick={handleCopy}\n      aria-label={copied ? 'Copied command to clipboard' : 'Copy command to clipboard'}\n      className=\"interactive-press relative inline-flex h-8 w-20 items-center justify-center overflow-hidden rounded border border-border-subtle bg-surface-raised text-xs font-medium text-ink-primary\"\n    >\n      <span\n        aria-hidden={copied}\n        className={`absolute transition-[transform,opacity] duration-150 ease-out ${\n          copied ? '-translate-y-2 scale-95 opacity-0' : 'translate-y-0 scale-100 opacity-100'\n        }`}\n      >\n        Copy\n      <\/span>\n      <span\n        aria-hidden={!copied}\n        className={`absolute text-accent-brand transition-[transform,opacity] duration-150 ease-out ${\n          copied ? 'translate-y-0 scale-100 opacity-100' : 'translate-y-2 scale-95 opacity-0'\n        }`}\n      >\n        Copied\n      <\/span>\n    <\/button>\n  );\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER use `transition-all`** or animate layout-triggering CSS properties (`width`, `height`, `top`, `left`, `margin`, `padding`, `border-width`); restrict frame-by-frame motion to `transform`, `opacity`, and GPU-safe `clip-path`.\n2. **NEVER initialize a `clip-path` animation at zero area (`circle(0%)`, `inset(0 0 100% 0)`, `polygon` with 0px bounds) or `scale(0)`**; start reveals from `>= 3%` area (and `scale(0.95–0.97)` for UI overlays) to prevent GPU layer culling flashes.\n3. **NEVER make exit transitions slower than entrance transitions**; keep UI exits crisp (`120–160ms`) and entrances responsive (`180–240ms`), and keep high-frequency keyboard actions (`Cmd+K`, tab switches, list navigation) `<120ms` or instant.\n4. **NEVER add scroll-jacking, rubbery spring bounce on enterprise controls, or continuous infinite idle animations** that burn battery and distract peripheral vision.\n5. **NEVER ship motion styles without `@media (prefers-reduced-motion: reduce)`** or Motion's `MotionConfig reducedMotion=\"user\"` fallback.\n\n## Verification Gate\n1. Scan for layout-thrashing wildcards: `rg \"transition-all\" src/` must return zero matches; replace each with explicit `transition-[transform,opacity]` or `transition-colors`.\n2. Scan for zero-area frame-0 clipping bugs: `rg \"circle\\(0%|scale\\(0\\)\" src/` must return zero matches.\n3. Verify reduced-motion coverage: `rg \"prefers-reduced-motion|reducedMotion\" src/` must confirm active motion suppression across CSS and JS animation primitives.\n4. Record a 4x CPU-throttled Performance trace in Chrome DevTools during overlay open/close and confirm `0` purple Layout recalculation bars mid-animation and sustained `60fps` frame times (`<= 16.6ms`).\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

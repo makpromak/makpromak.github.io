@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modern Python 3.12+ Engineering with `uv`, `ruff` &amp; Strict Typing — Claude Code, Cursor &amp; Codex Skill (python-uv-ruff-modern-stack) | Makary Pro</title>
+  <meta name="description" content="Use when creating, packaging, or modernizing Python 3.12+ services, scripts, or libraries. Enforces uv lockfiles, PEP 723 inline script dependencies, ruff lint/format rules, strict pyright/mypy typing, slots dataclasses, and safe pathlib I/O.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/python-uv-ruff-modern-stack/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/python-uv-ruff-modern-stack/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Modern Python 3.12+ Engineering with `uv`, `ruff` &amp; Strict Typing — Production AI Agent Skill">
+  <meta property="og:description" content="Use when creating, packaging, or modernizing Python 3.12+ services, scripts, or libraries. Enforces uv lockfiles, PEP 723 inline script dependencies, ruff lint/format rules, strict pyright/mypy typing, slots dataclasses, and safe pathlib I/O.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/python-uv-ruff-modern-stack/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/python-uv-ruff-modern-stack/#skill","name":"Modern Python 3.12+ Engineering with `uv`, `ruff` & Strict Typing (python-uv-ruff-modern-stack)","description":"Use when creating, packaging, or modernizing Python 3.12+ services, scripts, or libraries. Enforces uv lockfiles, PEP 723 inline script dependencies, ruff lint/format rules, strict pyright/mypy typing, slots dataclasses, and safe pathlib I/O.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/python-uv-ruff-modern-stack/","license":"https://opensource.org/licenses/MIT","keywords":"python, uv, ruff, pep-723, pyright, modern-python","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"Strict TypeScript, Python uv, CLIs, Monorepos & OSS SEO","item":"https://makpromak.github.io/?cat=10-architecture-dx-oss"},{"@type":"ListItem","position":3,"name":"Modern Python 3.12+ Engineering with `uv`, `ruff` & Strict Typing","item":"https://makpromak.github.io/skills/python-uv-ruff-modern-stack/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">10-architecture-dx-oss · v1.0.0 · ~1672 tokens</div>
+      <h1 id="modern-python-3-12-engineering-with-uv-ruff-strict-typing">Modern Python 3.12+ Engineering with <code>uv</code>, <code>ruff</code> &amp; Strict Typing</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<p>Activate this skill when bootstrapping Python 3.12+ repositories, writing standalone automation scripts, migrating legacy <code>pip</code>/<code> virtualenv</code>/<code>Poetry</code>/<code>flake8</code>/<code>black</code>/<code>isort</code> setups, or hardening Python type safety and resource management.</p>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ol>
+<li><strong>Legacy <code>pip install</code> &amp; unpinned <code>requirements.txt</code> rot:</strong> LLMs still emit <code>python -m venv venv &amp;&amp; source venv/bin/activate &amp;&amp; pip install requests</code>, drifting across machines without cross-platform cryptographic lockfiles (<code>uv.lock</code>).</li>
+<li><strong>Global pollution for single-file scripts:</strong> Writing standalone helper scripts that require manual virtualenvs instead of declaring inline <strong>PEP 723</strong> <code># /// script</code> dependencies executed atomically via <code>uv run script.py</code>.</li>
+<li><strong>Fragmented, slow linter chains:</strong> Installing 5 overlapping tools (<code>black</code>, <code>isort</code>, <code>flake8</code>, <code>autoflake</code>, <code>pyupgrade</code>) that conflict on line length instead of one unified sub-50ms <code>ruff</code> config in <code>pyproject.toml</code>.</li>
+<li><strong>Untyped <code>dict[str, Any]</code> &amp; unsafe <code>os.path</code> I/O:</strong> Passing mutable untyped dicts around, omitting <code>encoding=&quot;utf-8&quot;</code> on <code>open()</code>, using <code>os.path.join</code> strings, and catching bare <code>except Exception:</code> without exception chaining.</li>
+</ol>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-unified-pyproject-toml-uv-ruff-strict-pyright">1. Unified <code>pyproject.toml</code> (<code>uv</code> + <code>ruff</code> + Strict <code>pyright</code>)</h3>
+<p>Consolidate dependencies, lockfile groups, linting, formatting, and strict static analysis into a single standards-compliant <code>pyproject.toml</code>. Install and verify reproducibly with <code>uv sync --frozen</code>.</p>
+<div class="code-card"><div class="code-head"><span>toml</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-toml">[project]
+name = &quot;acme-indexer&quot;
+version = &quot;1.0.0&quot;
+description = &quot;Deterministic document ingestion worker&quot;
+readme = &quot;README.md&quot;
+requires-python = &quot;&gt;=3.12&quot;
+dependencies = [
+  &quot;httpx&gt;=0.28.1,&lt;1.0.0&quot;,
+  &quot;pydantic&gt;=2.10.0,&lt;3.0.0&quot;,
+]
+
+[dependency-groups]
+dev = [
+  &quot;pytest&gt;=8.3.4&quot;,
+  &quot;pytest-asyncio&gt;=0.25.0&quot;,
+  &quot;ruff&gt;=0.9.6&quot;,
+  &quot;pyright&gt;=1.1.394&quot;,
+]
+
+[build-system]
+requires = [&quot;hatchling&quot;]
+build-backend = &quot;hatchling.build&quot;
+
+[tool.ruff]
+target-version = &quot;py312&quot;
+line-length = 100
+
+[tool.ruff.lint]
+select = [&quot;E&quot;, &quot;F&quot;, &quot;W&quot;, &quot;I&quot;, &quot;B&quot;, &quot;UP&quot;, &quot;SIM&quot;, &quot;ASYNC&quot;, &quot;S&quot;, &quot;RUF&quot;, &quot;PT&quot;, &quot;PTH&quot;]
+ignore = [&quot;S101&quot;] # allow assert in pytest suites
+
+[tool.ruff.format]
+quote-style = &quot;double&quot;
+indent-style = &quot;space&quot;
+
+[tool.pyright]
+pythonVersion = &quot;3.12&quot;
+typeCheckingMode = &quot;strict&quot;
+reportMissingTypeStubs = false
+reportUnnecessaryTypeIgnoreComment = true</code></pre></div>
+<h3 id="2-self-bootstrapping-pep-723-script-with-slots-true-path-context-managed-async-i-o">2. Self-Bootstrapping PEP 723 Script with <code>slots=True</code>, <code>Path</code> &amp; Context-Managed Async I/O</h3>
+<p>For single-file CLI utilities and data pipelines, embed PEP 723 metadata at the top of the file so <code>uv run tools/fetch_manifest.py</code> resolves isolated dependencies in milliseconds with zero manual virtualenv setup.</p>
+<div class="code-card"><div class="code-head"><span>python</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-python">#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = &quot;&gt;=3.12&quot;
+# dependencies = [
+#   &quot;httpx&gt;=0.28.1&quot;,
+# ]
+# ///
+from __future__ import annotations
+
+import asyncio
+import json
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Final
+
+import httpx
+
+DEFAULT_TIMEOUT: Final[httpx.Timeout] = httpx.Timeout(10.0, connect=3.0)
+
+
+class ManifestFetchError(RuntimeError):
+    &quot;&quot;&quot;Raised when an upstream manifest cannot be retrieved or decoded.&quot;&quot;&quot;
+
+
+@dataclass(frozen=True, slots=True)
+class RepoSnapshot:
+    full_name: str
+    stars: int
+    default_branch: str
+
+
+async def fetch_repo_snapshot(client: httpx.AsyncClient, repo: str) -&gt; RepoSnapshot:
+    url = f&quot;https://api.github.com/repos/{repo}&quot;
+    try:
+        resp = await client.get(url)
+        resp.raise_for_status()
+        payload = resp.json()
+    except (httpx.HTTPError, ValueError) as exc:
+        raise ManifestFetchError(f&quot;Failed fetching metadata for {repo}&quot;) from exc
+
+    return RepoSnapshot(
+        full_name=str(payload[&quot;full_name&quot;]),
+        stars=int(payload[&quot;stargazers_count&quot;]),
+        default_branch=str(payload[&quot;default_branch&quot;]),
+    )
+
+
+async def write_snapshots(repos: list[str], out_file: Path) -&gt; None:
+    out_file.parent.mkdir(parents=True, exist_ok=True)
+    headers = {&quot;Accept&quot;: &quot;application/vnd.github+json&quot;, &quot;User-Agent&quot;: &quot;acme-manifest/1.0&quot;}
+    async with httpx.AsyncClient(timeout=DEFAULT_TIMEOUT, headers=headers) as client:
+        snapshots = await asyncio.gather(*(fetch_repo_snapshot(client, r) for r in repos))
+
+    serialized = json.dumps([asdict(s) for s in snapshots], indent=2) + &quot;\n&quot;
+    out_file.write_text(serialized, encoding=&quot;utf-8&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    asyncio.run(write_snapshots([&quot;astral-sh/uv&quot;, &quot;astral-sh/ruff&quot;], Path(&quot;out/repos.json&quot;)))</code></pre></div>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ul>
+<li><strong>NEVER</strong> run raw <code>pip install</code> into system Python or suggest <code>requirements.txt</code> without <code>uv.lock</code>; manage packages exclusively with <code>uv add</code>, <code>uv sync --frozen</code>, and <code>uv run</code>.</li>
+<li><strong>NEVER</strong> use mutable default arguments (<code>def run(items: list[str] = []):</code>); use <code>None</code> sentinel defaults or <code>field(default_factory=list)</code>.</li>
+<li><strong>NEVER</strong> call <code>requests.get()</code> without an explicit <code>timeout=</code> or block an <code>async def</code> coroutine with synchronous <code>requests</code> / <code>time.sleep()</code>; use <code>httpx.AsyncClient</code> and <code>asyncio.sleep()</code>.</li>
+<li><strong>NEVER</strong> concatenate filesystem paths with <code>+</code> or <code>os.path.join</code> (<code>PTH</code> rule set) or read/write text files without explicit <code>encoding=&quot;utf-8&quot;</code>.</li>
+<li><strong>NEVER</strong> swallow exceptions silently (<code>except Exception: pass</code>) or re-raise new domain errors without <code>raise CustomError(...) from exc</code>.</li>
+</ul>
+<h2 id="verification-gate">Verification Gate</h2>
+<ol>
+<li>Run <code>uv lock --check</code> (or <code>uv sync --frozen</code>) to verify <code>pyproject.toml</code> and <code>uv.lock</code> are 100% synchronized.</li>
+<li>Execute <code>uv run ruff check . &amp;&amp; uv run ruff format --check .</code> and confirm zero lint or formatting violations.</li>
+<li>Execute <code>uv run pyright</code> (or <code>uv run mypy --strict src</code>) and <code>uv run pytest</code> with zero errors.</li>
+</ol>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/python-uv-ruff-modern-stack/SKILL.md">/skills/python-uv-ruff-modern-stack/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/10-architecture-dx-oss/python-uv-ruff-modern-stack/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">python</span><span class="tag">uv</span><span class="tag">ruff</span><span class="tag">pep-723</span><span class="tag">pyright</span><span class="tag">modern-python</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/*.py</span><span class="tag">**/pyproject.toml</span><span class="tag">**/uv.lock</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in DX &amp; Architecture</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/monorepo-turborepo-pnpm/">Scalable TypeScript Monorepos with `pnpm` &amp; Turborepo</a></li><li style="margin-bottom:6px;"><a href="/skills/open-source-github-seo-launch/">Engineering Open-Source Repositories for GitHub Search, SEO &amp; AI GEO</a></li><li style="margin-bottom:6px;"><a href="/skills/typescript-strict-architecture/">Strict TypeScript 5.7+ System Architecture</a></li><li style="margin-bottom:6px;"><a href="/skills/zero-dep-cli-tool-design/">Zero-Dependency, Sub-50ms Developer CLI Design</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- python-uv-ruff-modern-stack","rawSkill":"---\nname: \"python-uv-ruff-modern-stack\"\ndescription: \"Use when creating, packaging, or modernizing Python 3.12+ services, scripts, or libraries. Enforces uv lockfiles, PEP 723 inline script dependencies, ruff lint/format rules, strict pyright/mypy typing, slots dataclasses, and safe pathlib I/O.\"\nversion: \"1.0.0\"\ncategory: \"10-architecture-dx-oss\"\ntags: [\"python\", \"uv\", \"ruff\", \"pep-723\", \"pyright\", \"modern-python\"]\nglobs: [\"**/*.py\", \"**/pyproject.toml\", \"**/uv.lock\"]\n---\n\n# Modern Python 3.12+ Engineering with `uv`, `ruff` & Strict Typing\n\n## When to Activate\nActivate this skill when bootstrapping Python 3.12+ repositories, writing standalone automation scripts, migrating legacy `pip`/` virtualenv`/`Poetry`/`flake8`/`black`/`isort` setups, or hardening Python type safety and resource management.\n\n## Why Default LLM Output Fails\n1. **Legacy `pip install` & unpinned `requirements.txt` rot:** LLMs still emit `python -m venv venv && source venv/bin/activate && pip install requests`, drifting across machines without cross-platform cryptographic lockfiles (`uv.lock`).\n2. **Global pollution for single-file scripts:** Writing standalone helper scripts that require manual virtualenvs instead of declaring inline **PEP 723** `# /// script` dependencies executed atomically via `uv run script.py`.\n3. **Fragmented, slow linter chains:** Installing 5 overlapping tools (`black`, `isort`, `flake8`, `autoflake`, `pyupgrade`) that conflict on line length instead of one unified sub-50ms `ruff` config in `pyproject.toml`.\n4. **Untyped `dict[str, Any]` & unsafe `os.path` I/O:** Passing mutable untyped dicts around, omitting `encoding=\"utf-8\"` on `open()`, using `os.path.join` strings, and catching bare `except Exception:` without exception chaining.\n\n## Production Patterns\n\n### 1. Unified `pyproject.toml` (`uv` + `ruff` + Strict `pyright`)\nConsolidate dependencies, lockfile groups, linting, formatting, and strict static analysis into a single standards-compliant `pyproject.toml`. Install and verify reproducibly with `uv sync --frozen`.\n\n```toml\n[project]\nname = \"acme-indexer\"\nversion = \"1.0.0\"\ndescription = \"Deterministic document ingestion worker\"\nreadme = \"README.md\"\nrequires-python = \">=3.12\"\ndependencies = [\n  \"httpx>=0.28.1,<1.0.0\",\n  \"pydantic>=2.10.0,<3.0.0\",\n]\n\n[dependency-groups]\ndev = [\n  \"pytest>=8.3.4\",\n  \"pytest-asyncio>=0.25.0\",\n  \"ruff>=0.9.6\",\n  \"pyright>=1.1.394\",\n]\n\n[build-system]\nrequires = [\"hatchling\"]\nbuild-backend = \"hatchling.build\"\n\n[tool.ruff]\ntarget-version = \"py312\"\nline-length = 100\n\n[tool.ruff.lint]\nselect = [\"E\", \"F\", \"W\", \"I\", \"B\", \"UP\", \"SIM\", \"ASYNC\", \"S\", \"RUF\", \"PT\", \"PTH\"]\nignore = [\"S101\"] # allow assert in pytest suites\n\n[tool.ruff.format]\nquote-style = \"double\"\nindent-style = \"space\"\n\n[tool.pyright]\npythonVersion = \"3.12\"\ntypeCheckingMode = \"strict\"\nreportMissingTypeStubs = false\nreportUnnecessaryTypeIgnoreComment = true\n```\n\n### 2. Self-Bootstrapping PEP 723 Script with `slots=True`, `Path` & Context-Managed Async I/O\nFor single-file CLI utilities and data pipelines, embed PEP 723 metadata at the top of the file so `uv run tools/fetch_manifest.py` resolves isolated dependencies in milliseconds with zero manual virtualenv setup.\n\n```python\n#!/usr/bin/env -S uv run --script\n# /// script\n# requires-python = \">=3.12\"\n# dependencies = [\n#   \"httpx>=0.28.1\",\n# ]\n# ///\nfrom __future__ import annotations\n\nimport asyncio\nimport json\nfrom dataclasses import asdict, dataclass\nfrom pathlib import Path\nfrom typing import Final\n\nimport httpx\n\nDEFAULT_TIMEOUT: Final[httpx.Timeout] = httpx.Timeout(10.0, connect=3.0)\n\n\nclass ManifestFetchError(RuntimeError):\n    \"\"\"Raised when an upstream manifest cannot be retrieved or decoded.\"\"\"\n\n\n@dataclass(frozen=True, slots=True)\nclass RepoSnapshot:\n    full_name: str\n    stars: int\n    default_branch: str\n\n\nasync def fetch_repo_snapshot(client: httpx.AsyncClient, repo: str) -> RepoSnapshot:\n    url = f\"https://api.github.com/repos/{repo}\"\n    try:\n        resp = await client.get(url)\n        resp.raise_for_status()\n        payload = resp.json()\n    except (httpx.HTTPError, ValueError) as exc:\n        raise ManifestFetchError(f\"Failed fetching metadata for {repo}\") from exc\n\n    return RepoSnapshot(\n        full_name=str(payload[\"full_name\"]),\n        stars=int(payload[\"stargazers_count\"]),\n        default_branch=str(payload[\"default_branch\"]),\n    )\n\n\nasync def write_snapshots(repos: list[str], out_file: Path) -> None:\n    out_file.parent.mkdir(parents=True, exist_ok=True)\n    headers = {\"Accept\": \"application/vnd.github+json\", \"User-Agent\": \"acme-manifest/1.0\"}\n    async with httpx.AsyncClient(timeout=DEFAULT_TIMEOUT, headers=headers) as client:\n        snapshots = await asyncio.gather(*(fetch_repo_snapshot(client, r) for r in repos))\n\n    serialized = json.dumps([asdict(s) for s in snapshots], indent=2) + \"\\n\"\n    out_file.write_text(serialized, encoding=\"utf-8\")\n\n\nif __name__ == \"__main__\":\n    asyncio.run(write_snapshots([\"astral-sh/uv\", \"astral-sh/ruff\"], Path(\"out/repos.json\")))\n```\n\n## Hard Rules (NEVER)\n- **NEVER** run raw `pip install` into system Python or suggest `requirements.txt` without `uv.lock`; manage packages exclusively with `uv add`, `uv sync --frozen`, and `uv run`.\n- **NEVER** use mutable default arguments (`def run(items: list[str] = []):`); use `None` sentinel defaults or `field(default_factory=list)`.\n- **NEVER** call `requests.get()` without an explicit `timeout=` or block an `async def` coroutine with synchronous `requests` / `time.sleep()`; use `httpx.AsyncClient` and `asyncio.sleep()`.\n- **NEVER** concatenate filesystem paths with `+` or `os.path.join` (`PTH` rule set) or read/write text files without explicit `encoding=\"utf-8\"`.\n- **NEVER** swallow exceptions silently (`except Exception: pass`) or re-raise new domain errors without `raise CustomError(...) from exc`.\n\n## Verification Gate\n1. Run `uv lock --check` (or `uv sync --frozen`) to verify `pyproject.toml` and `uv.lock` are 100% synchronized.\n2. Execute `uv run ruff check . && uv run ruff format --check .` and confirm zero lint or formatting violations.\n3. Execute `uv run pyright` (or `uv run mypy --strict src`) and `uv run pytest` with zero errors.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Use when creating, packaging, or modernizing Python 3.12+ services, scripts, or libraries. Enforces uv lockfiles, PEP 723 inline script dependencies, ruff lint/format rules, strict pyright/mypy typing, slots dataclasses, and safe pathlib I/O.\"\nglobs: **/*.py, **/pyproject.toml, **/uv.lock\nalwaysApply: false\n---\n\n# Modern Python 3.12+ Engineering with `uv`, `ruff` & Strict Typing\n\n## When to Activate\nActivate this skill when bootstrapping Python 3.12+ repositories, writing standalone automation scripts, migrating legacy `pip`/` virtualenv`/`Poetry`/`flake8`/`black`/`isort` setups, or hardening Python type safety and resource management.\n\n## Why Default LLM Output Fails\n1. **Legacy `pip install` & unpinned `requirements.txt` rot:** LLMs still emit `python -m venv venv && source venv/bin/activate && pip install requests`, drifting across machines without cross-platform cryptographic lockfiles (`uv.lock`).\n2. **Global pollution for single-file scripts:** Writing standalone helper scripts that require manual virtualenvs instead of declaring inline **PEP 723** `# /// script` dependencies executed atomically via `uv run script.py`.\n3. **Fragmented, slow linter chains:** Installing 5 overlapping tools (`black`, `isort`, `flake8`, `autoflake`, `pyupgrade`) that conflict on line length instead of one unified sub-50ms `ruff` config in `pyproject.toml`.\n4. **Untyped `dict[str, Any]` & unsafe `os.path` I/O:** Passing mutable untyped dicts around, omitting `encoding=\"utf-8\"` on `open()`, using `os.path.join` strings, and catching bare `except Exception:` without exception chaining.\n\n## Production Patterns\n\n### 1. Unified `pyproject.toml` (`uv` + `ruff` + Strict `pyright`)\nConsolidate dependencies, lockfile groups, linting, formatting, and strict static analysis into a single standards-compliant `pyproject.toml`. Install and verify reproducibly with `uv sync --frozen`.\n\n```toml\n[project]\nname = \"acme-indexer\"\nversion = \"1.0.0\"\ndescription = \"Deterministic document ingestion worker\"\nreadme = \"README.md\"\nrequires-python = \">=3.12\"\ndependencies = [\n  \"httpx>=0.28.1,<1.0.0\",\n  \"pydantic>=2.10.0,<3.0.0\",\n]\n\n[dependency-groups]\ndev = [\n  \"pytest>=8.3.4\",\n  \"pytest-asyncio>=0.25.0\",\n  \"ruff>=0.9.6\",\n  \"pyright>=1.1.394\",\n]\n\n[build-system]\nrequires = [\"hatchling\"]\nbuild-backend = \"hatchling.build\"\n\n[tool.ruff]\ntarget-version = \"py312\"\nline-length = 100\n\n[tool.ruff.lint]\nselect = [\"E\", \"F\", \"W\", \"I\", \"B\", \"UP\", \"SIM\", \"ASYNC\", \"S\", \"RUF\", \"PT\", \"PTH\"]\nignore = [\"S101\"] # allow assert in pytest suites\n\n[tool.ruff.format]\nquote-style = \"double\"\nindent-style = \"space\"\n\n[tool.pyright]\npythonVersion = \"3.12\"\ntypeCheckingMode = \"strict\"\nreportMissingTypeStubs = false\nreportUnnecessaryTypeIgnoreComment = true\n```\n\n### 2. Self-Bootstrapping PEP 723 Script with `slots=True`, `Path` & Context-Managed Async I/O\nFor single-file CLI utilities and data pipelines, embed PEP 723 metadata at the top of the file so `uv run tools/fetch_manifest.py` resolves isolated dependencies in milliseconds with zero manual virtualenv setup.\n\n```python\n#!/usr/bin/env -S uv run --script\n# /// script\n# requires-python = \">=3.12\"\n# dependencies = [\n#   \"httpx>=0.28.1\",\n# ]\n# ///\nfrom __future__ import annotations\n\nimport asyncio\nimport json\nfrom dataclasses import asdict, dataclass\nfrom pathlib import Path\nfrom typing import Final\n\nimport httpx\n\nDEFAULT_TIMEOUT: Final[httpx.Timeout] = httpx.Timeout(10.0, connect=3.0)\n\n\nclass ManifestFetchError(RuntimeError):\n    \"\"\"Raised when an upstream manifest cannot be retrieved or decoded.\"\"\"\n\n\n@dataclass(frozen=True, slots=True)\nclass RepoSnapshot:\n    full_name: str\n    stars: int\n    default_branch: str\n\n\nasync def fetch_repo_snapshot(client: httpx.AsyncClient, repo: str) -> RepoSnapshot:\n    url = f\"https://api.github.com/repos/{repo}\"\n    try:\n        resp = await client.get(url)\n        resp.raise_for_status()\n        payload = resp.json()\n    except (httpx.HTTPError, ValueError) as exc:\n        raise ManifestFetchError(f\"Failed fetching metadata for {repo}\") from exc\n\n    return RepoSnapshot(\n        full_name=str(payload[\"full_name\"]),\n        stars=int(payload[\"stargazers_count\"]),\n        default_branch=str(payload[\"default_branch\"]),\n    )\n\n\nasync def write_snapshots(repos: list[str], out_file: Path) -> None:\n    out_file.parent.mkdir(parents=True, exist_ok=True)\n    headers = {\"Accept\": \"application/vnd.github+json\", \"User-Agent\": \"acme-manifest/1.0\"}\n    async with httpx.AsyncClient(timeout=DEFAULT_TIMEOUT, headers=headers) as client:\n        snapshots = await asyncio.gather(*(fetch_repo_snapshot(client, r) for r in repos))\n\n    serialized = json.dumps([asdict(s) for s in snapshots], indent=2) + \"\\n\"\n    out_file.write_text(serialized, encoding=\"utf-8\")\n\n\nif __name__ == \"__main__\":\n    asyncio.run(write_snapshots([\"astral-sh/uv\", \"astral-sh/ruff\"], Path(\"out/repos.json\")))\n```\n\n## Hard Rules (NEVER)\n- **NEVER** run raw `pip install` into system Python or suggest `requirements.txt` without `uv.lock`; manage packages exclusively with `uv add`, `uv sync --frozen`, and `uv run`.\n- **NEVER** use mutable default arguments (`def run(items: list[str] = []):`); use `None` sentinel defaults or `field(default_factory=list)`.\n- **NEVER** call `requests.get()` without an explicit `timeout=` or block an `async def` coroutine with synchronous `requests` / `time.sleep()`; use `httpx.AsyncClient` and `asyncio.sleep()`.\n- **NEVER** concatenate filesystem paths with `+` or `os.path.join` (`PTH` rule set) or read/write text files without explicit `encoding=\"utf-8\"`.\n- **NEVER** swallow exceptions silently (`except Exception: pass`) or re-raise new domain errors without `raise CustomError(...) from exc`.\n\n## Verification Gate\n1. Run `uv lock --check` (or `uv sync --frozen`) to verify `pyproject.toml` and `uv.lock` are 100% synchronized.\n2. Execute `uv run ruff check . && uv run ruff format --check .` and confirm zero lint or formatting violations.\n3. Execute `uv run pyright` (or `uv run mypy --strict src`) and `uv run pytest` with zero errors.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scalable TypeScript Monorepos with `pnpm` &amp; Turborepo — Claude Code, Cursor &amp; Codex Skill (monorepo-turborepo-pnpm) | Makary Pro</title>
+  <meta name="description" content="Use when architecting or scaling TypeScript monorepos with pnpm workspaces and Turborepo. Enforces strict package.json exports boundaries, JIT vs compiled package patterns, env-safe turbo.json cache hashing, affected-only CI, and Changesets.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/monorepo-turborepo-pnpm/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/monorepo-turborepo-pnpm/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Scalable TypeScript Monorepos with `pnpm` &amp; Turborepo — Production AI Agent Skill">
+  <meta property="og:description" content="Use when architecting or scaling TypeScript monorepos with pnpm workspaces and Turborepo. Enforces strict package.json exports boundaries, JIT vs compiled package patterns, env-safe turbo.json cache hashing, affected-only CI, and Changesets.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/monorepo-turborepo-pnpm/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/monorepo-turborepo-pnpm/#skill","name":"Scalable TypeScript Monorepos with `pnpm` & Turborepo (monorepo-turborepo-pnpm)","description":"Use when architecting or scaling TypeScript monorepos with pnpm workspaces and Turborepo. Enforces strict package.json exports boundaries, JIT vs compiled package patterns, env-safe turbo.json cache hashing, affected-only CI, and Changesets.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/monorepo-turborepo-pnpm/","license":"https://opensource.org/licenses/MIT","keywords":"monorepo, turborepo, pnpm, workspaces, typescript, changesets","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"Strict TypeScript, Python uv, CLIs, Monorepos & OSS SEO","item":"https://makpromak.github.io/?cat=10-architecture-dx-oss"},{"@type":"ListItem","position":3,"name":"Scalable TypeScript Monorepos with `pnpm` & Turborepo","item":"https://makpromak.github.io/skills/monorepo-turborepo-pnpm/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">10-architecture-dx-oss · v1.0.0 · ~1561 tokens</div>
+      <h1 id="scalable-typescript-monorepos-with-pnpm-turborepo">Scalable TypeScript Monorepos with <code>pnpm</code> &amp; Turborepo</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<p>Activate this skill when designing, migrating, or debugging multi-package TypeScript monorepos (<code>apps/<em></code>, <code>packages/</em></code>, <code>tooling/*</code>) using <code>pnpm</code> workspaces and Turborepo v2+, fixing poisoned remote cache hits, eliminating cross-package relative import leaks, or automating package releases with Changesets.</p>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ol>
+<li><strong>Cross-package relative imports bypass encapsulation:</strong> Writing <code>import { Button } from '../../../packages/ui/src/Button'</code> compiles every file twice across app boundaries, breaks bundler tree-shaking, and bypasses package public APIs.</li>
+<li><strong>Legacy Turborepo v1 <code>&quot;pipeline&quot;</code> &amp; missing <code>env</code> keys:</strong> Emitting deprecated <code>&quot;pipeline&quot;</code> instead of Turborepo v2 <code>&quot;tasks&quot;</code>, or omitting <code>NEXT_PUBLIC_*</code> / <code>API_BASE_URL</code> from <code>turbo.json</code> <code>&quot;env&quot;</code>, causes staging build artifacts to replay from cache during production deploys!</li>
+<li><strong>Version skew across workspace packages:</strong> Specifying <code>&quot;typescript&quot;: &quot;^5.4.0&quot;</code> in one package and <code>&quot;^5.7.2&quot;</code> in another creates duplicate <code>node_modules</code> graphs instead of pinning shared versions once in <code>pnpm-workspace.yaml</code> <code>catalog:</code>.</li>
+<li><strong>Rebuilding unaffected apps on every PR:</strong> Running <code>pnpm -r test build</code> unconditionally wastes 12 minutes in CI on a 1-line docs edit when <code>--filter=&quot;...[origin/main]&quot;</code> isolates affected graph dependents.</li>
+</ol>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-centralized-pnpm-workspace-yaml-catalog-strict-package-json-exports">1. Centralized <code>pnpm-workspace.yaml</code> Catalog &amp; Strict <code>package.json</code> <code>&quot;exports&quot;</code></h3>
+<p>Centralize shared toolchain versions via <code>pnpm</code> catalogs, reference internal packages via <code>&quot;workspace:*&quot;</code>, and expose strictly curated entrypoints through <code>package.json</code> <code>&quot;exports&quot;</code> (using JIT <code>.ts</code> exports for internal-only apps, or dual <code>types</code> + <code>import</code> dist outputs for published npm packages).</p>
+<div class="code-card"><div class="code-head"><span>yaml</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-yaml"># pnpm-workspace.yaml
+packages:
+  - &quot;apps/*&quot;
+  - &quot;packages/*&quot;
+  - &quot;tooling/*&quot;
+
+catalog:
+  typescript: &quot;5.7.3&quot;
+  vitest: &quot;3.0.5&quot;
+  zod: &quot;3.24.2&quot;</code></pre></div>
+<div class="code-card"><div class="code-head"><span>json</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-json">{
+  &quot;name&quot;: &quot;@acme/domain&quot;,
+  &quot;version&quot;: &quot;1.2.0&quot;,
+  &quot;private&quot;: true,
+  &quot;type&quot;: &quot;module&quot;,
+  &quot;exports&quot;: {
+    &quot;.&quot;: {
+      &quot;types&quot;: &quot;./src/index.ts&quot;,
+      &quot;default&quot;: &quot;./src/index.ts&quot;
+    },
+    &quot;./billing&quot;: {
+      &quot;types&quot;: &quot;./src/billing/index.ts&quot;,
+      &quot;default&quot;: &quot;./src/billing/index.ts&quot;
+    }
+  },
+  &quot;dependencies&quot;: {
+    &quot;@acme/tsconfig&quot;: &quot;workspace:*&quot;,
+    &quot;zod&quot;: &quot;catalog:&quot;
+  },
+  &quot;devDependencies&quot;: {
+    &quot;typescript&quot;: &quot;catalog:&quot;,
+    &quot;vitest&quot;: &quot;catalog:&quot;
+  }
+}</code></pre></div>
+<h3 id="2-deterministic-turborepo-v2-turbo-json-cache-graph-affected-only-ci">2. Deterministic Turborepo v2 <code>turbo.json</code> Cache Graph &amp; Affected-Only CI</h3>
+<p>Use <code>&quot;tasks&quot;</code> (Turborepo v2+), exclude Next.js internal build cache (<code>!.next/cache/**</code>) from uploaded outputs, explicitly hash every inlined build-time environment variable under <code>&quot;env&quot;</code>, and scope CI runs to the Git diff graph.</p>
+<div class="code-card"><div class="code-head"><span>json</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-json">{
+  &quot;$schema&quot;: &quot;https://turbo.build/schema.json&quot;,
+  &quot;ui&quot;: &quot;tui&quot;,
+  &quot;globalDependencies&quot;: [&quot;.env&quot;, &quot;tsconfig.base.json&quot;],
+  &quot;globalEnv&quot;: [&quot;NODE_ENV&quot;, &quot;CI&quot;],
+  &quot;tasks&quot;: {
+    &quot;build&quot;: {
+      &quot;dependsOn&quot;: [&quot;^build&quot;],
+      &quot;inputs&quot;: [&quot;$TURBO_DEFAULT$&quot;, &quot;.env.production*&quot;],
+      &quot;env&quot;: [&quot;NEXT_PUBLIC_APP_URL&quot;, &quot;NEXT_PUBLIC_POSTHOG_KEY&quot;],
+      &quot;passThroughEnv&quot;: [&quot;STRIPE_SECRET_KEY&quot;, &quot;DATABASE_URL&quot;],
+      &quot;outputs&quot;: [&quot;dist/**&quot;, &quot;.next/**&quot;, &quot;!.next/cache/**&quot;]
+    },
+    &quot;typecheck&quot;: {
+      &quot;dependsOn&quot;: [&quot;^build&quot;],
+      &quot;outputs&quot;: []
+    },
+    &quot;lint&quot;: {
+      &quot;dependsOn&quot;: [&quot;^build&quot;],
+      &quot;outputs&quot;: []
+    },
+    &quot;test&quot;: {
+      &quot;dependsOn&quot;: [&quot;^build&quot;],
+      &quot;inputs&quot;: [&quot;$TURBO_DEFAULT$&quot;, &quot;vitest.config.*&quot;],
+      &quot;outputs&quot;: [&quot;coverage/**&quot;]
+    },
+    &quot;dev&quot;: {
+      &quot;cache&quot;: false,
+      &quot;persistent&quot;: true
+    }
+  }
+}</code></pre></div>
+<div class="code-card"><div class="code-head"><span>bash</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-bash"># CI: execute lint, typecheck, and test ONLY on packages affected since origin/main
+pnpm install --frozen-lockfile
+pnpm turbo run lint typecheck test --filter=&quot;...[origin/main]&quot;</code></pre></div>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ul>
+<li><strong>NEVER</strong> import across workspace packages via relative filesystem paths (<code>../../packages/*</code>); always import via the workspace package name (<code>@acme/domain/billing</code>) governed by <code>&quot;exports&quot;</code>.</li>
+<li><strong>NEVER</strong> inline a build-time environment variable (<code>process.env.NEXT_PUBLIC_<em></code>, <code>import.meta.env.VITE_</em></code>) without listing it in <code>turbo.json</code> <code>&quot;env&quot;</code> or <code>&quot;globalEnv&quot;</code>, or remote caches will serve staging URLs to production.</li>
+<li><strong>NEVER</strong> list runtime-only secrets (<code>DATABASE_URL</code>, <code>STRIPE_SECRET_KEY</code>) inside <code>&quot;env&quot;</code> where they bust build caches unnecessarily — place runtime-only secrets in <code>&quot;passThroughEnv&quot;</code> (and never access them at static build time unless required).</li>
+<li><strong>NEVER</strong> cache <code>&quot;dev&quot;</code> or watch tasks (<code>&quot;cache&quot;: false, &quot;persistent&quot;: true</code> is mandatory) or include <code>.next/cache/**</code> inside Turborepo <code>&quot;outputs&quot;</code>.</li>
+<li><strong>NEVER</strong> publish workspace packages manually with raw <code>npm publish</code> when <code>&quot;workspace:<em>&quot;</code> specifiers exist; run <code>pnpm publish -r</code> or <code>changeset publish</code> so <code>pnpm</code> rewrites <code>&quot;workspace:</em>&quot;</code> to exact semver ranges.</li>
+</ul>
+<h2 id="verification-gate">Verification Gate</h2>
+<ol>
+<li>Run <code>pnpm install --frozen-lockfile</code> and <code>pnpm list -r --depth -1</code> to verify clean workspace linking with zero phantom peer warnings.</li>
+<li>Execute <code>pnpm turbo run build typecheck --summarize</code> twice in a row and confirm the second run hits <code>FULL TURBO</code> (<code>100% cached</code>) in <code>&lt; 500ms</code>.</li>
+<li>Grep <code>apps/</code> and <code>packages/</code> for <code>\.\./\.\./packages/</code> or <code>\.\./\.\./apps/</code> and verify <code>0</code> cross-boundary relative imports exist.</li>
+</ol>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/monorepo-turborepo-pnpm/SKILL.md">/skills/monorepo-turborepo-pnpm/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/10-architecture-dx-oss/monorepo-turborepo-pnpm/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">monorepo</span><span class="tag">turborepo</span><span class="tag">pnpm</span><span class="tag">workspaces</span><span class="tag">typescript</span><span class="tag">changesets</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/pnpm-workspace.yaml</span><span class="tag">**/turbo.json</span><span class="tag">**/package.json</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in DX &amp; Architecture</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/open-source-github-seo-launch/">Engineering Open-Source Repositories for GitHub Search, SEO &amp; AI GEO</a></li><li style="margin-bottom:6px;"><a href="/skills/python-uv-ruff-modern-stack/">Modern Python 3.12+ Engineering with `uv`, `ruff` &amp; Strict Typing</a></li><li style="margin-bottom:6px;"><a href="/skills/typescript-strict-architecture/">Strict TypeScript 5.7+ System Architecture</a></li><li style="margin-bottom:6px;"><a href="/skills/zero-dep-cli-tool-design/">Zero-Dependency, Sub-50ms Developer CLI Design</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- monorepo-turborepo-pnpm","rawSkill":"---\nname: \"monorepo-turborepo-pnpm\"\ndescription: \"Use when architecting or scaling TypeScript monorepos with pnpm workspaces and Turborepo. Enforces strict package.json exports boundaries, JIT vs compiled package patterns, env-safe turbo.json cache hashing, affected-only CI, and Changesets.\"\nversion: \"1.0.0\"\ncategory: \"10-architecture-dx-oss\"\ntags: [\"monorepo\", \"turborepo\", \"pnpm\", \"workspaces\", \"typescript\", \"changesets\"]\nglobs: [\"**/pnpm-workspace.yaml\", \"**/turbo.json\", \"**/package.json\"]\n---\n\n# Scalable TypeScript Monorepos with `pnpm` & Turborepo\n\n## When to Activate\nActivate this skill when designing, migrating, or debugging multi-package TypeScript monorepos (`apps/*`, `packages/*`, `tooling/*`) using `pnpm` workspaces and Turborepo v2+, fixing poisoned remote cache hits, eliminating cross-package relative import leaks, or automating package releases with Changesets.\n\n## Why Default LLM Output Fails\n1. **Cross-package relative imports bypass encapsulation:** Writing `import { Button } from '../../../packages/ui/src/Button'` compiles every file twice across app boundaries, breaks bundler tree-shaking, and bypasses package public APIs.\n2. **Legacy Turborepo v1 `\"pipeline\"` & missing `env` keys:** Emitting deprecated `\"pipeline\"` instead of Turborepo v2 `\"tasks\"`, or omitting `NEXT_PUBLIC_*` / `API_BASE_URL` from `turbo.json` `\"env\"`, causes staging build artifacts to replay from cache during production deploys!\n3. **Version skew across workspace packages:** Specifying `\"typescript\": \"^5.4.0\"` in one package and `\"^5.7.2\"` in another creates duplicate `node_modules` graphs instead of pinning shared versions once in `pnpm-workspace.yaml` `catalog:`.\n4. **Rebuilding unaffected apps on every PR:** Running `pnpm -r test build` unconditionally wastes 12 minutes in CI on a 1-line docs edit when `--filter=\"...[origin/main]\"` isolates affected graph dependents.\n\n## Production Patterns\n\n### 1. Centralized `pnpm-workspace.yaml` Catalog & Strict `package.json` `\"exports\"`\nCentralize shared toolchain versions via `pnpm` catalogs, reference internal packages via `\"workspace:*\"`, and expose strictly curated entrypoints through `package.json` `\"exports\"` (using JIT `.ts` exports for internal-only apps, or dual `types` + `import` dist outputs for published npm packages).\n\n```yaml\n# pnpm-workspace.yaml\npackages:\n  - \"apps/*\"\n  - \"packages/*\"\n  - \"tooling/*\"\n\ncatalog:\n  typescript: \"5.7.3\"\n  vitest: \"3.0.5\"\n  zod: \"3.24.2\"\n```\n\n```json\n{\n  \"name\": \"@acme/domain\",\n  \"version\": \"1.2.0\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"exports\": {\n    \".\": {\n      \"types\": \"./src/index.ts\",\n      \"default\": \"./src/index.ts\"\n    },\n    \"./billing\": {\n      \"types\": \"./src/billing/index.ts\",\n      \"default\": \"./src/billing/index.ts\"\n    }\n  },\n  \"dependencies\": {\n    \"@acme/tsconfig\": \"workspace:*\",\n    \"zod\": \"catalog:\"\n  },\n  \"devDependencies\": {\n    \"typescript\": \"catalog:\",\n    \"vitest\": \"catalog:\"\n  }\n}\n```\n\n### 2. Deterministic Turborepo v2 `turbo.json` Cache Graph & Affected-Only CI\nUse `\"tasks\"` (Turborepo v2+), exclude Next.js internal build cache (`!.next/cache/**`) from uploaded outputs, explicitly hash every inlined build-time environment variable under `\"env\"`, and scope CI runs to the Git diff graph.\n\n```json\n{\n  \"$schema\": \"https://turbo.build/schema.json\",\n  \"ui\": \"tui\",\n  \"globalDependencies\": [\".env\", \"tsconfig.base.json\"],\n  \"globalEnv\": [\"NODE_ENV\", \"CI\"],\n  \"tasks\": {\n    \"build\": {\n      \"dependsOn\": [\"^build\"],\n      \"inputs\": [\"$TURBO_DEFAULT$\", \".env.production*\"],\n      \"env\": [\"NEXT_PUBLIC_APP_URL\", \"NEXT_PUBLIC_POSTHOG_KEY\"],\n      \"passThroughEnv\": [\"STRIPE_SECRET_KEY\", \"DATABASE_URL\"],\n      \"outputs\": [\"dist/**\", \".next/**\", \"!.next/cache/**\"]\n    },\n    \"typecheck\": {\n      \"dependsOn\": [\"^build\"],\n      \"outputs\": []\n    },\n    \"lint\": {\n      \"dependsOn\": [\"^build\"],\n      \"outputs\": []\n    },\n    \"test\": {\n      \"dependsOn\": [\"^build\"],\n      \"inputs\": [\"$TURBO_DEFAULT$\", \"vitest.config.*\"],\n      \"outputs\": [\"coverage/**\"]\n    },\n    \"dev\": {\n      \"cache\": false,\n      \"persistent\": true\n    }\n  }\n}\n```\n\n```bash\n# CI: execute lint, typecheck, and test ONLY on packages affected since origin/main\npnpm install --frozen-lockfile\npnpm turbo run lint typecheck test --filter=\"...[origin/main]\"\n```\n\n## Hard Rules (NEVER)\n- **NEVER** import across workspace packages via relative filesystem paths (`../../packages/*`); always import via the workspace package name (`@acme/domain/billing`) governed by `\"exports\"`.\n- **NEVER** inline a build-time environment variable (`process.env.NEXT_PUBLIC_*`, `import.meta.env.VITE_*`) without listing it in `turbo.json` `\"env\"` or `\"globalEnv\"`, or remote caches will serve staging URLs to production.\n- **NEVER** list runtime-only secrets (`DATABASE_URL`, `STRIPE_SECRET_KEY`) inside `\"env\"` where they bust build caches unnecessarily — place runtime-only secrets in `\"passThroughEnv\"` (and never access them at static build time unless required).\n- **NEVER** cache `\"dev\"` or watch tasks (`\"cache\": false, \"persistent\": true` is mandatory) or include `.next/cache/**` inside Turborepo `\"outputs\"`.\n- **NEVER** publish workspace packages manually with raw `npm publish` when `\"workspace:*\"` specifiers exist; run `pnpm publish -r` or `changeset publish` so `pnpm` rewrites `\"workspace:*\"` to exact semver ranges.\n\n## Verification Gate\n1. Run `pnpm install --frozen-lockfile` and `pnpm list -r --depth -1` to verify clean workspace linking with zero phantom peer warnings.\n2. Execute `pnpm turbo run build typecheck --summarize` twice in a row and confirm the second run hits `FULL TURBO` (`100% cached`) in `< 500ms`.\n3. Grep `apps/` and `packages/` for `\\.\\./\\.\\./packages/` or `\\.\\./\\.\\./apps/` and verify `0` cross-boundary relative imports exist.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Use when architecting or scaling TypeScript monorepos with pnpm workspaces and Turborepo. Enforces strict package.json exports boundaries, JIT vs compiled package patterns, env-safe turbo.json cache hashing, affected-only CI, and Changesets.\"\nglobs: **/pnpm-workspace.yaml, **/turbo.json, **/package.json\nalwaysApply: false\n---\n\n# Scalable TypeScript Monorepos with `pnpm` & Turborepo\n\n## When to Activate\nActivate this skill when designing, migrating, or debugging multi-package TypeScript monorepos (`apps/*`, `packages/*`, `tooling/*`) using `pnpm` workspaces and Turborepo v2+, fixing poisoned remote cache hits, eliminating cross-package relative import leaks, or automating package releases with Changesets.\n\n## Why Default LLM Output Fails\n1. **Cross-package relative imports bypass encapsulation:** Writing `import { Button } from '../../../packages/ui/src/Button'` compiles every file twice across app boundaries, breaks bundler tree-shaking, and bypasses package public APIs.\n2. **Legacy Turborepo v1 `\"pipeline\"` & missing `env` keys:** Emitting deprecated `\"pipeline\"` instead of Turborepo v2 `\"tasks\"`, or omitting `NEXT_PUBLIC_*` / `API_BASE_URL` from `turbo.json` `\"env\"`, causes staging build artifacts to replay from cache during production deploys!\n3. **Version skew across workspace packages:** Specifying `\"typescript\": \"^5.4.0\"` in one package and `\"^5.7.2\"` in another creates duplicate `node_modules` graphs instead of pinning shared versions once in `pnpm-workspace.yaml` `catalog:`.\n4. **Rebuilding unaffected apps on every PR:** Running `pnpm -r test build` unconditionally wastes 12 minutes in CI on a 1-line docs edit when `--filter=\"...[origin/main]\"` isolates affected graph dependents.\n\n## Production Patterns\n\n### 1. Centralized `pnpm-workspace.yaml` Catalog & Strict `package.json` `\"exports\"`\nCentralize shared toolchain versions via `pnpm` catalogs, reference internal packages via `\"workspace:*\"`, and expose strictly curated entrypoints through `package.json` `\"exports\"` (using JIT `.ts` exports for internal-only apps, or dual `types` + `import` dist outputs for published npm packages).\n\n```yaml\n# pnpm-workspace.yaml\npackages:\n  - \"apps/*\"\n  - \"packages/*\"\n  - \"tooling/*\"\n\ncatalog:\n  typescript: \"5.7.3\"\n  vitest: \"3.0.5\"\n  zod: \"3.24.2\"\n```\n\n```json\n{\n  \"name\": \"@acme/domain\",\n  \"version\": \"1.2.0\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"exports\": {\n    \".\": {\n      \"types\": \"./src/index.ts\",\n      \"default\": \"./src/index.ts\"\n    },\n    \"./billing\": {\n      \"types\": \"./src/billing/index.ts\",\n      \"default\": \"./src/billing/index.ts\"\n    }\n  },\n  \"dependencies\": {\n    \"@acme/tsconfig\": \"workspace:*\",\n    \"zod\": \"catalog:\"\n  },\n  \"devDependencies\": {\n    \"typescript\": \"catalog:\",\n    \"vitest\": \"catalog:\"\n  }\n}\n```\n\n### 2. Deterministic Turborepo v2 `turbo.json` Cache Graph & Affected-Only CI\nUse `\"tasks\"` (Turborepo v2+), exclude Next.js internal build cache (`!.next/cache/**`) from uploaded outputs, explicitly hash every inlined build-time environment variable under `\"env\"`, and scope CI runs to the Git diff graph.\n\n```json\n{\n  \"$schema\": \"https://turbo.build/schema.json\",\n  \"ui\": \"tui\",\n  \"globalDependencies\": [\".env\", \"tsconfig.base.json\"],\n  \"globalEnv\": [\"NODE_ENV\", \"CI\"],\n  \"tasks\": {\n    \"build\": {\n      \"dependsOn\": [\"^build\"],\n      \"inputs\": [\"$TURBO_DEFAULT$\", \".env.production*\"],\n      \"env\": [\"NEXT_PUBLIC_APP_URL\", \"NEXT_PUBLIC_POSTHOG_KEY\"],\n      \"passThroughEnv\": [\"STRIPE_SECRET_KEY\", \"DATABASE_URL\"],\n      \"outputs\": [\"dist/**\", \".next/**\", \"!.next/cache/**\"]\n    },\n    \"typecheck\": {\n      \"dependsOn\": [\"^build\"],\n      \"outputs\": []\n    },\n    \"lint\": {\n      \"dependsOn\": [\"^build\"],\n      \"outputs\": []\n    },\n    \"test\": {\n      \"dependsOn\": [\"^build\"],\n      \"inputs\": [\"$TURBO_DEFAULT$\", \"vitest.config.*\"],\n      \"outputs\": [\"coverage/**\"]\n    },\n    \"dev\": {\n      \"cache\": false,\n      \"persistent\": true\n    }\n  }\n}\n```\n\n```bash\n# CI: execute lint, typecheck, and test ONLY on packages affected since origin/main\npnpm install --frozen-lockfile\npnpm turbo run lint typecheck test --filter=\"...[origin/main]\"\n```\n\n## Hard Rules (NEVER)\n- **NEVER** import across workspace packages via relative filesystem paths (`../../packages/*`); always import via the workspace package name (`@acme/domain/billing`) governed by `\"exports\"`.\n- **NEVER** inline a build-time environment variable (`process.env.NEXT_PUBLIC_*`, `import.meta.env.VITE_*`) without listing it in `turbo.json` `\"env\"` or `\"globalEnv\"`, or remote caches will serve staging URLs to production.\n- **NEVER** list runtime-only secrets (`DATABASE_URL`, `STRIPE_SECRET_KEY`) inside `\"env\"` where they bust build caches unnecessarily — place runtime-only secrets in `\"passThroughEnv\"` (and never access them at static build time unless required).\n- **NEVER** cache `\"dev\"` or watch tasks (`\"cache\": false, \"persistent\": true` is mandatory) or include `.next/cache/**` inside Turborepo `\"outputs\"`.\n- **NEVER** publish workspace packages manually with raw `npm publish` when `\"workspace:*\"` specifiers exist; run `pnpm publish -r` or `changeset publish` so `pnpm` rewrites `\"workspace:*\"` to exact semver ranges.\n\n## Verification Gate\n1. Run `pnpm install --frozen-lockfile` and `pnpm list -r --depth -1` to verify clean workspace linking with zero phantom peer warnings.\n2. Execute `pnpm turbo run build typecheck --summarize` twice in a row and confirm the second run hits `FULL TURBO` (`100% cached`) in `< 500ms`.\n3. Grep `apps/` and `packages/` for `\\.\\./\\.\\./packages/` or `\\.\\./\\.\\./apps/` and verify `0` cross-boundary relative imports exist.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

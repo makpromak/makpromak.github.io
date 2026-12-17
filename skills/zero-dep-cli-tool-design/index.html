@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zero-Dependency, Sub-50ms Developer CLI Design — Claude Code, Cursor &amp; Codex Skill (zero-dep-cli-tool-design) | Makary Pro</title>
+  <meta name="description" content="Use when building fast (&lt;50ms cold start) Node.js 20+ developer CLI tools. Enforces zero runtime dependencies, native util.parseArgs, NO_COLOR/TTY discipline, stdout-only JSON/SARIF payloads, stderr logging, and semantic POSIX exit codes.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/zero-dep-cli-tool-design/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/zero-dep-cli-tool-design/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Zero-Dependency, Sub-50ms Developer CLI Design — Production AI Agent Skill">
+  <meta property="og:description" content="Use when building fast (&lt;50ms cold start) Node.js 20+ developer CLI tools. Enforces zero runtime dependencies, native util.parseArgs, NO_COLOR/TTY discipline, stdout-only JSON/SARIF payloads, stderr logging, and semantic POSIX exit codes.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/zero-dep-cli-tool-design/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/zero-dep-cli-tool-design/#skill","name":"Zero-Dependency, Sub-50ms Developer CLI Design (zero-dep-cli-tool-design)","description":"Use when building fast (<50ms cold start) Node.js 20+ developer CLI tools. Enforces zero runtime dependencies, native util.parseArgs, NO_COLOR/TTY discipline, stdout-only JSON/SARIF payloads, stderr logging, and semantic POSIX exit codes.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/zero-dep-cli-tool-design/","license":"https://opensource.org/licenses/MIT","keywords":"cli, nodejs, developer-experience, zero-dependency, sarif, posix","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"Strict TypeScript, Python uv, CLIs, Monorepos & OSS SEO","item":"https://makpromak.github.io/?cat=10-architecture-dx-oss"},{"@type":"ListItem","position":3,"name":"Zero-Dependency, Sub-50ms Developer CLI Design","item":"https://makpromak.github.io/skills/zero-dep-cli-tool-design/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">10-architecture-dx-oss · v1.0.0 · ~2027 tokens</div>
+      <h1 id="zero-dependency-sub-50ms-developer-cli-design">Zero-Dependency, Sub-50ms Developer CLI Design</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<p>Activate this skill when building <code>npx</code>-runnable developer CLIs, code scanners, generators, linters, or DevOps command-line tools in Node.js 20+ where instant cold start (<code>&lt; 50ms</code>), zero supply-chain bloat, clean Unix pipe composability (<code>| jq</code>), and GitHub Actions SARIF integration matter.</p>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ol>
+<li><strong>Bloated dependency trees destroy <code>npx</code> cold start:</strong> Pulling in <code>commander</code> / <code>yargs</code>, <code>chalk</code>, <code>ora</code>, <code>inquirer</code>, and <code>axios</code> drags 60+ transitive npm packages into a 200-line CLI, adding 2–5 seconds to <code>npx</code> downloads and continuous Dependabot noise when Node.js 20+ ships <code>util.parseArgs</code>, <code>util.styleText</code>, and <code>fetch</code> natively.</li>
+<li><strong>Polluting <code>stdout</code> breaks <code>| jq</code> pipes:</strong> Printing banners, spinners, or <code>&quot;Scanning 42 files...&quot;</code> via <code>console.log()</code> corrupts <code>my-cli check --json | jq .</code>, forcing brittle sed/grep workarounds in CI.</li>
+<li><strong>ANSI escape garbage in logs &amp; <code>NO_COLOR</code> violations:</strong> Hardcoding <code>\x1b[32m</code> emits unreadable escape sequences in GitHub Actions logs, file redirects (<code>&gt; report.txt</code>), and <code>NO_COLOR=1</code> terminals.</li>
+<li><strong>Opaque errors &amp; wrong exit codes:</strong> Exiting <code>0</code> on failure or printing <code>&quot;Error: Invalid config&quot;</code> without telling the developer <strong>Where</strong>, <strong>Why</strong>, and <strong>How to Fix</strong>, or hanging forever on interactive prompts inside CI (<code>CI=true</code>).</li>
+</ol>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-native-node-util-parseargs-no-color-safe-styling-strict-stream-separation">1. Native <code>node:util</code> <code>parseArgs</code>, <code>NO_COLOR</code>-Safe Styling &amp; Strict Stream Separation</h3>
+<p>Keep <code>dependencies: {}</code> empty in <code>package.json</code>. Route all human diagnostics/progress to <code>process.stderr</code>, keep <code>process.stdout</code> strictly for machine-parseable output, and honor <code>NO_COLOR</code>, <code>--no-color</code>, <code>TERM=dumb</code>, and <code>stream.isTTY</code>.</p>
+<div class="code-card"><div class="code-head"><span>mjs</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-mjs">#!/usr/bin/env node
+import { parseArgs } from 'node:util';
+import fs from 'node:fs';
+
+export const EXIT = Object.freeze({ OK: 0, FINDINGS: 1, USAGE: 2 });
+
+export function createStyler(stream, forceNoColor = false) {
+  const enabled =
+    !forceNoColor &amp;&amp;
+    process.env.NO_COLOR === undefined &amp;&amp;
+    process.env.TERM !== 'dumb' &amp;&amp;
+    Boolean(stream?.isTTY);
+
+  const wrap = (open, close) =&gt; (text) =&gt; (enabled ? `\x1b[${open}m${text}\x1b[${close}m` : String(text));
+  return {
+    bold: wrap(1, 22),
+    red: wrap(31, 39),
+    green: wrap(32, 39),
+    dim: wrap(2, 22),
+  };
+}
+
+export function printActionableError(styler, { where, why, fix }) {
+  process.stderr.write(
+    [
+      `${styler.red(styler.bold('error:'))} ${why}`,
+      `  ${styler.dim('where:')} ${where}`,
+      `  ${styler.dim('fix:')}   ${fix}`,
+      '',
+    ].join('\n'),
+  );
+}
+
+export function runCli(argv = process.argv.slice(2)) {
+  let parsed;
+  try {
+    parsed = parseArgs({
+      args: argv,
+      allowPositionals: true,
+      strict: true,
+      options: {
+        json: { type: 'boolean', default: false },
+        sarif: { type: 'boolean', default: false },
+        'no-color': { type: 'boolean', default: false },
+        help: { type: 'boolean', short: 'h', default: false },
+        version: { type: 'boolean', short: 'v', default: false },
+      },
+    });
+  } catch (err) {
+    const s = createStyler(process.stderr);
+    printActionableError(s, {
+      where: `CLI arguments (${argv.join(' ')})`,
+      why: err instanceof Error ? err.message : String(err),
+      fix: 'Run `acme-lint --help` to view supported flags and subcommands.',
+    });
+    return EXIT.USAGE;
+  }
+
+  const { values, positionals } = parsed;
+  const errStyle = createStyler(process.stderr, values['no-color']);
+
+  if (values.version) {
+    process.stdout.write('1.0.0\n');
+    return EXIT.OK;
+  }
+  if (values.help || positionals.length === 0) {
+    process.stdout.write(
+      'Usage: acme-lint &lt;target-dir&gt; [--json] [--sarif] [--no-color]\n\nExit codes: 0 ok, 1 findings, 2 usage error\n',
+    );
+    return positionals.length === 0 &amp;&amp; !values.help ? EXIT.USAGE : EXIT.OK;
+  }
+
+  const target = positionals[0];
+  if (!fs.existsSync(target)) {
+    printActionableError(errStyle, {
+      where: target,
+      why: 'Target path does not exist on disk.',
+      fix: `Pass an existing directory or file, e.g. \`acme-lint ./src --json\`.`,
+    });
+    return EXIT.USAGE;
+  }
+
+  process.stderr.write(`${errStyle.dim(`Scanning ${target}...`)}\n`);
+  const findings = []; // populate domain findings here
+
+  if (values.sarif) {
+    process.stdout.write(`${JSON.stringify(toSarifReport('acme-lint', '1.0.0', findings), null, 2)}\n`);
+  } else if (values.json) {
+    process.stdout.write(`${JSON.stringify({ ok: findings.length === 0, count: findings.length, findings }, null, 2)}\n`);
+  } else {
+    process.stdout.write(`${ createStyler(process.stdout, values['no-color']).green('OK')} 0 issues in ${target}\n`);
+  }
+
+  return findings.length &gt; 0 ? EXIT.FINDINGS : EXIT.OK;
+}</code></pre></div>
+<h3 id="2-github-code-scanning-sarif-2-1-0-serializer">2. GitHub Code Scanning SARIF 2.1.0 Serializer</h3>
+<p>Emit standard SARIF 2.1.0 on <code>--sarif</code> so any zero-dep CLI plugs directly into <code>github/codeql-action/upload-sarif</code> for inline pull-request annotations.</p>
+<div class="code-card"><div class="code-head"><span>mjs</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-mjs">export function toSarifReport(toolName, version, findings) {
+  return {
+    $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
+    version: '2.1.0',
+    runs: [
+      {
+        tool: { driver: { name: toolName, version, rules: [] } },
+        results: findings.map((f) =&gt; ({
+          ruleId: f.ruleId,
+          level: f.severity === 'error' ? 'error' : 'warning',
+          message: { text: f.message },
+          locations: [
+            {
+              physicalLocation: {
+                artifactLocation: { uri: f.file },
+                region: { startLine: f.line || 1 },
+              },
+            },
+          ],
+        })),
+      },
+    ],
+  };
+}</code></pre></div>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ul>
+<li><strong>NEVER</strong> write progress logs, banners, warnings, or debug diagnostics to <code>process.stdout</code>; reserve <code>stdout</code> strictly for primary output so <code>--json | jq .</code> and <code>--sarif &gt; out.sarif</code> always parse cleanly.</li>
+<li><strong>NEVER</strong> emit ANSI color codes when <code>NO_COLOR</code> is set (even to an empty string check per spec, or any defined value), <code>--no-color</code> is passed, <code>TERM === 'dumb'</code>, or <code>!stream.isTTY</code>.</li>
+<li><strong>NEVER</strong> block on interactive <code>stdin</code> prompts when <code>!process.stdin.isTTY</code> or <code>process.env.CI</code> is truthy; fail fast with exit code <code>2</code> and the exact flag needed.</li>
+<li><strong>NEVER</strong> use <code>process.exit()</code> deep inside library helpers; return semantic exit codes (<code>0</code>, <code>1</code>, <code>2</code>) from <code>runCli()</code> and set <code>process.exitCode</code> at the top-level entrypoint so stdout buffers flush completely.</li>
+<li><strong>NEVER</strong> add runtime npm dependencies for argument parsing, terminal colors, recursive directory walking (<code>fs.readdirSync(dir, { recursive: true })</code>), or HTTP (<code>fetch</code>).</li>
+</ul>
+<h2 id="verification-gate">Verification Gate</h2>
+<ol>
+<li>Verify <code>&quot;dependencies&quot;</code> in <code>package.json</code> is absent or <code>{}</code> and cold-start <code>time node bin/cli.mjs --version</code> finishes in <code>&lt; 50ms</code>.</li>
+<li>Run <code>NO_COLOR=1 node bin/cli.mjs ./src | cat</code> and confirm zero <code>\x1b[</code> bytes exist in output.</li>
+<li>Run <code>node bin/cli.mjs ./src --json | node -e 'JSON.parse(fs.readFileSync(0, &quot;utf8&quot;))'</code> and confirm valid JSON on <code>stdout</code> plus exit code <code>2</code> on unknown flags (<code>--bogus</code>).</li>
+</ol>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/zero-dep-cli-tool-design/SKILL.md">/skills/zero-dep-cli-tool-design/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/10-architecture-dx-oss/zero-dep-cli-tool-design/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">cli</span><span class="tag">nodejs</span><span class="tag">developer-experience</span><span class="tag">zero-dependency</span><span class="tag">sarif</span><span class="tag">posix</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/bin/**/*</span><span class="tag">**/*.mjs</span><span class="tag">**/*.ts</span><span class="tag">**/package.json</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in DX &amp; Architecture</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/monorepo-turborepo-pnpm/">Scalable TypeScript Monorepos with `pnpm` &amp; Turborepo</a></li><li style="margin-bottom:6px;"><a href="/skills/open-source-github-seo-launch/">Engineering Open-Source Repositories for GitHub Search, SEO &amp; AI GEO</a></li><li style="margin-bottom:6px;"><a href="/skills/python-uv-ruff-modern-stack/">Modern Python 3.12+ Engineering with `uv`, `ruff` &amp; Strict Typing</a></li><li style="margin-bottom:6px;"><a href="/skills/typescript-strict-architecture/">Strict TypeScript 5.7+ System Architecture</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- zero-dep-cli-tool-design","rawSkill":"---\nname: \"zero-dep-cli-tool-design\"\ndescription: \"Use when building fast (<50ms cold start) Node.js 20+ developer CLI tools. Enforces zero runtime dependencies, native util.parseArgs, NO_COLOR/TTY discipline, stdout-only JSON/SARIF payloads, stderr logging, and semantic POSIX exit codes.\"\nversion: \"1.0.0\"\ncategory: \"10-architecture-dx-oss\"\ntags: [\"cli\", \"nodejs\", \"developer-experience\", \"zero-dependency\", \"sarif\", \"posix\"]\nglobs: [\"**/bin/**/*\", \"**/*.mjs\", \"**/*.ts\", \"**/package.json\"]\n---\n\n# Zero-Dependency, Sub-50ms Developer CLI Design\n\n## When to Activate\nActivate this skill when building `npx`-runnable developer CLIs, code scanners, generators, linters, or DevOps command-line tools in Node.js 20+ where instant cold start (`< 50ms`), zero supply-chain bloat, clean Unix pipe composability (`| jq`), and GitHub Actions SARIF integration matter.\n\n## Why Default LLM Output Fails\n1. **Bloated dependency trees destroy `npx` cold start:** Pulling in `commander` / `yargs`, `chalk`, `ora`, `inquirer`, and `axios` drags 60+ transitive npm packages into a 200-line CLI, adding 2–5 seconds to `npx` downloads and continuous Dependabot noise when Node.js 20+ ships `util.parseArgs`, `util.styleText`, and `fetch` natively.\n2. **Polluting `stdout` breaks `| jq` pipes:** Printing banners, spinners, or `\"Scanning 42 files...\"` via `console.log()` corrupts `my-cli check --json | jq .`, forcing brittle sed/grep workarounds in CI.\n3. **ANSI escape garbage in logs & `NO_COLOR` violations:** Hardcoding `\\x1b[32m` emits unreadable escape sequences in GitHub Actions logs, file redirects (`> report.txt`), and `NO_COLOR=1` terminals.\n4. **Opaque errors & wrong exit codes:** Exiting `0` on failure or printing `\"Error: Invalid config\"` without telling the developer **Where**, **Why**, and **How to Fix**, or hanging forever on interactive prompts inside CI (`CI=true`).\n\n## Production Patterns\n\n### 1. Native `node:util` `parseArgs`, `NO_COLOR`-Safe Styling & Strict Stream Separation\nKeep `dependencies: {}` empty in `package.json`. Route all human diagnostics/progress to `process.stderr`, keep `process.stdout` strictly for machine-parseable output, and honor `NO_COLOR`, `--no-color`, `TERM=dumb`, and `stream.isTTY`.\n\n```mjs\n#!/usr/bin/env node\nimport { parseArgs } from 'node:util';\nimport fs from 'node:fs';\n\nexport const EXIT = Object.freeze({ OK: 0, FINDINGS: 1, USAGE: 2 });\n\nexport function createStyler(stream, forceNoColor = false) {\n  const enabled =\n    !forceNoColor &&\n    process.env.NO_COLOR === undefined &&\n    process.env.TERM !== 'dumb' &&\n    Boolean(stream?.isTTY);\n\n  const wrap = (open, close) => (text) => (enabled ? `\\x1b[${open}m${text}\\x1b[${close}m` : String(text));\n  return {\n    bold: wrap(1, 22),\n    red: wrap(31, 39),\n    green: wrap(32, 39),\n    dim: wrap(2, 22),\n  };\n}\n\nexport function printActionableError(styler, { where, why, fix }) {\n  process.stderr.write(\n    [\n      `${styler.red(styler.bold('error:'))} ${why}`,\n      `  ${styler.dim('where:')} ${where}`,\n      `  ${styler.dim('fix:')}   ${fix}`,\n      '',\n    ].join('\\n'),\n  );\n}\n\nexport function runCli(argv = process.argv.slice(2)) {\n  let parsed;\n  try {\n    parsed = parseArgs({\n      args: argv,\n      allowPositionals: true,\n      strict: true,\n      options: {\n        json: { type: 'boolean', default: false },\n        sarif: { type: 'boolean', default: false },\n        'no-color': { type: 'boolean', default: false },\n        help: { type: 'boolean', short: 'h', default: false },\n        version: { type: 'boolean', short: 'v', default: false },\n      },\n    });\n  } catch (err) {\n    const s = createStyler(process.stderr);\n    printActionableError(s, {\n      where: `CLI arguments (${argv.join(' ')})`,\n      why: err instanceof Error ? err.message : String(err),\n      fix: 'Run `acme-lint --help` to view supported flags and subcommands.',\n    });\n    return EXIT.USAGE;\n  }\n\n  const { values, positionals } = parsed;\n  const errStyle = createStyler(process.stderr, values['no-color']);\n\n  if (values.version) {\n    process.stdout.write('1.0.0\\n');\n    return EXIT.OK;\n  }\n  if (values.help || positionals.length === 0) {\n    process.stdout.write(\n      'Usage: acme-lint <target-dir> [--json] [--sarif] [--no-color]\\n\\nExit codes: 0 ok, 1 findings, 2 usage error\\n',\n    );\n    return positionals.length === 0 && !values.help ? EXIT.USAGE : EXIT.OK;\n  }\n\n  const target = positionals[0];\n  if (!fs.existsSync(target)) {\n    printActionableError(errStyle, {\n      where: target,\n      why: 'Target path does not exist on disk.',\n      fix: `Pass an existing directory or file, e.g. \\`acme-lint ./src --json\\`.`,\n    });\n    return EXIT.USAGE;\n  }\n\n  process.stderr.write(`${errStyle.dim(`Scanning ${target}...`)}\\n`);\n  const findings = []; // populate domain findings here\n\n  if (values.sarif) {\n    process.stdout.write(`${JSON.stringify(toSarifReport('acme-lint', '1.0.0', findings), null, 2)}\\n`);\n  } else if (values.json) {\n    process.stdout.write(`${JSON.stringify({ ok: findings.length === 0, count: findings.length, findings }, null, 2)}\\n`);\n  } else {\n    process.stdout.write(`${ createStyler(process.stdout, values['no-color']).green('OK')} 0 issues in ${target}\\n`);\n  }\n\n  return findings.length > 0 ? EXIT.FINDINGS : EXIT.OK;\n}\n```\n\n### 2. GitHub Code Scanning SARIF 2.1.0 Serializer\nEmit standard SARIF 2.1.0 on `--sarif` so any zero-dep CLI plugs directly into `github/codeql-action/upload-sarif` for inline pull-request annotations.\n\n```mjs\nexport function toSarifReport(toolName, version, findings) {\n  return {\n    $schema: 'https://json.schemastore.org/sarif-2.1.0.json',\n    version: '2.1.0',\n    runs: [\n      {\n        tool: { driver: { name: toolName, version, rules: [] } },\n        results: findings.map((f) => ({\n          ruleId: f.ruleId,\n          level: f.severity === 'error' ? 'error' : 'warning',\n          message: { text: f.message },\n          locations: [\n            {\n              physicalLocation: {\n                artifactLocation: { uri: f.file },\n                region: { startLine: f.line || 1 },\n              },\n            },\n          ],\n        })),\n      },\n    ],\n  };\n}\n```\n\n## Hard Rules (NEVER)\n- **NEVER** write progress logs, banners, warnings, or debug diagnostics to `process.stdout`; reserve `stdout` strictly for primary output so `--json | jq .` and `--sarif > out.sarif` always parse cleanly.\n- **NEVER** emit ANSI color codes when `NO_COLOR` is set (even to an empty string check per spec, or any defined value), `--no-color` is passed, `TERM === 'dumb'`, or `!stream.isTTY`.\n- **NEVER** block on interactive `stdin` prompts when `!process.stdin.isTTY` or `process.env.CI` is truthy; fail fast with exit code `2` and the exact flag needed.\n- **NEVER** use `process.exit()` deep inside library helpers; return semantic exit codes (`0`, `1`, `2`) from `runCli()` and set `process.exitCode` at the top-level entrypoint so stdout buffers flush completely.\n- **NEVER** add runtime npm dependencies for argument parsing, terminal colors, recursive directory walking (`fs.readdirSync(dir, { recursive: true })`), or HTTP (`fetch`).\n\n## Verification Gate\n1. Verify `\"dependencies\"` in `package.json` is absent or `{}` and cold-start `time node bin/cli.mjs --version` finishes in `< 50ms`.\n2. Run `NO_COLOR=1 node bin/cli.mjs ./src | cat` and confirm zero `\\x1b[` bytes exist in output.\n3. Run `node bin/cli.mjs ./src --json | node -e 'JSON.parse(fs.readFileSync(0, \"utf8\"))'` and confirm valid JSON on `stdout` plus exit code `2` on unknown flags (`--bogus`).\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Use when building fast (<50ms cold start) Node.js 20+ developer CLI tools. Enforces zero runtime dependencies, native util.parseArgs, NO_COLOR/TTY discipline, stdout-only JSON/SARIF payloads, stderr logging, and semantic POSIX exit codes.\"\nglobs: **/bin/**/*, **/*.mjs, **/*.ts, **/package.json\nalwaysApply: false\n---\n\n# Zero-Dependency, Sub-50ms Developer CLI Design\n\n## When to Activate\nActivate this skill when building `npx`-runnable developer CLIs, code scanners, generators, linters, or DevOps command-line tools in Node.js 20+ where instant cold start (`< 50ms`), zero supply-chain bloat, clean Unix pipe composability (`| jq`), and GitHub Actions SARIF integration matter.\n\n## Why Default LLM Output Fails\n1. **Bloated dependency trees destroy `npx` cold start:** Pulling in `commander` / `yargs`, `chalk`, `ora`, `inquirer`, and `axios` drags 60+ transitive npm packages into a 200-line CLI, adding 2–5 seconds to `npx` downloads and continuous Dependabot noise when Node.js 20+ ships `util.parseArgs`, `util.styleText`, and `fetch` natively.\n2. **Polluting `stdout` breaks `| jq` pipes:** Printing banners, spinners, or `\"Scanning 42 files...\"` via `console.log()` corrupts `my-cli check --json | jq .`, forcing brittle sed/grep workarounds in CI.\n3. **ANSI escape garbage in logs & `NO_COLOR` violations:** Hardcoding `\\x1b[32m` emits unreadable escape sequences in GitHub Actions logs, file redirects (`> report.txt`), and `NO_COLOR=1` terminals.\n4. **Opaque errors & wrong exit codes:** Exiting `0` on failure or printing `\"Error: Invalid config\"` without telling the developer **Where**, **Why**, and **How to Fix**, or hanging forever on interactive prompts inside CI (`CI=true`).\n\n## Production Patterns\n\n### 1. Native `node:util` `parseArgs`, `NO_COLOR`-Safe Styling & Strict Stream Separation\nKeep `dependencies: {}` empty in `package.json`. Route all human diagnostics/progress to `process.stderr`, keep `process.stdout` strictly for machine-parseable output, and honor `NO_COLOR`, `--no-color`, `TERM=dumb`, and `stream.isTTY`.\n\n```mjs\n#!/usr/bin/env node\nimport { parseArgs } from 'node:util';\nimport fs from 'node:fs';\n\nexport const EXIT = Object.freeze({ OK: 0, FINDINGS: 1, USAGE: 2 });\n\nexport function createStyler(stream, forceNoColor = false) {\n  const enabled =\n    !forceNoColor &&\n    process.env.NO_COLOR === undefined &&\n    process.env.TERM !== 'dumb' &&\n    Boolean(stream?.isTTY);\n\n  const wrap = (open, close) => (text) => (enabled ? `\\x1b[${open}m${text}\\x1b[${close}m` : String(text));\n  return {\n    bold: wrap(1, 22),\n    red: wrap(31, 39),\n    green: wrap(32, 39),\n    dim: wrap(2, 22),\n  };\n}\n\nexport function printActionableError(styler, { where, why, fix }) {\n  process.stderr.write(\n    [\n      `${styler.red(styler.bold('error:'))} ${why}`,\n      `  ${styler.dim('where:')} ${where}`,\n      `  ${styler.dim('fix:')}   ${fix}`,\n      '',\n    ].join('\\n'),\n  );\n}\n\nexport function runCli(argv = process.argv.slice(2)) {\n  let parsed;\n  try {\n    parsed = parseArgs({\n      args: argv,\n      allowPositionals: true,\n      strict: true,\n      options: {\n        json: { type: 'boolean', default: false },\n        sarif: { type: 'boolean', default: false },\n        'no-color': { type: 'boolean', default: false },\n        help: { type: 'boolean', short: 'h', default: false },\n        version: { type: 'boolean', short: 'v', default: false },\n      },\n    });\n  } catch (err) {\n    const s = createStyler(process.stderr);\n    printActionableError(s, {\n      where: `CLI arguments (${argv.join(' ')})`,\n      why: err instanceof Error ? err.message : String(err),\n      fix: 'Run `acme-lint --help` to view supported flags and subcommands.',\n    });\n    return EXIT.USAGE;\n  }\n\n  const { values, positionals } = parsed;\n  const errStyle = createStyler(process.stderr, values['no-color']);\n\n  if (values.version) {\n    process.stdout.write('1.0.0\\n');\n    return EXIT.OK;\n  }\n  if (values.help || positionals.length === 0) {\n    process.stdout.write(\n      'Usage: acme-lint <target-dir> [--json] [--sarif] [--no-color]\\n\\nExit codes: 0 ok, 1 findings, 2 usage error\\n',\n    );\n    return positionals.length === 0 && !values.help ? EXIT.USAGE : EXIT.OK;\n  }\n\n  const target = positionals[0];\n  if (!fs.existsSync(target)) {\n    printActionableError(errStyle, {\n      where: target,\n      why: 'Target path does not exist on disk.',\n      fix: `Pass an existing directory or file, e.g. \\`acme-lint ./src --json\\`.`,\n    });\n    return EXIT.USAGE;\n  }\n\n  process.stderr.write(`${errStyle.dim(`Scanning ${target}...`)}\\n`);\n  const findings = []; // populate domain findings here\n\n  if (values.sarif) {\n    process.stdout.write(`${JSON.stringify(toSarifReport('acme-lint', '1.0.0', findings), null, 2)}\\n`);\n  } else if (values.json) {\n    process.stdout.write(`${JSON.stringify({ ok: findings.length === 0, count: findings.length, findings }, null, 2)}\\n`);\n  } else {\n    process.stdout.write(`${ createStyler(process.stdout, values['no-color']).green('OK')} 0 issues in ${target}\\n`);\n  }\n\n  return findings.length > 0 ? EXIT.FINDINGS : EXIT.OK;\n}\n```\n\n### 2. GitHub Code Scanning SARIF 2.1.0 Serializer\nEmit standard SARIF 2.1.0 on `--sarif` so any zero-dep CLI plugs directly into `github/codeql-action/upload-sarif` for inline pull-request annotations.\n\n```mjs\nexport function toSarifReport(toolName, version, findings) {\n  return {\n    $schema: 'https://json.schemastore.org/sarif-2.1.0.json',\n    version: '2.1.0',\n    runs: [\n      {\n        tool: { driver: { name: toolName, version, rules: [] } },\n        results: findings.map((f) => ({\n          ruleId: f.ruleId,\n          level: f.severity === 'error' ? 'error' : 'warning',\n          message: { text: f.message },\n          locations: [\n            {\n              physicalLocation: {\n                artifactLocation: { uri: f.file },\n                region: { startLine: f.line || 1 },\n              },\n            },\n          ],\n        })),\n      },\n    ],\n  };\n}\n```\n\n## Hard Rules (NEVER)\n- **NEVER** write progress logs, banners, warnings, or debug diagnostics to `process.stdout`; reserve `stdout` strictly for primary output so `--json | jq .` and `--sarif > out.sarif` always parse cleanly.\n- **NEVER** emit ANSI color codes when `NO_COLOR` is set (even to an empty string check per spec, or any defined value), `--no-color` is passed, `TERM === 'dumb'`, or `!stream.isTTY`.\n- **NEVER** block on interactive `stdin` prompts when `!process.stdin.isTTY` or `process.env.CI` is truthy; fail fast with exit code `2` and the exact flag needed.\n- **NEVER** use `process.exit()` deep inside library helpers; return semantic exit codes (`0`, `1`, `2`) from `runCli()` and set `process.exitCode` at the top-level entrypoint so stdout buffers flush completely.\n- **NEVER** add runtime npm dependencies for argument parsing, terminal colors, recursive directory walking (`fs.readdirSync(dir, { recursive: true })`), or HTTP (`fetch`).\n\n## Verification Gate\n1. Verify `\"dependencies\"` in `package.json` is absent or `{}` and cold-start `time node bin/cli.mjs --version` finishes in `< 50ms`.\n2. Run `NO_COLOR=1 node bin/cli.mjs ./src | cat` and confirm zero `\\x1b[` bytes exist in output.\n3. Run `node bin/cli.mjs ./src --json | node -e 'JSON.parse(fs.readFileSync(0, \"utf8\"))'` and confirm valid JSON on `stdout` plus exit code `2` on unknown flags (`--bogus`).\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

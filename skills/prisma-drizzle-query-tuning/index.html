@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prisma &amp; Drizzle ORM Query Tuning &amp; Connection Pooling — Claude Code, Cursor &amp; Codex Skill (prisma-drizzle-query-tuning) | Makary Pro</title>
+  <meta name="description" content="Eliminate N+1 loops, wide SELECT * hydration, slow OFFSET pagination, transaction lock contention, and serverless pool exhaustion in Prisma and Drizzle ORM. Use when writing TypeScript database queries or scaling pooled Postgres.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/prisma-drizzle-query-tuning/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/prisma-drizzle-query-tuning/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Prisma &amp; Drizzle ORM Query Tuning &amp; Connection Pooling — Production AI Agent Skill">
+  <meta property="og:description" content="Eliminate N+1 loops, wide SELECT * hydration, slow OFFSET pagination, transaction lock contention, and serverless pool exhaustion in Prisma and Drizzle ORM. Use when writing TypeScript database queries or scaling pooled Postgres.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/prisma-drizzle-query-tuning/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/prisma-drizzle-query-tuning/#skill","name":"Prisma & Drizzle ORM Query Tuning & Connection Pooling (prisma-drizzle-query-tuning)","description":"Eliminate N+1 loops, wide SELECT * hydration, slow OFFSET pagination, transaction lock contention, and serverless pool exhaustion in Prisma and Drizzle ORM. Use when writing TypeScript database queries or scaling pooled Postgres.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/prisma-drizzle-query-tuning/","license":"https://opensource.org/licenses/MIT","keywords":"prisma, drizzle-orm, typescript, postgresql, query-optimization, pgbouncer, pagination","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"Postgres, Supabase RLS, FastAPI, ORMs & Queues","item":"https://makpromak.github.io/?cat=05-backend-api-data"},{"@type":"ListItem","position":3,"name":"Prisma & Drizzle ORM Query Tuning & Connection Pooling","item":"https://makpromak.github.io/skills/prisma-drizzle-query-tuning/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">05-backend-api-data · v1.0.0 · ~1944 tokens</div>
+      <h1 id="prisma-drizzle-orm-query-tuning-connection-pooling">Prisma &amp; Drizzle ORM Query Tuning &amp; Connection Pooling</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<ul>
+<li>Writing or reviewing Prisma Client or Drizzle ORM queries, joins, aggregations, and batch mutations.</li>
+<li>Fixing high database latency, <code>N+1</code> query waterfalls, oversized memory allocations, or <code>OFFSET</code> pagination slowdowns.</li>
+<li>Designing multi-step transactional writes (<code>prisma.$transaction</code>, <code>db.transaction</code>) that interact with external APIs.</li>
+<li>Deploying TypeScript backends or serverless functions (Vercel, AWS Lambda, Cloudflare Hyperdrive) behind PgBouncer or Supavisor.</li>
+</ul>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ul>
+<li><strong><code>N+1</code> queries inside <code>.map()</code> / <code>for...of</code> loops:</strong> LLMs routinely fetch a parent array and then execute <code>await db.query...</code> per element, turning 1 list endpoint into 101 sequential network round-trips.</li>
+<li>*<em>Implicit <code>SELECT </em></code> hydration:** Calling <code>prisma.user.findMany({ include: { posts: true } })</code> or <code>db.select().from(posts)</code> pulls every wide <code>text</code>/<code>jsonb</code> column over the wire when the UI only renders three fields.</li>
+<li><strong>External HTTP calls inside interactive transactions:</strong> Placing <code>await stripe.paymentIntents.create(...)</code> or <code>await sendEmail(...)</code> inside <code>db.transaction(async (tx) =&gt; ...)</code> holds row locks and pins a pooled database connection for the entire duration of third-party network latency.</li>
+<li><strong>Prepared statement crashes in transaction pooling:</strong> Deploying default Prisma or <code>postgres-js</code> clients against PgBouncer/Supavisor transaction mode (<code>:6543</code>) without disabling named prepared statements triggers <code>prepared statement &quot;s0&quot; already exists</code> errors under concurrency.</li>
+</ul>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-drizzle-orm-explicit-column-projection-single-query-joins-keyset-pagination-pgbouncer-setup">1. Drizzle ORM: Explicit Column Projection, Single-Query Joins, Keyset Pagination &amp; PgBouncer Setup</h3>
+<p>Configure <code>postgres-js</code> with <code>prepare: false</code> for transaction-mode poolers, project only required columns, join related entities in one SQL round-trip, and paginate via composite <code>(createdAt, id)</code> keyset predicates.</p>
+<div class="code-card"><div class="code-head"><span>typescript</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-typescript">import postgres from &quot;postgres&quot;;
+import { and, desc, eq, lt, or } from &quot;drizzle-orm&quot;;
+import { drizzle } from &quot;drizzle-orm/postgres-js&quot;;
+import { authors, articles } from &quot;./schema&quot;;
+
+// Transaction-mode PgBouncer/Supavisor safe singleton (prepare: false is mandatory on :6543)
+const globalForDb = globalThis as unknown as { sqlClient?: ReturnType&lt;typeof postgres&gt; };
+const sqlClient =
+  globalForDb.sqlClient ??
+  postgres(process.env.DATABASE_URL!, {
+    prepare: false,
+    max: process.env.VERCEL ? 1 : 10,
+    idle_timeout: 20,
+    connect_timeout: 5,
+  });
+if (process.env.NODE_ENV !== &quot;production&quot;) globalForDb.sqlClient = sqlClient;
+
+export const db = drizzle(sqlClient);
+
+export async function listPublishedArticles(params: {
+  tenantId: string;
+  limit: number;
+  cursor?: { createdAt: Date; id: string };
+}) {
+  const pageSize = Math.min(Math.max(params.limit, 1), 100);
+  const cursorFilter = params.cursor
+    ? or(
+        lt(articles.createdAt, params.cursor.createdAt),
+        and(eq(articles.createdAt, params.cursor.createdAt), lt(articles.id, params.cursor.id))
+      )
+    : undefined;
+
+  // Single SQL query, explicit narrow column projection (zero SELECT * bloat), composite keyset seek
+  const rows = await db
+    .select({
+      id: articles.id,
+      title: articles.title,
+      slug: articles.slug,
+      createdAt: articles.createdAt,
+      authorName: authors.displayName,
+    })
+    .from(articles)
+    .innerJoin(authors, eq(articles.authorId, authors.id))
+    .where(and(eq(articles.tenantId, params.tenantId), eq(articles.status, &quot;published&quot;), cursorFilter))
+    .orderBy(desc(articles.createdAt), desc(articles.id))
+    .limit(pageSize + 1);
+
+  const hasMore = rows.length &gt; pageSize;
+  const items = rows.slice(0, pageSize);
+  const last = items.at(-1);
+  return {
+    items,
+    nextCursor: hasMore &amp;&amp; last ? { createdAt: last.createdAt, id: last.id } : null,
+  };
+}</code></pre></div>
+<h3 id="2-prisma-narrow-select-join-load-strategy-outbox-safe-short-transactions">2. Prisma: Narrow <code>select</code> + Join Load Strategy &amp; Outbox-Safe Short Transactions</h3>
+<p>Keep interactive <code>$transaction</code> blocks strictly under <code>2,000 ms</code>, perform zero external HTTP I/O inside <code>tx</code>, and persist an outbox row atomically so a worker dispatches third-party calls outside the DB lock window.</p>
+<div class="code-card"><div class="code-head"><span>typescript</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-typescript">import { PrismaClient } from &quot;@prisma/client&quot;;
+
+export async function captureOrderAndEnqueueReceipt(
+  prisma: PrismaClient,
+  input: { orderId: string; tenantId: string; paymentRef: string }
+) {
+  // Step 1: Any external network verification happens BEFORE opening the DB transaction
+  // Step 2: Atomic DB state mutation + transactional outbox insert with tight timeouts
+  return prisma.$transaction(
+    async (tx) =&gt; {
+      const updated = await tx.order.update({
+        where: { id: input.orderId, tenantId: input.tenantId, status: &quot;PENDING&quot; },
+        data: { status: &quot;PAID&quot;, paymentRef: input.paymentRef, paidAt: new Date() },
+        select: { id: true, customerId: true, totalCents: true, paidAt: true },
+      });
+
+      await tx.outboxEvent.create({
+        data: {
+          aggregateType: &quot;order&quot;,
+          aggregateId: updated.id,
+          eventType: &quot;order.paid&quot;,
+          payload: { orderId: updated.id, customerId: updated.customerId },
+        },
+        select: { id: true },
+      });
+
+      return updated;
+    },
+    { maxWait: 2000, timeout: 4000 }
+  );
+}</code></pre></div>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ol>
+<li><strong>NEVER</strong> execute <code>prisma.&lt;model&gt;.*</code> or <code>db.select()</code> inside a <code>for</code> / <code>while</code> / <code>.map()</code> loop; batch with <code>inArray</code> / <code>{ in: ids }</code> or a single relational <code>JOIN</code>.</li>
+<li><strong>NEVER</strong> omit explicit column selection (<code>select</code>) on list or high-QPS endpoints, especially on tables containing <code>jsonb</code>, <code>text</code>, or embedding vectors.</li>
+<li><strong>NEVER</strong> <code>await</code> external HTTP requests (Stripe, OpenAI, Resend, S3, webhooks) inside <code>prisma.$transaction</code> or <code>db.transaction</code>.</li>
+<li><strong>NEVER</strong> use <code>skip</code> / <code>OFFSET</code> pagination past page 5 (<code>&gt; 250</code> rows) on user-facing feeds; enforce indexed keyset cursor pagination.</li>
+<li><strong>NEVER</strong> connect serverless functions directly to raw Postgres port <code>5432</code> without a transaction pooler (<code>?pgbouncer=true</code> for Prisma + separate <code>directUrl</code> for <code>prisma migrate</code>, or <code>prepare: false</code> for Drizzle <code>postgres-js</code>).</li>
+</ol>
+<h2 id="verification-gate">Verification Gate</h2>
+<ul>
+<li>Enable query count assertions in integration tests: assert every list/detail API endpoint executes a constant <code>O(1)</code> number of SQL statements (<code>1</code> or <code>2</code>) regardless of whether the fixture contains <code>5</code> or <code>50</code> child records.</li>
+<li>Inspect generated SQL logs (<code>log: ['query']</code> in Prisma / <code>logger: true</code> in Drizzle) to verify zero <code>SELECT *</code> wildcards and zero <code>OFFSET</code> clauses on hot routes.</li>
+<li>Confirm <code>schema.prisma</code> specifies both <code>url = env(&quot;DATABASE_URL&quot;)</code> (pooled) and <code>directUrl = env(&quot;DIRECT_URL&quot;)</code> (direct for DDL) when running on pooled Postgres.</li>
+</ul>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/prisma-drizzle-query-tuning/SKILL.md">/skills/prisma-drizzle-query-tuning/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/05-backend-api-data/prisma-drizzle-query-tuning/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">prisma</span><span class="tag">drizzle-orm</span><span class="tag">typescript</span><span class="tag">postgresql</span><span class="tag">query-optimization</span><span class="tag">pgbouncer</span><span class="tag">pagination</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/schema.prisma</span><span class="tag">**/drizzle/**/*.ts</span><span class="tag">**/db/**/*.ts</span><span class="tag">**/repositories/**/*.ts</span><span class="tag">**/*.ts</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in Backend &amp; Data</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/fastapi-async-production/">Production FastAPI &amp; Pydantic v2 Async Architecture</a></li><li style="margin-bottom:6px;"><a href="/skills/postgres-schema-indexing/">PostgreSQL 16/17 Schema, Indexing &amp; Zero-Downtime Migrations</a></li><li style="margin-bottom:6px;"><a href="/skills/redis-bullmq-idempotent-workers/">Redis &amp; BullMQ Idempotent Background Workers</a></li><li style="margin-bottom:6px;"><a href="/skills/supabase-rls-auth-architect/">Supabase RLS Performance &amp; SSR Auth Architecture</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- prisma-drizzle-query-tuning","rawSkill":"---\nname: \"prisma-drizzle-query-tuning\"\ndescription: \"Eliminate N+1 loops, wide SELECT * hydration, slow OFFSET pagination, transaction lock contention, and serverless pool exhaustion in Prisma and Drizzle ORM. Use when writing TypeScript database queries or scaling pooled Postgres.\"\nversion: \"1.0.0\"\ncategory: \"05-backend-api-data\"\ntags: [\"prisma\", \"drizzle-orm\", \"typescript\", \"postgresql\", \"query-optimization\", \"pgbouncer\", \"pagination\"]\nglobs: [\"**/schema.prisma\", \"**/drizzle/**/*.ts\", \"**/db/**/*.ts\", \"**/repositories/**/*.ts\", \"**/*.ts\"]\n---\n\n# Prisma & Drizzle ORM Query Tuning & Connection Pooling\n\n## When to Activate\n- Writing or reviewing Prisma Client or Drizzle ORM queries, joins, aggregations, and batch mutations.\n- Fixing high database latency, `N+1` query waterfalls, oversized memory allocations, or `OFFSET` pagination slowdowns.\n- Designing multi-step transactional writes (`prisma.$transaction`, `db.transaction`) that interact with external APIs.\n- Deploying TypeScript backends or serverless functions (Vercel, AWS Lambda, Cloudflare Hyperdrive) behind PgBouncer or Supavisor.\n\n## Why Default LLM Output Fails\n- **`N+1` queries inside `.map()` / `for...of` loops:** LLMs routinely fetch a parent array and then execute `await db.query...` per element, turning 1 list endpoint into 101 sequential network round-trips.\n- **Implicit `SELECT *` hydration:** Calling `prisma.user.findMany({ include: { posts: true } })` or `db.select().from(posts)` pulls every wide `text`/`jsonb` column over the wire when the UI only renders three fields.\n- **External HTTP calls inside interactive transactions:** Placing `await stripe.paymentIntents.create(...)` or `await sendEmail(...)` inside `db.transaction(async (tx) => ...)` holds row locks and pins a pooled database connection for the entire duration of third-party network latency.\n- **Prepared statement crashes in transaction pooling:** Deploying default Prisma or `postgres-js` clients against PgBouncer/Supavisor transaction mode (`:6543`) without disabling named prepared statements triggers `prepared statement \"s0\" already exists` errors under concurrency.\n\n## Production Patterns\n\n### 1. Drizzle ORM: Explicit Column Projection, Single-Query Joins, Keyset Pagination & PgBouncer Setup\nConfigure `postgres-js` with `prepare: false` for transaction-mode poolers, project only required columns, join related entities in one SQL round-trip, and paginate via composite `(createdAt, id)` keyset predicates.\n\n```typescript\nimport postgres from \"postgres\";\nimport { and, desc, eq, lt, or } from \"drizzle-orm\";\nimport { drizzle } from \"drizzle-orm/postgres-js\";\nimport { authors, articles } from \"./schema\";\n\n// Transaction-mode PgBouncer/Supavisor safe singleton (prepare: false is mandatory on :6543)\nconst globalForDb = globalThis as unknown as { sqlClient?: ReturnType<typeof postgres> };\nconst sqlClient =\n  globalForDb.sqlClient ??\n  postgres(process.env.DATABASE_URL!, {\n    prepare: false,\n    max: process.env.VERCEL ? 1 : 10,\n    idle_timeout: 20,\n    connect_timeout: 5,\n  });\nif (process.env.NODE_ENV !== \"production\") globalForDb.sqlClient = sqlClient;\n\nexport const db = drizzle(sqlClient);\n\nexport async function listPublishedArticles(params: {\n  tenantId: string;\n  limit: number;\n  cursor?: { createdAt: Date; id: string };\n}) {\n  const pageSize = Math.min(Math.max(params.limit, 1), 100);\n  const cursorFilter = params.cursor\n    ? or(\n        lt(articles.createdAt, params.cursor.createdAt),\n        and(eq(articles.createdAt, params.cursor.createdAt), lt(articles.id, params.cursor.id))\n      )\n    : undefined;\n\n  // Single SQL query, explicit narrow column projection (zero SELECT * bloat), composite keyset seek\n  const rows = await db\n    .select({\n      id: articles.id,\n      title: articles.title,\n      slug: articles.slug,\n      createdAt: articles.createdAt,\n      authorName: authors.displayName,\n    })\n    .from(articles)\n    .innerJoin(authors, eq(articles.authorId, authors.id))\n    .where(and(eq(articles.tenantId, params.tenantId), eq(articles.status, \"published\"), cursorFilter))\n    .orderBy(desc(articles.createdAt), desc(articles.id))\n    .limit(pageSize + 1);\n\n  const hasMore = rows.length > pageSize;\n  const items = rows.slice(0, pageSize);\n  const last = items.at(-1);\n  return {\n    items,\n    nextCursor: hasMore && last ? { createdAt: last.createdAt, id: last.id } : null,\n  };\n}\n```\n\n### 2. Prisma: Narrow `select` + Join Load Strategy & Outbox-Safe Short Transactions\nKeep interactive `$transaction` blocks strictly under `2,000 ms`, perform zero external HTTP I/O inside `tx`, and persist an outbox row atomically so a worker dispatches third-party calls outside the DB lock window.\n\n```typescript\nimport { PrismaClient } from \"@prisma/client\";\n\nexport async function captureOrderAndEnqueueReceipt(\n  prisma: PrismaClient,\n  input: { orderId: string; tenantId: string; paymentRef: string }\n) {\n  // Step 1: Any external network verification happens BEFORE opening the DB transaction\n  // Step 2: Atomic DB state mutation + transactional outbox insert with tight timeouts\n  return prisma.$transaction(\n    async (tx) => {\n      const updated = await tx.order.update({\n        where: { id: input.orderId, tenantId: input.tenantId, status: \"PENDING\" },\n        data: { status: \"PAID\", paymentRef: input.paymentRef, paidAt: new Date() },\n        select: { id: true, customerId: true, totalCents: true, paidAt: true },\n      });\n\n      await tx.outboxEvent.create({\n        data: {\n          aggregateType: \"order\",\n          aggregateId: updated.id,\n          eventType: \"order.paid\",\n          payload: { orderId: updated.id, customerId: updated.customerId },\n        },\n        select: { id: true },\n      });\n\n      return updated;\n    },\n    { maxWait: 2000, timeout: 4000 }\n  );\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER** execute `prisma.<model>.*` or `db.select()` inside a `for` / `while` / `.map()` loop; batch with `inArray` / `{ in: ids }` or a single relational `JOIN`.\n2. **NEVER** omit explicit column selection (`select`) on list or high-QPS endpoints, especially on tables containing `jsonb`, `text`, or embedding vectors.\n3. **NEVER** `await` external HTTP requests (Stripe, OpenAI, Resend, S3, webhooks) inside `prisma.$transaction` or `db.transaction`.\n4. **NEVER** use `skip` / `OFFSET` pagination past page 5 (`> 250` rows) on user-facing feeds; enforce indexed keyset cursor pagination.\n5. **NEVER** connect serverless functions directly to raw Postgres port `5432` without a transaction pooler (`?pgbouncer=true` for Prisma + separate `directUrl` for `prisma migrate`, or `prepare: false` for Drizzle `postgres-js`).\n\n## Verification Gate\n- Enable query count assertions in integration tests: assert every list/detail API endpoint executes a constant `O(1)` number of SQL statements (`1` or `2`) regardless of whether the fixture contains `5` or `50` child records.\n- Inspect generated SQL logs (`log: ['query']` in Prisma / `logger: true` in Drizzle) to verify zero `SELECT *` wildcards and zero `OFFSET` clauses on hot routes.\n- Confirm `schema.prisma` specifies both `url = env(\"DATABASE_URL\")` (pooled) and `directUrl = env(\"DIRECT_URL\")` (direct for DDL) when running on pooled Postgres.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Eliminate N+1 loops, wide SELECT * hydration, slow OFFSET pagination, transaction lock contention, and serverless pool exhaustion in Prisma and Drizzle ORM. Use when writing TypeScript database queries or scaling pooled Postgres.\"\nglobs: **/schema.prisma, **/drizzle/**/*.ts, **/db/**/*.ts, **/repositories/**/*.ts, **/*.ts\nalwaysApply: false\n---\n\n# Prisma & Drizzle ORM Query Tuning & Connection Pooling\n\n## When to Activate\n- Writing or reviewing Prisma Client or Drizzle ORM queries, joins, aggregations, and batch mutations.\n- Fixing high database latency, `N+1` query waterfalls, oversized memory allocations, or `OFFSET` pagination slowdowns.\n- Designing multi-step transactional writes (`prisma.$transaction`, `db.transaction`) that interact with external APIs.\n- Deploying TypeScript backends or serverless functions (Vercel, AWS Lambda, Cloudflare Hyperdrive) behind PgBouncer or Supavisor.\n\n## Why Default LLM Output Fails\n- **`N+1` queries inside `.map()` / `for...of` loops:** LLMs routinely fetch a parent array and then execute `await db.query...` per element, turning 1 list endpoint into 101 sequential network round-trips.\n- **Implicit `SELECT *` hydration:** Calling `prisma.user.findMany({ include: { posts: true } })` or `db.select().from(posts)` pulls every wide `text`/`jsonb` column over the wire when the UI only renders three fields.\n- **External HTTP calls inside interactive transactions:** Placing `await stripe.paymentIntents.create(...)` or `await sendEmail(...)` inside `db.transaction(async (tx) => ...)` holds row locks and pins a pooled database connection for the entire duration of third-party network latency.\n- **Prepared statement crashes in transaction pooling:** Deploying default Prisma or `postgres-js` clients against PgBouncer/Supavisor transaction mode (`:6543`) without disabling named prepared statements triggers `prepared statement \"s0\" already exists` errors under concurrency.\n\n## Production Patterns\n\n### 1. Drizzle ORM: Explicit Column Projection, Single-Query Joins, Keyset Pagination & PgBouncer Setup\nConfigure `postgres-js` with `prepare: false` for transaction-mode poolers, project only required columns, join related entities in one SQL round-trip, and paginate via composite `(createdAt, id)` keyset predicates.\n\n```typescript\nimport postgres from \"postgres\";\nimport { and, desc, eq, lt, or } from \"drizzle-orm\";\nimport { drizzle } from \"drizzle-orm/postgres-js\";\nimport { authors, articles } from \"./schema\";\n\n// Transaction-mode PgBouncer/Supavisor safe singleton (prepare: false is mandatory on :6543)\nconst globalForDb = globalThis as unknown as { sqlClient?: ReturnType<typeof postgres> };\nconst sqlClient =\n  globalForDb.sqlClient ??\n  postgres(process.env.DATABASE_URL!, {\n    prepare: false,\n    max: process.env.VERCEL ? 1 : 10,\n    idle_timeout: 20,\n    connect_timeout: 5,\n  });\nif (process.env.NODE_ENV !== \"production\") globalForDb.sqlClient = sqlClient;\n\nexport const db = drizzle(sqlClient);\n\nexport async function listPublishedArticles(params: {\n  tenantId: string;\n  limit: number;\n  cursor?: { createdAt: Date; id: string };\n}) {\n  const pageSize = Math.min(Math.max(params.limit, 1), 100);\n  const cursorFilter = params.cursor\n    ? or(\n        lt(articles.createdAt, params.cursor.createdAt),\n        and(eq(articles.createdAt, params.cursor.createdAt), lt(articles.id, params.cursor.id))\n      )\n    : undefined;\n\n  // Single SQL query, explicit narrow column projection (zero SELECT * bloat), composite keyset seek\n  const rows = await db\n    .select({\n      id: articles.id,\n      title: articles.title,\n      slug: articles.slug,\n      createdAt: articles.createdAt,\n      authorName: authors.displayName,\n    })\n    .from(articles)\n    .innerJoin(authors, eq(articles.authorId, authors.id))\n    .where(and(eq(articles.tenantId, params.tenantId), eq(articles.status, \"published\"), cursorFilter))\n    .orderBy(desc(articles.createdAt), desc(articles.id))\n    .limit(pageSize + 1);\n\n  const hasMore = rows.length > pageSize;\n  const items = rows.slice(0, pageSize);\n  const last = items.at(-1);\n  return {\n    items,\n    nextCursor: hasMore && last ? { createdAt: last.createdAt, id: last.id } : null,\n  };\n}\n```\n\n### 2. Prisma: Narrow `select` + Join Load Strategy & Outbox-Safe Short Transactions\nKeep interactive `$transaction` blocks strictly under `2,000 ms`, perform zero external HTTP I/O inside `tx`, and persist an outbox row atomically so a worker dispatches third-party calls outside the DB lock window.\n\n```typescript\nimport { PrismaClient } from \"@prisma/client\";\n\nexport async function captureOrderAndEnqueueReceipt(\n  prisma: PrismaClient,\n  input: { orderId: string; tenantId: string; paymentRef: string }\n) {\n  // Step 1: Any external network verification happens BEFORE opening the DB transaction\n  // Step 2: Atomic DB state mutation + transactional outbox insert with tight timeouts\n  return prisma.$transaction(\n    async (tx) => {\n      const updated = await tx.order.update({\n        where: { id: input.orderId, tenantId: input.tenantId, status: \"PENDING\" },\n        data: { status: \"PAID\", paymentRef: input.paymentRef, paidAt: new Date() },\n        select: { id: true, customerId: true, totalCents: true, paidAt: true },\n      });\n\n      await tx.outboxEvent.create({\n        data: {\n          aggregateType: \"order\",\n          aggregateId: updated.id,\n          eventType: \"order.paid\",\n          payload: { orderId: updated.id, customerId: updated.customerId },\n        },\n        select: { id: true },\n      });\n\n      return updated;\n    },\n    { maxWait: 2000, timeout: 4000 }\n  );\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER** execute `prisma.<model>.*` or `db.select()` inside a `for` / `while` / `.map()` loop; batch with `inArray` / `{ in: ids }` or a single relational `JOIN`.\n2. **NEVER** omit explicit column selection (`select`) on list or high-QPS endpoints, especially on tables containing `jsonb`, `text`, or embedding vectors.\n3. **NEVER** `await` external HTTP requests (Stripe, OpenAI, Resend, S3, webhooks) inside `prisma.$transaction` or `db.transaction`.\n4. **NEVER** use `skip` / `OFFSET` pagination past page 5 (`> 250` rows) on user-facing feeds; enforce indexed keyset cursor pagination.\n5. **NEVER** connect serverless functions directly to raw Postgres port `5432` without a transaction pooler (`?pgbouncer=true` for Prisma + separate `directUrl` for `prisma migrate`, or `prepare: false` for Drizzle `postgres-js`).\n\n## Verification Gate\n- Enable query count assertions in integration tests: assert every list/detail API endpoint executes a constant `O(1)` number of SQL statements (`1` or `2`) regardless of whether the fixture contains `5` or `50` child records.\n- Inspect generated SQL logs (`log: ['query']` in Prisma / `logger: true` in Drizzle) to verify zero `SELECT *` wildcards and zero `OFFSET` clauses on hot routes.\n- Confirm `schema.prisma` specifies both `url = env(\"DATABASE_URL\")` (pooled) and `directUrl = env(\"DIRECT_URL\")` (direct for DDL) when running on pooled Postgres.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

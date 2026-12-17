@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Redis &amp; BullMQ Idempotent Background Workers — Claude Code, Cursor &amp; Codex Skill (redis-bullmq-idempotent-workers) | Makary Pro</title>
+  <meta name="description" content="Engineer crash-safe, at-least-once background job queues with Redis, BullMQ, and Celery. Use when processing async webhooks, emails, billing tasks, distributed locks, exponential backoff retries, or graceful container shutdowns.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/redis-bullmq-idempotent-workers/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/redis-bullmq-idempotent-workers/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Redis &amp; BullMQ Idempotent Background Workers — Production AI Agent Skill">
+  <meta property="og:description" content="Engineer crash-safe, at-least-once background job queues with Redis, BullMQ, and Celery. Use when processing async webhooks, emails, billing tasks, distributed locks, exponential backoff retries, or graceful container shutdowns.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/redis-bullmq-idempotent-workers/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/redis-bullmq-idempotent-workers/#skill","name":"Redis & BullMQ Idempotent Background Workers (redis-bullmq-idempotent-workers)","description":"Engineer crash-safe, at-least-once background job queues with Redis, BullMQ, and Celery. Use when processing async webhooks, emails, billing tasks, distributed locks, exponential backoff retries, or graceful container shutdowns.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/redis-bullmq-idempotent-workers/","license":"https://opensource.org/licenses/MIT","keywords":"redis, bullmq, queues, idempotency, distributed-locks, background-workers, reliability","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"Postgres, Supabase RLS, FastAPI, ORMs & Queues","item":"https://makpromak.github.io/?cat=05-backend-api-data"},{"@type":"ListItem","position":3,"name":"Redis & BullMQ Idempotent Background Workers","item":"https://makpromak.github.io/skills/redis-bullmq-idempotent-workers/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">05-backend-api-data · v1.0.0 · ~2113 tokens</div>
+      <h1 id="redis-bullmq-idempotent-background-workers">Redis &amp; BullMQ Idempotent Background Workers</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<ul>
+<li>Designing background job queues, delayed schedulers, webhook processors, email/notification dispatchers, or AI batch pipelines with BullMQ, Redis, or Celery.</li>
+<li>Preventing duplicate side effects (double charges, duplicate emails, repeated webhook deliveries) across automatic retries and worker restarts.</li>
+<li>Implementing Redis distributed mutual-exclusion locks or concurrency throttles across multiple worker replicas.</li>
+<li>Wiring <code>SIGTERM</code> graceful container shutdowns in Docker, Kubernetes, Railway, or ECS.</li>
+</ul>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ul>
+<li><strong>Assuming exactly-once execution:</strong> BullMQ, Celery, SQS, and Redis streams guarantee <strong>at-least-once</strong> delivery. If a worker crashes after sending an email or charging a card—but before acknowledging job completion—the queue retries the job and fires the side effect a second time.</li>
+<li><strong>Unsafe <code>DEL</code> on distributed locks:</strong> LLMs frequently write <code>SET lock 1 NX EX 10</code> followed by unconditional <code>redis.del(&quot;lock&quot;)</code> in <code>finally</code>. If Worker A pauses beyond <code>10s</code>, Worker B acquires the lock, and Worker A wakes up and deletes Worker B's active lock.</li>
+<li><strong>Unbounded Redis memory growth &amp; wrong eviction policy:</strong> Stuffing multi-megabyte payloads into job data without <code>removeOnComplete</code> / <code>removeOnFail</code> caps—or running BullMQ against a Redis instance configured with <code>allkeys-lru</code> instead of <code>noeviction</code>—corrupts active queue metadata silently.</li>
+<li><strong>Retry storms without jitter or error classification:</strong> Retrying <code>400 Bad Request</code> validation failures 10 times at a fixed delay hammers downstream services during incidents.</li>
+</ul>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-deterministic-jobid-atomic-ledger-idempotency-jittered-backoff-graceful-sigterm-drain">1. Deterministic <code>jobId</code>, Atomic Ledger Idempotency, Jittered Backoff &amp; Graceful <code>SIGTERM</code> Drain</h3>
+<p>Pass thin reference payloads (<code>{ invoiceId }</code>), enforce <code>UnrecoverableError</code> on permanent 4xx bugs, apply exponential backoff with full random jitter, and drain active jobs cleanly on <code>SIGTERM</code>.</p>
+<div class="code-card"><div class="code-head"><span>typescript</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-typescript">import IORedis from &quot;ioredis&quot;;
+import { Queue, UnrecoverableError, Worker, type Job } from &quot;bullmq&quot;;
+
+export interface InvoiceEmailJob {
+  invoiceId: string;
+  tenantId: string;
+}
+
+const connection = new IORedis(process.env.REDIS_QUEUE_URL!, {
+  maxRetriesPerRequest: null, // Mandatory for BullMQ blocking commands
+  enableReadyCheck: true,
+});
+
+export const invoiceEmailQueue = new Queue&lt;InvoiceEmailJob&gt;(&quot;invoice-email&quot;, {
+  connection,
+  defaultJobOptions: {
+    attempts: 6,
+    backoff: { type: &quot;custom&quot; },
+    removeOnComplete: { age: 3600, count: 2000 },
+    removeOnFail: { age: 7 * 86400, count: 5000 }, // Retain failed jobs as inspectable DLQ
+  },
+});
+
+export async function enqueueInvoiceEmail(data: InvoiceEmailJob) {
+  // Deterministic jobId prevents duplicate enqueues while a matching job is waiting/active
+  await invoiceEmailQueue.add(&quot;send-receipt&quot;, data, {
+    jobId: `invoice-receipt-${data.tenantId}-${data.invoiceId}`,
+  });
+}
+
+export function startInvoiceWorker(deps: {
+  claimIdempotencySlot: (key: string) =&gt; Promise&lt;&quot;CLAIMED&quot; | &quot;ALREADY_COMPLETED&quot;&gt;;
+  markCompleted: (key: string, providerId: string) =&gt; Promise&lt;void&gt;;
+  releaseFailedClaim: (key: string) =&gt; Promise&lt;void&gt;;
+  sendProviderEmail: (job: InvoiceEmailJob, idempotencyKey: string) =&gt; Promise&lt;{ id: string; status: number }&gt;;
+  alertDeadLetter: (job: Job&lt;InvoiceEmailJob&gt;, err: Error) =&gt; Promise&lt;void&gt;;
+}) {
+  const worker = new Worker&lt;InvoiceEmailJob&gt;(
+    &quot;invoice-email&quot;,
+    async (job) =&gt; {
+      const ledgerKey = `email:invoice:${job.data.invoiceId}`;
+      const claim = await deps.claimIdempotencySlot(ledgerKey);
+      if (claim === &quot;ALREADY_COMPLETED&quot;) return { skipped: true };
+
+      try {
+        const res = await deps.sendProviderEmail(job.data, ledgerKey);
+        if (res.status &gt;= 400 &amp;&amp; res.status &lt; 500 &amp;&amp; res.status !== 429) {
+          throw new UnrecoverableError(`Permanent 4xx rejection (${res.status})`);
+        }
+        await deps.markCompleted(ledgerKey, res.id);
+        return { providerMessageId: res.id };
+      } catch (err) {
+        await deps.releaseFailedClaim(ledgerKey);
+        throw err;
+      }
+    },
+    {
+      connection,
+      concurrency: 10,
+      lockDuration: 30_000,
+      settings: {
+        // Full-jitter exponential backoff: random(0, min(60s, 1s * 2^attempt))
+        backoffStrategy: (attemptsMade: number) =&gt; {
+          const capMs = Math.min(60_000, 1000 * 2 ** attemptsMade);
+          return Math.floor(Math.random() * capMs);
+        },
+      },
+    }
+  );
+
+  worker.on(&quot;failed&quot;, async (job, err) =&gt; {
+    if (job &amp;&amp; (job.attemptsMade &gt;= (job.opts.attempts ?? 1) || err instanceof UnrecoverableError)) {
+      await deps.alertDeadLetter(job, err);
+    }
+  });
+
+  const shutdown = async (signal: string) =&gt; {
+    console.info(JSON.stringify({ event: &quot;worker_draining&quot;, signal }));
+    await worker.close(); // Stops pulling new jobs and awaits in-flight jobs
+    await invoiceEmailQueue.close();
+    await connection.quit();
+    process.exit(0);
+  };
+  process.once(&quot;SIGTERM&quot;, () =&gt; void shutdown(&quot;SIGTERM&quot;));
+  process.once(&quot;SIGINT&quot;, () =&gt; void shutdown(&quot;SIGINT&quot;));
+  return worker;
+}</code></pre></div>
+<h3 id="2-lua-atomic-distributed-lock-set-nx-px-compare-and-delete">2. Lua-Atomic Distributed Lock (<code>SET NX PX</code> + Compare-And-Delete)</h3>
+<p>Acquire locks with a cryptographically random fencing token and release exclusively via an atomic Lua compare-and-delete script.</p>
+<div class="code-card"><div class="code-head"><span>typescript</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-typescript">import { randomUUID } from &quot;node:crypto&quot;;
+import type IORedis from &quot;ioredis&quot;;
+
+const RELEASE_LOCK_LUA = `
+if redis.call(&quot;get&quot;, KEYS[1]) == ARGV[1] then
+  return redis.call(&quot;del&quot;, KEYS[1])
+else
+  return 0
+end
+`;
+
+export async function withDistributedLock&lt;T&gt;(
+  redis: IORedis,
+  resourceKey: string,
+  ttlMs: number,
+  fn: () =&gt; Promise&lt;T&gt;
+): Promise&lt;T | null&gt; {
+  const lockKey = `lock:${resourceKey}`;
+  const ownerToken = randomUUID();
+  const acquired = await redis.set(lockKey, ownerToken, &quot;PX&quot;, ttlMs, &quot;NX&quot;);
+  if (acquired !== &quot;OK&quot;) return null;
+
+  try {
+    return await fn();
+  } finally {
+    await redis.eval(RELEASE_LOCK_LUA, 1, lockKey, ownerToken);
+  }
+}</code></pre></div>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ol>
+<li><strong>NEVER</strong> execute non-idempotent external side effects (billing charges, emails, SMS, webhooks) inside a queue worker without a persistent idempotency ledger check + downstream provider <code>Idempotency-Key</code>.</li>
+<li><strong>NEVER</strong> release a Redis distributed lock with bare <code>redis.del(key)</code>; always verify the unique owner token atomically via Lua <code>eval</code>.</li>
+<li><strong>NEVER</strong> pass large binary blobs, full documents, or unencrypted PII inside Redis job JSON (<code>job.data</code> should stay <code>&lt; 4 KB</code> of IDs and metadata).</li>
+<li><strong>NEVER</strong> point BullMQ at a Redis instance using <code>allkeys-lru</code> / <code>volatile-lru</code>; queue Redis instances must enforce <code>maxmemory-policy noeviction</code>.</li>
+<li><strong>NEVER</strong> let container orchestrators <code>SIGKILL</code> workers ungracefully; always trap <code>SIGTERM</code>, call <code>await worker.close()</code>, and size <code>terminationGracePeriodSeconds</code> above <code>lockDuration</code>.</li>
+</ol>
+<h2 id="verification-gate">Verification Gate</h2>
+<ul>
+<li>Re-run the exact same job payload twice in an integration test and assert the external side-effect mock is invoked <strong>exactly once</strong> while the second run exits cleanly as a deduplicated no-op.</li>
+<li>Verify Redis server configuration (<code>INFO memory</code>) reports <code>maxmemory_policy:noeviction</code> and <code>maxRetriesPerRequest: null</code> on the BullMQ connection.</li>
+<li>Send <code>SIGTERM</code> to a worker mid-job and confirm the active job finishes cleanly before process exit <code>0</code>.</li>
+</ul>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/redis-bullmq-idempotent-workers/SKILL.md">/skills/redis-bullmq-idempotent-workers/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/05-backend-api-data/redis-bullmq-idempotent-workers/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">redis</span><span class="tag">bullmq</span><span class="tag">queues</span><span class="tag">idempotency</span><span class="tag">distributed-locks</span><span class="tag">background-workers</span><span class="tag">reliability</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/workers/**/*.ts</span><span class="tag">**/queues/**/*.ts</span><span class="tag">**/jobs/**/*.ts</span><span class="tag">**/tasks/**/*.py</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in Backend &amp; Data</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/fastapi-async-production/">Production FastAPI &amp; Pydantic v2 Async Architecture</a></li><li style="margin-bottom:6px;"><a href="/skills/postgres-schema-indexing/">PostgreSQL 16/17 Schema, Indexing &amp; Zero-Downtime Migrations</a></li><li style="margin-bottom:6px;"><a href="/skills/prisma-drizzle-query-tuning/">Prisma &amp; Drizzle ORM Query Tuning &amp; Connection Pooling</a></li><li style="margin-bottom:6px;"><a href="/skills/supabase-rls-auth-architect/">Supabase RLS Performance &amp; SSR Auth Architecture</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- redis-bullmq-idempotent-workers","rawSkill":"---\nname: \"redis-bullmq-idempotent-workers\"\ndescription: \"Engineer crash-safe, at-least-once background job queues with Redis, BullMQ, and Celery. Use when processing async webhooks, emails, billing tasks, distributed locks, exponential backoff retries, or graceful container shutdowns.\"\nversion: \"1.0.0\"\ncategory: \"05-backend-api-data\"\ntags: [\"redis\", \"bullmq\", \"queues\", \"idempotency\", \"distributed-locks\", \"background-workers\", \"reliability\"]\nglobs: [\"**/workers/**/*.ts\", \"**/queues/**/*.ts\", \"**/jobs/**/*.ts\", \"**/tasks/**/*.py\"]\n---\n\n# Redis & BullMQ Idempotent Background Workers\n\n## When to Activate\n- Designing background job queues, delayed schedulers, webhook processors, email/notification dispatchers, or AI batch pipelines with BullMQ, Redis, or Celery.\n- Preventing duplicate side effects (double charges, duplicate emails, repeated webhook deliveries) across automatic retries and worker restarts.\n- Implementing Redis distributed mutual-exclusion locks or concurrency throttles across multiple worker replicas.\n- Wiring `SIGTERM` graceful container shutdowns in Docker, Kubernetes, Railway, or ECS.\n\n## Why Default LLM Output Fails\n- **Assuming exactly-once execution:** BullMQ, Celery, SQS, and Redis streams guarantee **at-least-once** delivery. If a worker crashes after sending an email or charging a card—but before acknowledging job completion—the queue retries the job and fires the side effect a second time.\n- **Unsafe `DEL` on distributed locks:** LLMs frequently write `SET lock 1 NX EX 10` followed by unconditional `redis.del(\"lock\")` in `finally`. If Worker A pauses beyond `10s`, Worker B acquires the lock, and Worker A wakes up and deletes Worker B's active lock.\n- **Unbounded Redis memory growth & wrong eviction policy:** Stuffing multi-megabyte payloads into job data without `removeOnComplete` / `removeOnFail` caps—or running BullMQ against a Redis instance configured with `allkeys-lru` instead of `noeviction`—corrupts active queue metadata silently.\n- **Retry storms without jitter or error classification:** Retrying `400 Bad Request` validation failures 10 times at a fixed delay hammers downstream services during incidents.\n\n## Production Patterns\n\n### 1. Deterministic `jobId`, Atomic Ledger Idempotency, Jittered Backoff & Graceful `SIGTERM` Drain\nPass thin reference payloads (`{ invoiceId }`), enforce `UnrecoverableError` on permanent 4xx bugs, apply exponential backoff with full random jitter, and drain active jobs cleanly on `SIGTERM`.\n\n```typescript\nimport IORedis from \"ioredis\";\nimport { Queue, UnrecoverableError, Worker, type Job } from \"bullmq\";\n\nexport interface InvoiceEmailJob {\n  invoiceId: string;\n  tenantId: string;\n}\n\nconst connection = new IORedis(process.env.REDIS_QUEUE_URL!, {\n  maxRetriesPerRequest: null, // Mandatory for BullMQ blocking commands\n  enableReadyCheck: true,\n});\n\nexport const invoiceEmailQueue = new Queue<InvoiceEmailJob>(\"invoice-email\", {\n  connection,\n  defaultJobOptions: {\n    attempts: 6,\n    backoff: { type: \"custom\" },\n    removeOnComplete: { age: 3600, count: 2000 },\n    removeOnFail: { age: 7 * 86400, count: 5000 }, // Retain failed jobs as inspectable DLQ\n  },\n});\n\nexport async function enqueueInvoiceEmail(data: InvoiceEmailJob) {\n  // Deterministic jobId prevents duplicate enqueues while a matching job is waiting/active\n  await invoiceEmailQueue.add(\"send-receipt\", data, {\n    jobId: `invoice-receipt-${data.tenantId}-${data.invoiceId}`,\n  });\n}\n\nexport function startInvoiceWorker(deps: {\n  claimIdempotencySlot: (key: string) => Promise<\"CLAIMED\" | \"ALREADY_COMPLETED\">;\n  markCompleted: (key: string, providerId: string) => Promise<void>;\n  releaseFailedClaim: (key: string) => Promise<void>;\n  sendProviderEmail: (job: InvoiceEmailJob, idempotencyKey: string) => Promise<{ id: string; status: number }>;\n  alertDeadLetter: (job: Job<InvoiceEmailJob>, err: Error) => Promise<void>;\n}) {\n  const worker = new Worker<InvoiceEmailJob>(\n    \"invoice-email\",\n    async (job) => {\n      const ledgerKey = `email:invoice:${job.data.invoiceId}`;\n      const claim = await deps.claimIdempotencySlot(ledgerKey);\n      if (claim === \"ALREADY_COMPLETED\") return { skipped: true };\n\n      try {\n        const res = await deps.sendProviderEmail(job.data, ledgerKey);\n        if (res.status >= 400 && res.status < 500 && res.status !== 429) {\n          throw new UnrecoverableError(`Permanent 4xx rejection (${res.status})`);\n        }\n        await deps.markCompleted(ledgerKey, res.id);\n        return { providerMessageId: res.id };\n      } catch (err) {\n        await deps.releaseFailedClaim(ledgerKey);\n        throw err;\n      }\n    },\n    {\n      connection,\n      concurrency: 10,\n      lockDuration: 30_000,\n      settings: {\n        // Full-jitter exponential backoff: random(0, min(60s, 1s * 2^attempt))\n        backoffStrategy: (attemptsMade: number) => {\n          const capMs = Math.min(60_000, 1000 * 2 ** attemptsMade);\n          return Math.floor(Math.random() * capMs);\n        },\n      },\n    }\n  );\n\n  worker.on(\"failed\", async (job, err) => {\n    if (job && (job.attemptsMade >= (job.opts.attempts ?? 1) || err instanceof UnrecoverableError)) {\n      await deps.alertDeadLetter(job, err);\n    }\n  });\n\n  const shutdown = async (signal: string) => {\n    console.info(JSON.stringify({ event: \"worker_draining\", signal }));\n    await worker.close(); // Stops pulling new jobs and awaits in-flight jobs\n    await invoiceEmailQueue.close();\n    await connection.quit();\n    process.exit(0);\n  };\n  process.once(\"SIGTERM\", () => void shutdown(\"SIGTERM\"));\n  process.once(\"SIGINT\", () => void shutdown(\"SIGINT\"));\n  return worker;\n}\n```\n\n### 2. Lua-Atomic Distributed Lock (`SET NX PX` + Compare-And-Delete)\nAcquire locks with a cryptographically random fencing token and release exclusively via an atomic Lua compare-and-delete script.\n\n```typescript\nimport { randomUUID } from \"node:crypto\";\nimport type IORedis from \"ioredis\";\n\nconst RELEASE_LOCK_LUA = `\nif redis.call(\"get\", KEYS[1]) == ARGV[1] then\n  return redis.call(\"del\", KEYS[1])\nelse\n  return 0\nend\n`;\n\nexport async function withDistributedLock<T>(\n  redis: IORedis,\n  resourceKey: string,\n  ttlMs: number,\n  fn: () => Promise<T>\n): Promise<T | null> {\n  const lockKey = `lock:${resourceKey}`;\n  const ownerToken = randomUUID();\n  const acquired = await redis.set(lockKey, ownerToken, \"PX\", ttlMs, \"NX\");\n  if (acquired !== \"OK\") return null;\n\n  try {\n    return await fn();\n  } finally {\n    await redis.eval(RELEASE_LOCK_LUA, 1, lockKey, ownerToken);\n  }\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER** execute non-idempotent external side effects (billing charges, emails, SMS, webhooks) inside a queue worker without a persistent idempotency ledger check + downstream provider `Idempotency-Key`.\n2. **NEVER** release a Redis distributed lock with bare `redis.del(key)`; always verify the unique owner token atomically via Lua `eval`.\n3. **NEVER** pass large binary blobs, full documents, or unencrypted PII inside Redis job JSON (`job.data` should stay `< 4 KB` of IDs and metadata).\n4. **NEVER** point BullMQ at a Redis instance using `allkeys-lru` / `volatile-lru`; queue Redis instances must enforce `maxmemory-policy noeviction`.\n5. **NEVER** let container orchestrators `SIGKILL` workers ungracefully; always trap `SIGTERM`, call `await worker.close()`, and size `terminationGracePeriodSeconds` above `lockDuration`.\n\n## Verification Gate\n- Re-run the exact same job payload twice in an integration test and assert the external side-effect mock is invoked **exactly once** while the second run exits cleanly as a deduplicated no-op.\n- Verify Redis server configuration (`INFO memory`) reports `maxmemory_policy:noeviction` and `maxRetriesPerRequest: null` on the BullMQ connection.\n- Send `SIGTERM` to a worker mid-job and confirm the active job finishes cleanly before process exit `0`.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Engineer crash-safe, at-least-once background job queues with Redis, BullMQ, and Celery. Use when processing async webhooks, emails, billing tasks, distributed locks, exponential backoff retries, or graceful container shutdowns.\"\nglobs: **/workers/**/*.ts, **/queues/**/*.ts, **/jobs/**/*.ts, **/tasks/**/*.py\nalwaysApply: false\n---\n\n# Redis & BullMQ Idempotent Background Workers\n\n## When to Activate\n- Designing background job queues, delayed schedulers, webhook processors, email/notification dispatchers, or AI batch pipelines with BullMQ, Redis, or Celery.\n- Preventing duplicate side effects (double charges, duplicate emails, repeated webhook deliveries) across automatic retries and worker restarts.\n- Implementing Redis distributed mutual-exclusion locks or concurrency throttles across multiple worker replicas.\n- Wiring `SIGTERM` graceful container shutdowns in Docker, Kubernetes, Railway, or ECS.\n\n## Why Default LLM Output Fails\n- **Assuming exactly-once execution:** BullMQ, Celery, SQS, and Redis streams guarantee **at-least-once** delivery. If a worker crashes after sending an email or charging a card—but before acknowledging job completion—the queue retries the job and fires the side effect a second time.\n- **Unsafe `DEL` on distributed locks:** LLMs frequently write `SET lock 1 NX EX 10` followed by unconditional `redis.del(\"lock\")` in `finally`. If Worker A pauses beyond `10s`, Worker B acquires the lock, and Worker A wakes up and deletes Worker B's active lock.\n- **Unbounded Redis memory growth & wrong eviction policy:** Stuffing multi-megabyte payloads into job data without `removeOnComplete` / `removeOnFail` caps—or running BullMQ against a Redis instance configured with `allkeys-lru` instead of `noeviction`—corrupts active queue metadata silently.\n- **Retry storms without jitter or error classification:** Retrying `400 Bad Request` validation failures 10 times at a fixed delay hammers downstream services during incidents.\n\n## Production Patterns\n\n### 1. Deterministic `jobId`, Atomic Ledger Idempotency, Jittered Backoff & Graceful `SIGTERM` Drain\nPass thin reference payloads (`{ invoiceId }`), enforce `UnrecoverableError` on permanent 4xx bugs, apply exponential backoff with full random jitter, and drain active jobs cleanly on `SIGTERM`.\n\n```typescript\nimport IORedis from \"ioredis\";\nimport { Queue, UnrecoverableError, Worker, type Job } from \"bullmq\";\n\nexport interface InvoiceEmailJob {\n  invoiceId: string;\n  tenantId: string;\n}\n\nconst connection = new IORedis(process.env.REDIS_QUEUE_URL!, {\n  maxRetriesPerRequest: null, // Mandatory for BullMQ blocking commands\n  enableReadyCheck: true,\n});\n\nexport const invoiceEmailQueue = new Queue<InvoiceEmailJob>(\"invoice-email\", {\n  connection,\n  defaultJobOptions: {\n    attempts: 6,\n    backoff: { type: \"custom\" },\n    removeOnComplete: { age: 3600, count: 2000 },\n    removeOnFail: { age: 7 * 86400, count: 5000 }, // Retain failed jobs as inspectable DLQ\n  },\n});\n\nexport async function enqueueInvoiceEmail(data: InvoiceEmailJob) {\n  // Deterministic jobId prevents duplicate enqueues while a matching job is waiting/active\n  await invoiceEmailQueue.add(\"send-receipt\", data, {\n    jobId: `invoice-receipt-${data.tenantId}-${data.invoiceId}`,\n  });\n}\n\nexport function startInvoiceWorker(deps: {\n  claimIdempotencySlot: (key: string) => Promise<\"CLAIMED\" | \"ALREADY_COMPLETED\">;\n  markCompleted: (key: string, providerId: string) => Promise<void>;\n  releaseFailedClaim: (key: string) => Promise<void>;\n  sendProviderEmail: (job: InvoiceEmailJob, idempotencyKey: string) => Promise<{ id: string; status: number }>;\n  alertDeadLetter: (job: Job<InvoiceEmailJob>, err: Error) => Promise<void>;\n}) {\n  const worker = new Worker<InvoiceEmailJob>(\n    \"invoice-email\",\n    async (job) => {\n      const ledgerKey = `email:invoice:${job.data.invoiceId}`;\n      const claim = await deps.claimIdempotencySlot(ledgerKey);\n      if (claim === \"ALREADY_COMPLETED\") return { skipped: true };\n\n      try {\n        const res = await deps.sendProviderEmail(job.data, ledgerKey);\n        if (res.status >= 400 && res.status < 500 && res.status !== 429) {\n          throw new UnrecoverableError(`Permanent 4xx rejection (${res.status})`);\n        }\n        await deps.markCompleted(ledgerKey, res.id);\n        return { providerMessageId: res.id };\n      } catch (err) {\n        await deps.releaseFailedClaim(ledgerKey);\n        throw err;\n      }\n    },\n    {\n      connection,\n      concurrency: 10,\n      lockDuration: 30_000,\n      settings: {\n        // Full-jitter exponential backoff: random(0, min(60s, 1s * 2^attempt))\n        backoffStrategy: (attemptsMade: number) => {\n          const capMs = Math.min(60_000, 1000 * 2 ** attemptsMade);\n          return Math.floor(Math.random() * capMs);\n        },\n      },\n    }\n  );\n\n  worker.on(\"failed\", async (job, err) => {\n    if (job && (job.attemptsMade >= (job.opts.attempts ?? 1) || err instanceof UnrecoverableError)) {\n      await deps.alertDeadLetter(job, err);\n    }\n  });\n\n  const shutdown = async (signal: string) => {\n    console.info(JSON.stringify({ event: \"worker_draining\", signal }));\n    await worker.close(); // Stops pulling new jobs and awaits in-flight jobs\n    await invoiceEmailQueue.close();\n    await connection.quit();\n    process.exit(0);\n  };\n  process.once(\"SIGTERM\", () => void shutdown(\"SIGTERM\"));\n  process.once(\"SIGINT\", () => void shutdown(\"SIGINT\"));\n  return worker;\n}\n```\n\n### 2. Lua-Atomic Distributed Lock (`SET NX PX` + Compare-And-Delete)\nAcquire locks with a cryptographically random fencing token and release exclusively via an atomic Lua compare-and-delete script.\n\n```typescript\nimport { randomUUID } from \"node:crypto\";\nimport type IORedis from \"ioredis\";\n\nconst RELEASE_LOCK_LUA = `\nif redis.call(\"get\", KEYS[1]) == ARGV[1] then\n  return redis.call(\"del\", KEYS[1])\nelse\n  return 0\nend\n`;\n\nexport async function withDistributedLock<T>(\n  redis: IORedis,\n  resourceKey: string,\n  ttlMs: number,\n  fn: () => Promise<T>\n): Promise<T | null> {\n  const lockKey = `lock:${resourceKey}`;\n  const ownerToken = randomUUID();\n  const acquired = await redis.set(lockKey, ownerToken, \"PX\", ttlMs, \"NX\");\n  if (acquired !== \"OK\") return null;\n\n  try {\n    return await fn();\n  } finally {\n    await redis.eval(RELEASE_LOCK_LUA, 1, lockKey, ownerToken);\n  }\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER** execute non-idempotent external side effects (billing charges, emails, SMS, webhooks) inside a queue worker without a persistent idempotency ledger check + downstream provider `Idempotency-Key`.\n2. **NEVER** release a Redis distributed lock with bare `redis.del(key)`; always verify the unique owner token atomically via Lua `eval`.\n3. **NEVER** pass large binary blobs, full documents, or unencrypted PII inside Redis job JSON (`job.data` should stay `< 4 KB` of IDs and metadata).\n4. **NEVER** point BullMQ at a Redis instance using `allkeys-lru` / `volatile-lru`; queue Redis instances must enforce `maxmemory-policy noeviction`.\n5. **NEVER** let container orchestrators `SIGKILL` workers ungracefully; always trap `SIGTERM`, call `await worker.close()`, and size `terminationGracePeriodSeconds` above `lockDuration`.\n\n## Verification Gate\n- Re-run the exact same job payload twice in an integration test and assert the external side-effect mock is invoked **exactly once** while the second run exits cleanly as a deduplicated no-op.\n- Verify Redis server configuration (`INFO memory`) reports `maxmemory_policy:noeviction` and `maxRetriesPerRequest: null` on the BullMQ connection.\n- Send `SIGTERM` to a worker mid-job and confirm the active job finishes cleanly before process exit `0`.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cloudflare Workers, D1, KV, R2 &amp; Durable Objects — Claude Code, Cursor &amp; Codex Skill (cloudflare-workers-edge-stack) | Makary Pro</title>
+  <meta name="description" content="Architect resilient Cloudflare Workers, D1, KV, R2, and Durable Objects: stream bodies under the 128MB isolate limit, offload telemetry via ctx.waitUntil, ban mutable module globals, batch D1 queries, and coordinate state.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/cloudflare-workers-edge-stack/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/cloudflare-workers-edge-stack/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Cloudflare Workers, D1, KV, R2 &amp; Durable Objects — Production AI Agent Skill">
+  <meta property="og:description" content="Architect resilient Cloudflare Workers, D1, KV, R2, and Durable Objects: stream bodies under the 128MB isolate limit, offload telemetry via ctx.waitUntil, ban mutable module globals, batch D1 queries, and coordinate state.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/cloudflare-workers-edge-stack/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/cloudflare-workers-edge-stack/#skill","name":"Cloudflare Workers, D1, KV, R2 & Durable Objects (cloudflare-workers-edge-stack)","description":"Architect resilient Cloudflare Workers, D1, KV, R2, and Durable Objects: stream bodies under the 128MB isolate limit, offload telemetry via ctx.waitUntil, ban mutable module globals, batch D1 queries, and coordinate state.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/cloudflare-workers-edge-stack/","license":"https://opensource.org/licenses/MIT","keywords":"cloudflare-workers, edge-computing, d1-sqlite, durable-objects, r2-storage, serverless","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"Docker, GitHub Actions, Cloudflare, VPS & OTel","item":"https://makpromak.github.io/?cat=08-devops-cloud-containers"},{"@type":"ListItem","position":3,"name":"Cloudflare Workers, D1, KV, R2 & Durable Objects","item":"https://makpromak.github.io/skills/cloudflare-workers-edge-stack/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">08-devops-cloud-containers · v1.0.0 · ~2270 tokens</div>
+      <h1 id="cloudflare-workers-d1-kv-r2-durable-objects">Cloudflare Workers, D1, KV, R2 &amp; Durable Objects</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<ul>
+<li>Building or debugging Cloudflare Workers APIs, Hono edge services, Pages Functions, D1 SQLite schemas, R2 object pipelines, KV caches, or Durable Objects.</li>
+<li>Preventing <code>Worker exceeded memory limit</code> (<code>128MB</code> V8 isolate ceiling), cross-request tenant data leaks, cancelled background telemetry promises, or slow multi-round-trip D1 queries.</li>
+<li>Choosing the right edge persistence primitive across KV, D1, R2, Queues, and SQLite-backed Durable Objects.</li>
+</ul>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ul>
+<li><strong>Cross-request global variable leaks:</strong> Treating a Worker like an isolated single-request AWS Lambda or CGI process and writing <code>let currentUserId = null</code> at module scope—Cloudflare multiplexes <strong>many concurrent requests inside the same warm V8 isolate</strong>, leaking tenant A's state into tenant B.</li>
+<li><strong>Buffering whole payloads in 128MB RAM:</strong> Calling <code>const bytes = await request.arrayBuffer()</code> or <code>await r2Obj.text()</code> on a 45MB upload/download spikes isolate memory past <code>128MB</code> when two requests overlap, killing all active requests in that isolate.</li>
+<li><strong>Dropped floating promises:</strong> Firing <code>sendAnalytics(event)</code> without <code>ctx.waitUntil(...)</code> causes the runtime to freeze/terminate the async socket the instant <code>fetch()</code> returns its <code>Response</code>.</li>
+<li><strong>Sequential D1 round-trips &amp; misused KV:</strong> Running 6 sequential <code>await env.DB.prepare(...).run()</code> statements from an edge PoP far from the primary D1 location adds <code>6 x 80ms</code> latency instead of one atomic <code>env.DB.batch([...])</code>, or using eventually consistent KV for strict rate limits and counters.</li>
+</ul>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-stateless-request-scope-r2-streaming-ctx-waituntil-telemetry">1. Stateless Request Scope, R2 Streaming &amp; <code>ctx.waitUntil()</code> Telemetry</h3>
+<p>Pass <code>env</code> and per-request context explicitly down the call stack, stream R2/HTTP <code>ReadableStream</code> bodies zero-copy with conditional ETags, and register background work on <code>ExecutionContext.waitUntil</code>.</p>
+<div class="code-card"><div class="code-head"><span>ts</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-ts">// src/index.ts
+export interface Env {
+  DB: D1Database;
+  ASSETS_BUCKET: R2Bucket;
+  RATE_LIMITER: DurableObjectNamespace&lt;TenantRateLimiter&gt;;
+  AUDIT_ENDPOINT: string;
+}
+
+export default {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise&lt;Response&gt; {
+    const url = new URL(request.url);
+    const requestId = request.headers.get('cf-ray') ?? crypto.randomUUID();
+
+    // Stream large R2 downloads directly without buffering into the 128MB V8 heap
+    if (request.method === 'GET' &amp;&amp; url.pathname.startsWith('/files/')) {
+      const objectKey = url.pathname.slice('/files/'.length);
+      const obj = await env.ASSETS_BUCKET.get(objectKey, {
+        onlyIf: request.headers,
+      });
+
+      if (!obj) return Response.json({ error: 'NOT_FOUND', requestId }, { status: 404 });
+      const headers = new Headers();
+      obj.writeHttpMetadata(headers);
+      headers.set('etag', obj.httpEtag);
+      headers.set('cache-control', 'private, max-age=3600');
+
+      if (!('body' in obj) || !obj.body) {
+        return new Response(null, { status: 304, headers });
+      }
+      return new Response(obj.body, { status: 200, headers });
+    }
+
+    // Atomic single-round-trip D1 transaction via env.DB.batch()
+    if (request.method === 'POST' &amp;&amp; url.pathname === '/v1/orders') {
+      const body = (await request.json()) as { tenantId: string; orderId: string; cents: number };
+      const limiterStub = env.RATE_LIMITER.get(env.RATE_LIMITER.idFromName(body.tenantId));
+      const quota = await limiterStub.consumeToken(body.tenantId, 60, 60_000);
+      if (!quota.allowed) {
+        return Response.json({ error: 'RATE_LIMITED', retryAfterMs: quota.retryAfterMs }, { status: 429 });
+      }
+
+      await env.DB.batch([
+        env.DB.prepare(
+          'INSERT INTO orders (id, tenant_id, amount_cents, created_at) VALUES (?1, ?2, ?3, unixepoch())',
+        ).bind(body.orderId, body.tenantId, body.cents),
+        env.DB.prepare(
+          'UPDATE tenant_usage SET total_orders = total_orders + 1, updated_at = unixepoch() WHERE tenant_id = ?1',
+        ).bind(body.tenantId),
+      ]);
+
+      // Non-blocking telemetry guaranteed to finish after HTTP 201 flushes to client
+      ctx.waitUntil(
+        fetch(env.AUDIT_ENDPOINT, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ requestId, orderId: body.orderId, tenantId: body.tenantId }),
+        }).catch((err) =&gt; console.error('audit_dispatch_failed', { requestId, message: String(err) })),
+      );
+
+      return Response.json({ ok: true, orderId: body.orderId, requestId }, { status: 201 });
+    }
+
+    return Response.json({ error: 'ROUTE_NOT_FOUND', requestId }, { status: 404 });
+  },
+} satisfies ExportedHandler&lt;Env&gt;;</code></pre></div>
+<h3 id="2-single-threaded-strongly-consistent-coordination-with-durable-objects">2. Single-Threaded Strongly Consistent Coordination with Durable Objects</h3>
+<p>Whenever you need strict per-tenant rate limiting, sequence counters, distributed locks, or WebSocket rooms, route by deterministic key (<code>idFromName(tenantId)</code>) into a Durable Object—never Workers KV.</p>
+<div class="code-card"><div class="code-head"><span>ts</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-ts">// src/rate-limiter.do.ts
+import { DurableObject } from 'cloudflare:workers';
+import type { Env } from './index';
+
+export class TenantRateLimiter extends DurableObject&lt;Env&gt; {
+  private timestamps: number[] = [];
+
+  async consumeToken(
+    _tenantId: string,
+    maxRequests: number,
+    windowMs: number,
+  ): Promise&lt;{ allowed: boolean; retryAfterMs: number }&gt; {
+    const now = Date.now();
+    const cutoff = now - windowMs;
+    this.timestamps = this.timestamps.filter((t) =&gt; t &gt; cutoff);
+
+    if (this.timestamps.length &gt;= maxRequests) {
+      const oldest = this.timestamps[0] ?? now;
+      return { allowed: false, retryAfterMs: Math.max(0, oldest + windowMs - now) };
+    }
+
+    this.timestamps.push(now);
+    return { allowed: true, retryAfterMs: 0 };
+  }
+}</code></pre></div>
+<h3 id="3-edge-storage-selection-matrix">3. Edge Storage Selection Matrix</h3>
+<ul>
+<li><strong>Workers KV:</strong> Read-heavy, rarely updated global config/routing tables (<code>60s</code> eventual consistency; <strong>max 1 write/sec per key</strong>).</li>
+<li><strong>D1 (SQLite):</strong> Relational queries, joins, secondary indexes, and batched ACID writes (<code>env.DB.batch([...])</code> with <code>.bind()</code> parameters).</li>
+<li><strong>R2:</strong> Large binary objects, media, and exports streamed directly via <code>ReadableStream</code> (<code>0</code> egress fees).</li>
+<li><strong>Durable Objects:</strong> Strong consistency, per-entity serialization, sliding-window rate limits, and WebSocket Hibernation (<code>this.ctx.acceptWebSocket</code>).</li>
+</ul>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ul>
+<li><strong>NEVER store per-request auth tokens, tenant IDs, headers, or mutable clients in module-level global variables.</strong> Scope all request state strictly inside <code>fetch()</code> arguments and local variables.</li>
+<li><strong>NEVER buffer multi-megabyte request or R2 bodies in memory</strong> (<code>arrayBuffer()</code>, <code>blob()</code>, <code>text()</code>) when proxying, hashing, or transforming streams—pipe <code>ReadableStream</code> chunks incrementally under the <code>128MB</code> isolate cap.</li>
+<li><strong>NEVER spawn detached promises without wrapping them in <code>ctx.waitUntil(promise.catch(...))</code></strong>, and always attach <code>.catch()</code> so background rejections do not surface as unhandled exceptions.</li>
+<li><strong>NEVER use Workers KV for atomic counters, rate limiting, inventory decrements, or instant session revocation</strong>, and never interpolate raw strings into D1 SQL instead of <code>.prepare('... ?1').bind(val)</code>.</li>
+<li><strong>NEVER perform <code>Date.now()</code>, <code>crypto.randomUUID()</code>, or <code>fetch()</code> at top-level module evaluation scope</strong> (Cloudflare forbids impure I/O during global script startup).</li>
+</ul>
+<h2 id="verification-gate">Verification Gate</h2>
+<ol>
+<li>Confirm <code>wrangler.toml</code> / <code>wrangler.jsonc</code> pins a current <code>compatibility_date</code> and enables <code>nodejs_compat</code> only when required Node built-ins are genuinely imported.</li>
+<li>Audit module-level <code>let</code> / <code>var</code> / <code>Map</code> declarations across <code>src/</code> to verify zero per-request state is stored globally.</li>
+<li>Verify multi-statement D1 writes use <code>env.DB.batch([...])</code> and all fire-and-forget tasks sit inside <code>ctx.waitUntil(...)</code>.</li>
+<li>Run <code>wrangler types</code> + <code>tsc --noEmit</code> + integration tests via <code>@cloudflare/vitest-pool-workers</code> against local bindings before <code>wrangler deploy</code>.</li>
+</ol>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/cloudflare-workers-edge-stack/SKILL.md">/skills/cloudflare-workers-edge-stack/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/08-devops-cloud-containers/cloudflare-workers-edge-stack/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">cloudflare-workers</span><span class="tag">edge-computing</span><span class="tag">d1-sqlite</span><span class="tag">durable-objects</span><span class="tag">r2-storage</span><span class="tag">serverless</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">wrangler.toml</span><span class="tag">wrangler.jsonc</span><span class="tag">src/index.ts</span><span class="tag">workers/**/*.ts</span><span class="tag">functions/**/*.ts</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in DevOps &amp; Edge</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/docker-multistage-hardening/">Hardened Multi-Stage Dockerfiles</a></li><li style="margin-bottom:6px;"><a href="/skills/github-actions-cicd-security/">Hardened &amp; Fast GitHub Actions CI/CD</a></li><li style="margin-bottom:6px;"><a href="/skills/opentelemetry-structured-observability/">OpenTelemetry &amp; Structured Observability</a></li><li style="margin-bottom:6px;"><a href="/skills/vps-caddy-systemd-zero-downtime/">Zero-Downtime Linux VPS: Caddy 2, Systemd &amp; Atomic Releases</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- cloudflare-workers-edge-stack","rawSkill":"---\nname: \"cloudflare-workers-edge-stack\"\ndescription: \"Architect resilient Cloudflare Workers, D1, KV, R2, and Durable Objects: stream bodies under the 128MB isolate limit, offload telemetry via ctx.waitUntil, ban mutable module globals, batch D1 queries, and coordinate state.\"\nversion: \"1.0.0\"\ncategory: \"08-devops-cloud-containers\"\ntags: [\"cloudflare-workers\", \"edge-computing\", \"d1-sqlite\", \"durable-objects\", \"r2-storage\", \"serverless\"]\nglobs: [\"wrangler.toml\", \"wrangler.jsonc\", \"src/index.ts\", \"workers/**/*.ts\", \"functions/**/*.ts\"]\n---\n\n# Cloudflare Workers, D1, KV, R2 & Durable Objects\n\n## When to Activate\n- Building or debugging Cloudflare Workers APIs, Hono edge services, Pages Functions, D1 SQLite schemas, R2 object pipelines, KV caches, or Durable Objects.\n- Preventing `Worker exceeded memory limit` (`128MB` V8 isolate ceiling), cross-request tenant data leaks, cancelled background telemetry promises, or slow multi-round-trip D1 queries.\n- Choosing the right edge persistence primitive across KV, D1, R2, Queues, and SQLite-backed Durable Objects.\n\n## Why Default LLM Output Fails\n- **Cross-request global variable leaks:** Treating a Worker like an isolated single-request AWS Lambda or CGI process and writing `let currentUserId = null` at module scope—Cloudflare multiplexes **many concurrent requests inside the same warm V8 isolate**, leaking tenant A's state into tenant B.\n- **Buffering whole payloads in 128MB RAM:** Calling `const bytes = await request.arrayBuffer()` or `await r2Obj.text()` on a 45MB upload/download spikes isolate memory past `128MB` when two requests overlap, killing all active requests in that isolate.\n- **Dropped floating promises:** Firing `sendAnalytics(event)` without `ctx.waitUntil(...)` causes the runtime to freeze/terminate the async socket the instant `fetch()` returns its `Response`.\n- **Sequential D1 round-trips & misused KV:** Running 6 sequential `await env.DB.prepare(...).run()` statements from an edge PoP far from the primary D1 location adds `6 x 80ms` latency instead of one atomic `env.DB.batch([...])`, or using eventually consistent KV for strict rate limits and counters.\n\n## Production Patterns\n\n### 1. Stateless Request Scope, R2 Streaming & `ctx.waitUntil()` Telemetry\nPass `env` and per-request context explicitly down the call stack, stream R2/HTTP `ReadableStream` bodies zero-copy with conditional ETags, and register background work on `ExecutionContext.waitUntil`.\n\n```ts\n// src/index.ts\nexport interface Env {\n  DB: D1Database;\n  ASSETS_BUCKET: R2Bucket;\n  RATE_LIMITER: DurableObjectNamespace<TenantRateLimiter>;\n  AUDIT_ENDPOINT: string;\n}\n\nexport default {\n  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {\n    const url = new URL(request.url);\n    const requestId = request.headers.get('cf-ray') ?? crypto.randomUUID();\n\n    // Stream large R2 downloads directly without buffering into the 128MB V8 heap\n    if (request.method === 'GET' && url.pathname.startsWith('/files/')) {\n      const objectKey = url.pathname.slice('/files/'.length);\n      const obj = await env.ASSETS_BUCKET.get(objectKey, {\n        onlyIf: request.headers,\n      });\n\n      if (!obj) return Response.json({ error: 'NOT_FOUND', requestId }, { status: 404 });\n      const headers = new Headers();\n      obj.writeHttpMetadata(headers);\n      headers.set('etag', obj.httpEtag);\n      headers.set('cache-control', 'private, max-age=3600');\n\n      if (!('body' in obj) || !obj.body) {\n        return new Response(null, { status: 304, headers });\n      }\n      return new Response(obj.body, { status: 200, headers });\n    }\n\n    // Atomic single-round-trip D1 transaction via env.DB.batch()\n    if (request.method === 'POST' && url.pathname === '/v1/orders') {\n      const body = (await request.json()) as { tenantId: string; orderId: string; cents: number };\n      const limiterStub = env.RATE_LIMITER.get(env.RATE_LIMITER.idFromName(body.tenantId));\n      const quota = await limiterStub.consumeToken(body.tenantId, 60, 60_000);\n      if (!quota.allowed) {\n        return Response.json({ error: 'RATE_LIMITED', retryAfterMs: quota.retryAfterMs }, { status: 429 });\n      }\n\n      await env.DB.batch([\n        env.DB.prepare(\n          'INSERT INTO orders (id, tenant_id, amount_cents, created_at) VALUES (?1, ?2, ?3, unixepoch())',\n        ).bind(body.orderId, body.tenantId, body.cents),\n        env.DB.prepare(\n          'UPDATE tenant_usage SET total_orders = total_orders + 1, updated_at = unixepoch() WHERE tenant_id = ?1',\n        ).bind(body.tenantId),\n      ]);\n\n      // Non-blocking telemetry guaranteed to finish after HTTP 201 flushes to client\n      ctx.waitUntil(\n        fetch(env.AUDIT_ENDPOINT, {\n          method: 'POST',\n          headers: { 'content-type': 'application/json' },\n          body: JSON.stringify({ requestId, orderId: body.orderId, tenantId: body.tenantId }),\n        }).catch((err) => console.error('audit_dispatch_failed', { requestId, message: String(err) })),\n      );\n\n      return Response.json({ ok: true, orderId: body.orderId, requestId }, { status: 201 });\n    }\n\n    return Response.json({ error: 'ROUTE_NOT_FOUND', requestId }, { status: 404 });\n  },\n} satisfies ExportedHandler<Env>;\n```\n\n### 2. Single-Threaded Strongly Consistent Coordination with Durable Objects\nWhenever you need strict per-tenant rate limiting, sequence counters, distributed locks, or WebSocket rooms, route by deterministic key (`idFromName(tenantId)`) into a Durable Object—never Workers KV.\n\n```ts\n// src/rate-limiter.do.ts\nimport { DurableObject } from 'cloudflare:workers';\nimport type { Env } from './index';\n\nexport class TenantRateLimiter extends DurableObject<Env> {\n  private timestamps: number[] = [];\n\n  async consumeToken(\n    _tenantId: string,\n    maxRequests: number,\n    windowMs: number,\n  ): Promise<{ allowed: boolean; retryAfterMs: number }> {\n    const now = Date.now();\n    const cutoff = now - windowMs;\n    this.timestamps = this.timestamps.filter((t) => t > cutoff);\n\n    if (this.timestamps.length >= maxRequests) {\n      const oldest = this.timestamps[0] ?? now;\n      return { allowed: false, retryAfterMs: Math.max(0, oldest + windowMs - now) };\n    }\n\n    this.timestamps.push(now);\n    return { allowed: true, retryAfterMs: 0 };\n  }\n}\n```\n\n### 3. Edge Storage Selection Matrix\n- **Workers KV:** Read-heavy, rarely updated global config/routing tables (`60s` eventual consistency; **max 1 write/sec per key**).\n- **D1 (SQLite):** Relational queries, joins, secondary indexes, and batched ACID writes (`env.DB.batch([...])` with `.bind()` parameters).\n- **R2:** Large binary objects, media, and exports streamed directly via `ReadableStream` (`0` egress fees).\n- **Durable Objects:** Strong consistency, per-entity serialization, sliding-window rate limits, and WebSocket Hibernation (`this.ctx.acceptWebSocket`).\n\n## Hard Rules (NEVER)\n- **NEVER store per-request auth tokens, tenant IDs, headers, or mutable clients in module-level global variables.** Scope all request state strictly inside `fetch()` arguments and local variables.\n- **NEVER buffer multi-megabyte request or R2 bodies in memory** (`arrayBuffer()`, `blob()`, `text()`) when proxying, hashing, or transforming streams—pipe `ReadableStream` chunks incrementally under the `128MB` isolate cap.\n- **NEVER spawn detached promises without wrapping them in `ctx.waitUntil(promise.catch(...))`**, and always attach `.catch()` so background rejections do not surface as unhandled exceptions.\n- **NEVER use Workers KV for atomic counters, rate limiting, inventory decrements, or instant session revocation**, and never interpolate raw strings into D1 SQL instead of `.prepare('... ?1').bind(val)`.\n- **NEVER perform `Date.now()`, `crypto.randomUUID()`, or `fetch()` at top-level module evaluation scope** (Cloudflare forbids impure I/O during global script startup).\n\n## Verification Gate\n1. Confirm `wrangler.toml` / `wrangler.jsonc` pins a current `compatibility_date` and enables `nodejs_compat` only when required Node built-ins are genuinely imported.\n2. Audit module-level `let` / `var` / `Map` declarations across `src/` to verify zero per-request state is stored globally.\n3. Verify multi-statement D1 writes use `env.DB.batch([...])` and all fire-and-forget tasks sit inside `ctx.waitUntil(...)`.\n4. Run `wrangler types` + `tsc --noEmit` + integration tests via `@cloudflare/vitest-pool-workers` against local bindings before `wrangler deploy`.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Architect resilient Cloudflare Workers, D1, KV, R2, and Durable Objects: stream bodies under the 128MB isolate limit, offload telemetry via ctx.waitUntil, ban mutable module globals, batch D1 queries, and coordinate state.\"\nglobs: wrangler.toml, wrangler.jsonc, src/index.ts, workers/**/*.ts, functions/**/*.ts\nalwaysApply: false\n---\n\n# Cloudflare Workers, D1, KV, R2 & Durable Objects\n\n## When to Activate\n- Building or debugging Cloudflare Workers APIs, Hono edge services, Pages Functions, D1 SQLite schemas, R2 object pipelines, KV caches, or Durable Objects.\n- Preventing `Worker exceeded memory limit` (`128MB` V8 isolate ceiling), cross-request tenant data leaks, cancelled background telemetry promises, or slow multi-round-trip D1 queries.\n- Choosing the right edge persistence primitive across KV, D1, R2, Queues, and SQLite-backed Durable Objects.\n\n## Why Default LLM Output Fails\n- **Cross-request global variable leaks:** Treating a Worker like an isolated single-request AWS Lambda or CGI process and writing `let currentUserId = null` at module scope—Cloudflare multiplexes **many concurrent requests inside the same warm V8 isolate**, leaking tenant A's state into tenant B.\n- **Buffering whole payloads in 128MB RAM:** Calling `const bytes = await request.arrayBuffer()` or `await r2Obj.text()` on a 45MB upload/download spikes isolate memory past `128MB` when two requests overlap, killing all active requests in that isolate.\n- **Dropped floating promises:** Firing `sendAnalytics(event)` without `ctx.waitUntil(...)` causes the runtime to freeze/terminate the async socket the instant `fetch()` returns its `Response`.\n- **Sequential D1 round-trips & misused KV:** Running 6 sequential `await env.DB.prepare(...).run()` statements from an edge PoP far from the primary D1 location adds `6 x 80ms` latency instead of one atomic `env.DB.batch([...])`, or using eventually consistent KV for strict rate limits and counters.\n\n## Production Patterns\n\n### 1. Stateless Request Scope, R2 Streaming & `ctx.waitUntil()` Telemetry\nPass `env` and per-request context explicitly down the call stack, stream R2/HTTP `ReadableStream` bodies zero-copy with conditional ETags, and register background work on `ExecutionContext.waitUntil`.\n\n```ts\n// src/index.ts\nexport interface Env {\n  DB: D1Database;\n  ASSETS_BUCKET: R2Bucket;\n  RATE_LIMITER: DurableObjectNamespace<TenantRateLimiter>;\n  AUDIT_ENDPOINT: string;\n}\n\nexport default {\n  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {\n    const url = new URL(request.url);\n    const requestId = request.headers.get('cf-ray') ?? crypto.randomUUID();\n\n    // Stream large R2 downloads directly without buffering into the 128MB V8 heap\n    if (request.method === 'GET' && url.pathname.startsWith('/files/')) {\n      const objectKey = url.pathname.slice('/files/'.length);\n      const obj = await env.ASSETS_BUCKET.get(objectKey, {\n        onlyIf: request.headers,\n      });\n\n      if (!obj) return Response.json({ error: 'NOT_FOUND', requestId }, { status: 404 });\n      const headers = new Headers();\n      obj.writeHttpMetadata(headers);\n      headers.set('etag', obj.httpEtag);\n      headers.set('cache-control', 'private, max-age=3600');\n\n      if (!('body' in obj) || !obj.body) {\n        return new Response(null, { status: 304, headers });\n      }\n      return new Response(obj.body, { status: 200, headers });\n    }\n\n    // Atomic single-round-trip D1 transaction via env.DB.batch()\n    if (request.method === 'POST' && url.pathname === '/v1/orders') {\n      const body = (await request.json()) as { tenantId: string; orderId: string; cents: number };\n      const limiterStub = env.RATE_LIMITER.get(env.RATE_LIMITER.idFromName(body.tenantId));\n      const quota = await limiterStub.consumeToken(body.tenantId, 60, 60_000);\n      if (!quota.allowed) {\n        return Response.json({ error: 'RATE_LIMITED', retryAfterMs: quota.retryAfterMs }, { status: 429 });\n      }\n\n      await env.DB.batch([\n        env.DB.prepare(\n          'INSERT INTO orders (id, tenant_id, amount_cents, created_at) VALUES (?1, ?2, ?3, unixepoch())',\n        ).bind(body.orderId, body.tenantId, body.cents),\n        env.DB.prepare(\n          'UPDATE tenant_usage SET total_orders = total_orders + 1, updated_at = unixepoch() WHERE tenant_id = ?1',\n        ).bind(body.tenantId),\n      ]);\n\n      // Non-blocking telemetry guaranteed to finish after HTTP 201 flushes to client\n      ctx.waitUntil(\n        fetch(env.AUDIT_ENDPOINT, {\n          method: 'POST',\n          headers: { 'content-type': 'application/json' },\n          body: JSON.stringify({ requestId, orderId: body.orderId, tenantId: body.tenantId }),\n        }).catch((err) => console.error('audit_dispatch_failed', { requestId, message: String(err) })),\n      );\n\n      return Response.json({ ok: true, orderId: body.orderId, requestId }, { status: 201 });\n    }\n\n    return Response.json({ error: 'ROUTE_NOT_FOUND', requestId }, { status: 404 });\n  },\n} satisfies ExportedHandler<Env>;\n```\n\n### 2. Single-Threaded Strongly Consistent Coordination with Durable Objects\nWhenever you need strict per-tenant rate limiting, sequence counters, distributed locks, or WebSocket rooms, route by deterministic key (`idFromName(tenantId)`) into a Durable Object—never Workers KV.\n\n```ts\n// src/rate-limiter.do.ts\nimport { DurableObject } from 'cloudflare:workers';\nimport type { Env } from './index';\n\nexport class TenantRateLimiter extends DurableObject<Env> {\n  private timestamps: number[] = [];\n\n  async consumeToken(\n    _tenantId: string,\n    maxRequests: number,\n    windowMs: number,\n  ): Promise<{ allowed: boolean; retryAfterMs: number }> {\n    const now = Date.now();\n    const cutoff = now - windowMs;\n    this.timestamps = this.timestamps.filter((t) => t > cutoff);\n\n    if (this.timestamps.length >= maxRequests) {\n      const oldest = this.timestamps[0] ?? now;\n      return { allowed: false, retryAfterMs: Math.max(0, oldest + windowMs - now) };\n    }\n\n    this.timestamps.push(now);\n    return { allowed: true, retryAfterMs: 0 };\n  }\n}\n```\n\n### 3. Edge Storage Selection Matrix\n- **Workers KV:** Read-heavy, rarely updated global config/routing tables (`60s` eventual consistency; **max 1 write/sec per key**).\n- **D1 (SQLite):** Relational queries, joins, secondary indexes, and batched ACID writes (`env.DB.batch([...])` with `.bind()` parameters).\n- **R2:** Large binary objects, media, and exports streamed directly via `ReadableStream` (`0` egress fees).\n- **Durable Objects:** Strong consistency, per-entity serialization, sliding-window rate limits, and WebSocket Hibernation (`this.ctx.acceptWebSocket`).\n\n## Hard Rules (NEVER)\n- **NEVER store per-request auth tokens, tenant IDs, headers, or mutable clients in module-level global variables.** Scope all request state strictly inside `fetch()` arguments and local variables.\n- **NEVER buffer multi-megabyte request or R2 bodies in memory** (`arrayBuffer()`, `blob()`, `text()`) when proxying, hashing, or transforming streams—pipe `ReadableStream` chunks incrementally under the `128MB` isolate cap.\n- **NEVER spawn detached promises without wrapping them in `ctx.waitUntil(promise.catch(...))`**, and always attach `.catch()` so background rejections do not surface as unhandled exceptions.\n- **NEVER use Workers KV for atomic counters, rate limiting, inventory decrements, or instant session revocation**, and never interpolate raw strings into D1 SQL instead of `.prepare('... ?1').bind(val)`.\n- **NEVER perform `Date.now()`, `crypto.randomUUID()`, or `fetch()` at top-level module evaluation scope** (Cloudflare forbids impure I/O during global script startup).\n\n## Verification Gate\n1. Confirm `wrangler.toml` / `wrangler.jsonc` pins a current `compatibility_date` and enables `nodejs_compat` only when required Node built-ins are genuinely imported.\n2. Audit module-level `let` / `var` / `Map` declarations across `src/` to verify zero per-request state is stored globally.\n3. Verify multi-statement D1 writes use `env.DB.batch([...])` and all fire-and-forget tasks sit inside `ctx.waitUntil(...)`.\n4. Run `wrangler types` + `tsc --noEmit` + integration tests via `@cloudflare/vitest-pool-workers` against local bindings before `wrangler deploy`.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

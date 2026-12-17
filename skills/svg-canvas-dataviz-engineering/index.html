@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>High-Precision SVG &amp; HTML5 Canvas Data Visualization — Claude Code, Cursor &amp; Codex Skill (svg-canvas-dataviz-engineering) | Makary Pro</title>
+  <meta name="description" content="Use when building SVG or HTML5 Canvas charts, interactive dashboards, or animated infographics. Enforces HiDPI devicePixelRatio canvas scaling, ResizeObserver responsiveness, pathLength=1 choreography, tabular-nums axes, clamped tooltips, and WCAG fallbacks.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/svg-canvas-dataviz-engineering/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/svg-canvas-dataviz-engineering/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="High-Precision SVG &amp; HTML5 Canvas Data Visualization — Production AI Agent Skill">
+  <meta property="og:description" content="Use when building SVG or HTML5 Canvas charts, interactive dashboards, or animated infographics. Enforces HiDPI devicePixelRatio canvas scaling, ResizeObserver responsiveness, pathLength=1 choreography, tabular-nums axes, clamped tooltips, and WCAG fallbacks.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/svg-canvas-dataviz-engineering/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/svg-canvas-dataviz-engineering/#skill","name":"High-Precision SVG & HTML5 Canvas Data Visualization (svg-canvas-dataviz-engineering)","description":"Use when building SVG or HTML5 Canvas charts, interactive dashboards, or animated infographics. Enforces HiDPI devicePixelRatio canvas scaling, ResizeObserver responsiveness, pathLength=1 choreography, tabular-nums axes, clamped tooltips, and WCAG fallbacks.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/svg-canvas-dataviz-engineering/","license":"https://opensource.org/licenses/MIT","keywords":"dataviz, svg, html5-canvas, charts, accessibility, hidpi","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"Remotion 4, FFmpeg GPU, Three.js, SVG & CDP","item":"https://makpromak.github.io/?cat=09-media-video-graphics"},{"@type":"ListItem","position":3,"name":"High-Precision SVG & HTML5 Canvas Data Visualization","item":"https://makpromak.github.io/skills/svg-canvas-dataviz-engineering/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">09-media-video-graphics · v1.0.0 · ~2111 tokens</div>
+      <h1 id="high-precision-svg-html5-canvas-data-visualization">High-Precision SVG &amp; HTML5 Canvas Data Visualization</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<p>Activate this skill when engineering custom SVG or HTML5 Canvas charts, financial sparklines, telemetry timelines, KPI gauges, or animated data visualizations where crisp Retina rendering, responsive resizing, zero-jitter labels, and WCAG accessibility are required.</p>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ol>
+<li><strong>Blurry 1x Canvas on Retina displays:</strong> Setting <code>&lt;canvas width={600} height={300}&gt;</code> without scaling the backing buffer by <code>window.devicePixelRatio</code> produces muddy, upscaled lines and unreadable text on 2x/3x screens.</li>
+<li><strong>Brittle <code>getTotalLength()</code> SVG animations:</strong> Querying <code>pathRef.current.getTotalLength()</code> in <code>useEffect</code> causes SSR hydration flashes and layout thrashing when native SVG <code>pathLength=&quot;1&quot;</code> solves stroke animation declaratively.</li>
+<li><strong>Jittering proportional digits &amp; clipped tooltips:</strong> Rendering live Scrub/hover numbers without <code>font-variant-numeric: tabular-nums</code> makes axis labels and callouts vibrate horizontally, while naive <code>left: cursorX</code> tooltips overflow off the right container edge.</li>
+<li><strong>Screen-reader black holes:</strong> Bare <code>&lt;svg&gt;</code> or <code>&lt;canvas&gt;</code> nodes without <code>role=&quot;img&quot;</code>, <code>aria-labelledby</code>, and a structured <code>&lt;table&gt;</code> fallback hide all quantitative meaning from keyboard and assistive-tech users.</li>
+</ol>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-hidpi-resizeobserver-canvas-backing-store-scaling">1. HiDPI <code>ResizeObserver</code> Canvas Backing-Store Scaling</h3>
+<p>Drive canvas dimensions from a <code>ResizeObserver</code> on the wrapper container, multiply backing-store pixels by <code>Math.min(devicePixelRatio, 2)</code>, and reset <code>ctx.setTransform(dpr, 0, 0, dpr, 0, 0)</code> before every draw pass so drawing logic stays in clean CSS pixels.</p>
+<div class="code-card"><div class="code-head"><span>tsx</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-tsx">import React, { useEffect, useRef } from 'react';
+
+export interface TimePoint { ts: number; value: number; }
+
+export function HiDpiAreaCanvas({ series, stroke = '#34D399' }: { series: TimePoint[]; stroke?: string }) {
+  const wrapRef = useRef&lt;HTMLDivElement&gt;(null);
+  const canvasRef = useRef&lt;HTMLCanvasElement&gt;(null);
+
+  useEffect(() =&gt; {
+    const wrap = wrapRef.current;
+    const canvas = canvasRef.current;
+    if (!wrap || !canvas || series.length &lt; 2) return;
+
+    const draw = (cssWidth: number, cssHeight: number) =&gt; {
+      if (cssWidth &lt;= 0 || cssHeight &lt;= 0) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(cssWidth * dpr);
+      canvas.height = Math.round(cssHeight * dpr);
+      canvas.style.width = `${cssWidth}px`;
+      canvas.style.height = `${cssHeight}px`;
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cssWidth, cssHeight);
+
+      const vals = series.map((d) =&gt; d.value);
+      const min = Math.min(...vals);
+      const max = Math.max(...vals);
+      const span = Math.max(max - min, 1e-6);
+      const pad = 12;
+
+      ctx.beginPath();
+      series.forEach((pt, idx) =&gt; {
+        const x = pad + (idx / (series.length - 1)) * (cssWidth - pad * 2);
+        const y = cssHeight - pad - ((pt.value - min) / span) * (cssHeight - pad * 2);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 2;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    };
+
+    const ro = new ResizeObserver(([entry]) =&gt; {
+      if (entry) draw(entry.contentRect.width, entry.contentRect.height);
+    });
+    ro.observe(wrap);
+    return () =&gt; ro.disconnect();
+  }, [series, stroke]);
+
+  return (
+    &lt;div ref={wrapRef} style={{ width: '100%', height: 240, position: 'relative' }}&gt;
+      &lt;canvas ref={canvasRef} aria-hidden=&quot;true&quot; /&gt;
+    &lt;/div&gt;
+  );
+}</code></pre></div>
+<h3 id="2-ssr-safe-pathlength-1-svg-chart-viewport-clamped-tooltip-accessible-fallback">2. SSR-Safe <code>pathLength=&quot;1&quot;</code> SVG Chart, Viewport-Clamped Tooltip &amp; Accessible Fallback</h3>
+<p>Use <code>pathLength={1}</code> so <code>strokeDasharray=&quot;1&quot;</code> and <code>strokeDashoffset={1 - progress}</code> work identically regardless of curve geometry, clamp tooltip coordinates within container bounds, and expose an accessible semantic summary + screen-reader table.</p>
+<div class="code-card"><div class="code-head"><span>tsx</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-tsx">import React from 'react';
+
+export function clampTooltipPosition(
+  anchorX: number,
+  anchorY: number,
+  containerW: number,
+  tooltipW = 168,
+  tooltipH = 56,
+  gutter = 10,
+) {
+  const preferLeft = anchorX + gutter + tooltipW &gt; containerW - gutter;
+  const rawX = preferLeft ? anchorX - tooltipW - gutter : anchorX + gutter;
+  const x = Math.min(Math.max(rawX, gutter), Math.max(gutter, containerW - tooltipW - gutter));
+  const y = Math.max(gutter, anchorY - tooltipH - gutter);
+  return { x, y };
+}
+
+export interface TrendSvgProps {
+  id: string;
+  title: string;
+  summary: string;
+  pathD: string;
+  progress: number; // 0..1 clamped
+  rows: Array&lt;{ label: string; formattedValue: string }&gt;;
+}
+
+export function AccessibleTrendSvg({ id, title, summary, pathD, progress, rows }: TrendSvgProps) {
+  const clamped = Math.min(1, Math.max(0, progress));
+  return (
+    &lt;figure style={{ margin: 0, fontVariantNumeric: 'tabular-nums lining-nums' }}&gt;
+      &lt;svg
+        role=&quot;img&quot;
+        aria-labelledby={`${id}-title ${id}-desc`}
+        viewBox=&quot;0 0 640 240&quot;
+        style={{ width: '100%', height: 'auto', overflow: 'visible' }}
+      &gt;
+        &lt;title id={`${id}-title`}&gt;{title}&lt;/title&gt;
+        &lt;desc id={`${id}-desc`}&gt;{summary}&lt;/desc&gt;
+        &lt;path
+          d={pathD}
+          fill=&quot;none&quot;
+          stroke=&quot;#60A5FA&quot;
+          strokeWidth={2.5}
+          strokeLinecap=&quot;round&quot;
+          pathLength={1}
+          strokeDasharray={1}
+          strokeDashoffset={1 - clamped}
+        /&gt;
+      &lt;/svg&gt;
+      &lt;table className=&quot;sr-only&quot;&gt;
+        &lt;caption&gt;{title}&lt;/caption&gt;
+        &lt;thead&gt;
+          &lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;Period&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;Value&lt;/th&gt;&lt;/tr&gt;
+        &lt;/thead&gt;
+        &lt;tbody&gt;
+          {rows.map((r) =&gt; (
+            &lt;tr key={r.label}&gt;&lt;td&gt;{r.label}&lt;/td&gt;&lt;td&gt;{r.formattedValue}&lt;/td&gt;&lt;/tr&gt;
+          ))}
+        &lt;/tbody&gt;
+      &lt;/table&gt;
+    &lt;/figure&gt;
+  );
+}</code></pre></div>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ul>
+<li><strong>NEVER</strong> draw onto an HTML5 <code>&lt;canvas&gt;</code> without scaling its backing store by <code>devicePixelRatio</code> and resetting <code>ctx.setTransform(dpr, 0, 0, dpr, 0, 0)</code> (avoid cumulative <code>ctx.scale(dpr, dpr)</code> across redraws!).</li>
+<li><strong>NEVER</strong> mount &gt; 2,500 individual interactive SVG DOM nodes (<code>&lt;circle&gt;</code>, <code>&lt;rect&gt;</code>) in a single chart; switch dense scatter/candlestick layers to HiDPI Canvas with an SVG annotation overlay.</li>
+<li><strong>NEVER</strong> render numeric axes, percentages, currencies, or live hover counters without <code>font-variant-numeric: tabular-nums</code>.</li>
+<li><strong>NEVER</strong> rely on <code>window.addEventListener('resize', ...)</code> alone for chart sizing; use <code>ResizeObserver</code> so sidebar collapses and CSS Grid shifts resize charts immediately.</li>
+<li><strong>NEVER</strong> encode multi-series meaning by color alone; pair distinct colors with stroke dash patterns, point glyphs, or direct end-of-line labels and maintain <code>&gt;= 3:1</code> non-text contrast (WCAG 1.4.11).</li>
+</ul>
+<h2 id="verification-gate">Verification Gate</h2>
+<ol>
+<li>Inspect rendered <code>&lt;canvas&gt;</code> on a <code>2x</code> HiDPI display and confirm <code>canvas.width === Math.round(clientWidth * 2)</code> with zero cumulative scale drift across 5 container resize cycles.</li>
+<li>Scrub hover tooltips to the extreme left, right, and top data points (<code>index 0</code> and <code>index N-1</code>) and verify zero horizontal scrollbars or clipped tooltip edges.</li>
+<li>Audit the chart with a screen reader or accessibility tree inspector to confirm <code>&lt;svg role=&quot;img&quot;&gt;</code> resolves both its accessible name (<code>&lt;title&gt;</code>) and quantitative table fallback.</li>
+</ol>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/svg-canvas-dataviz-engineering/SKILL.md">/skills/svg-canvas-dataviz-engineering/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/09-media-video-graphics/svg-canvas-dataviz-engineering/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">dataviz</span><span class="tag">svg</span><span class="tag">html5-canvas</span><span class="tag">charts</span><span class="tag">accessibility</span><span class="tag">hidpi</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/*.tsx</span><span class="tag">**/*.ts</span><span class="tag">**/*.css</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in Video &amp; Graphics</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/ffmpeg-videotoolbox-audio-lufs/">Hardware-Accelerated FFmpeg &amp; EBU R128 Audio Mastering</a></li><li style="margin-bottom:6px;"><a href="/skills/headless-chrome-cdp-extraction/">Pixel-Accurate Headless Chrome &amp; CDP Visual Harvesting</a></li><li style="margin-bottom:6px;"><a href="/skills/remotion-programmatic-video/">Remotion 4 Programmatic Video Engineering</a></li><li style="margin-bottom:6px;"><a href="/skills/threejs-r3f-shader-perf/">Smooth 60fps Three.js, React Three Fiber &amp; GLSL Shaders</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- svg-canvas-dataviz-engineering","rawSkill":"---\nname: \"svg-canvas-dataviz-engineering\"\ndescription: \"Use when building SVG or HTML5 Canvas charts, interactive dashboards, or animated infographics. Enforces HiDPI devicePixelRatio canvas scaling, ResizeObserver responsiveness, pathLength=1 choreography, tabular-nums axes, clamped tooltips, and WCAG fallbacks.\"\nversion: \"1.0.0\"\ncategory: \"09-media-video-graphics\"\ntags: [\"dataviz\", \"svg\", \"html5-canvas\", \"charts\", \"accessibility\", \"hidpi\"]\nglobs: [\"**/*.tsx\", \"**/*.ts\", \"**/*.css\"]\n---\n\n# High-Precision SVG & HTML5 Canvas Data Visualization\n\n## When to Activate\nActivate this skill when engineering custom SVG or HTML5 Canvas charts, financial sparklines, telemetry timelines, KPI gauges, or animated data visualizations where crisp Retina rendering, responsive resizing, zero-jitter labels, and WCAG accessibility are required.\n\n## Why Default LLM Output Fails\n1. **Blurry 1x Canvas on Retina displays:** Setting `<canvas width={600} height={300}>` without scaling the backing buffer by `window.devicePixelRatio` produces muddy, upscaled lines and unreadable text on 2x/3x screens.\n2. **Brittle `getTotalLength()` SVG animations:** Querying `pathRef.current.getTotalLength()` in `useEffect` causes SSR hydration flashes and layout thrashing when native SVG `pathLength=\"1\"` solves stroke animation declaratively.\n3. **Jittering proportional digits & clipped tooltips:** Rendering live Scrub/hover numbers without `font-variant-numeric: tabular-nums` makes axis labels and callouts vibrate horizontally, while naive `left: cursorX` tooltips overflow off the right container edge.\n4. **Screen-reader black holes:** Bare `<svg>` or `<canvas>` nodes without `role=\"img\"`, `aria-labelledby`, and a structured `<table>` fallback hide all quantitative meaning from keyboard and assistive-tech users.\n\n## Production Patterns\n\n### 1. HiDPI `ResizeObserver` Canvas Backing-Store Scaling\nDrive canvas dimensions from a `ResizeObserver` on the wrapper container, multiply backing-store pixels by `Math.min(devicePixelRatio, 2)`, and reset `ctx.setTransform(dpr, 0, 0, dpr, 0, 0)` before every draw pass so drawing logic stays in clean CSS pixels.\n\n```tsx\nimport React, { useEffect, useRef } from 'react';\n\nexport interface TimePoint { ts: number; value: number; }\n\nexport function HiDpiAreaCanvas({ series, stroke = '#34D399' }: { series: TimePoint[]; stroke?: string }) {\n  const wrapRef = useRef<HTMLDivElement>(null);\n  const canvasRef = useRef<HTMLCanvasElement>(null);\n\n  useEffect(() => {\n    const wrap = wrapRef.current;\n    const canvas = canvasRef.current;\n    if (!wrap || !canvas || series.length < 2) return;\n\n    const draw = (cssWidth: number, cssHeight: number) => {\n      if (cssWidth <= 0 || cssHeight <= 0) return;\n      const dpr = Math.min(window.devicePixelRatio || 1, 2);\n      canvas.width = Math.round(cssWidth * dpr);\n      canvas.height = Math.round(cssHeight * dpr);\n      canvas.style.width = `${cssWidth}px`;\n      canvas.style.height = `${cssHeight}px`;\n\n      const ctx = canvas.getContext('2d');\n      if (!ctx) return;\n      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);\n      ctx.clearRect(0, 0, cssWidth, cssHeight);\n\n      const vals = series.map((d) => d.value);\n      const min = Math.min(...vals);\n      const max = Math.max(...vals);\n      const span = Math.max(max - min, 1e-6);\n      const pad = 12;\n\n      ctx.beginPath();\n      series.forEach((pt, idx) => {\n        const x = pad + (idx / (series.length - 1)) * (cssWidth - pad * 2);\n        const y = cssHeight - pad - ((pt.value - min) / span) * (cssHeight - pad * 2);\n        if (idx === 0) ctx.moveTo(x, y);\n        else ctx.lineTo(x, y);\n      });\n      ctx.strokeStyle = stroke;\n      ctx.lineWidth = 2;\n      ctx.lineJoin = 'round';\n      ctx.lineCap = 'round';\n      ctx.stroke();\n    };\n\n    const ro = new ResizeObserver(([entry]) => {\n      if (entry) draw(entry.contentRect.width, entry.contentRect.height);\n    });\n    ro.observe(wrap);\n    return () => ro.disconnect();\n  }, [series, stroke]);\n\n  return (\n    <div ref={wrapRef} style={{ width: '100%', height: 240, position: 'relative' }}>\n      <canvas ref={canvasRef} aria-hidden=\"true\" />\n    <\/div>\n  );\n}\n```\n\n### 2. SSR-Safe `pathLength=\"1\"` SVG Chart, Viewport-Clamped Tooltip & Accessible Fallback\nUse `pathLength={1}` so `strokeDasharray=\"1\"` and `strokeDashoffset={1 - progress}` work identically regardless of curve geometry, clamp tooltip coordinates within container bounds, and expose an accessible semantic summary + screen-reader table.\n\n```tsx\nimport React from 'react';\n\nexport function clampTooltipPosition(\n  anchorX: number,\n  anchorY: number,\n  containerW: number,\n  tooltipW = 168,\n  tooltipH = 56,\n  gutter = 10,\n) {\n  const preferLeft = anchorX + gutter + tooltipW > containerW - gutter;\n  const rawX = preferLeft ? anchorX - tooltipW - gutter : anchorX + gutter;\n  const x = Math.min(Math.max(rawX, gutter), Math.max(gutter, containerW - tooltipW - gutter));\n  const y = Math.max(gutter, anchorY - tooltipH - gutter);\n  return { x, y };\n}\n\nexport interface TrendSvgProps {\n  id: string;\n  title: string;\n  summary: string;\n  pathD: string;\n  progress: number; // 0..1 clamped\n  rows: Array<{ label: string; formattedValue: string }>;\n}\n\nexport function AccessibleTrendSvg({ id, title, summary, pathD, progress, rows }: TrendSvgProps) {\n  const clamped = Math.min(1, Math.max(0, progress));\n  return (\n    <figure style={{ margin: 0, fontVariantNumeric: 'tabular-nums lining-nums' }}>\n      <svg\n        role=\"img\"\n        aria-labelledby={`${id}-title ${id}-desc`}\n        viewBox=\"0 0 640 240\"\n        style={{ width: '100%', height: 'auto', overflow: 'visible' }}\n      >\n        <title id={`${id}-title`}>{title}<\/title>\n        <desc id={`${id}-desc`}>{summary}<\/desc>\n        <path\n          d={pathD}\n          fill=\"none\"\n          stroke=\"#60A5FA\"\n          strokeWidth={2.5}\n          strokeLinecap=\"round\"\n          pathLength={1}\n          strokeDasharray={1}\n          strokeDashoffset={1 - clamped}\n        />\n      <\/svg>\n      <table className=\"sr-only\">\n        <caption>{title}<\/caption>\n        <thead>\n          <tr><th scope=\"col\">Period<\/th><th scope=\"col\">Value<\/th><\/tr>\n        <\/thead>\n        <tbody>\n          {rows.map((r) => (\n            <tr key={r.label}><td>{r.label}<\/td><td>{r.formattedValue}<\/td><\/tr>\n          ))}\n        <\/tbody>\n      <\/table>\n    <\/figure>\n  );\n}\n```\n\n## Hard Rules (NEVER)\n- **NEVER** draw onto an HTML5 `<canvas>` without scaling its backing store by `devicePixelRatio` and resetting `ctx.setTransform(dpr, 0, 0, dpr, 0, 0)` (avoid cumulative `ctx.scale(dpr, dpr)` across redraws!).\n- **NEVER** mount > 2,500 individual interactive SVG DOM nodes (`<circle>`, `<rect>`) in a single chart; switch dense scatter/candlestick layers to HiDPI Canvas with an SVG annotation overlay.\n- **NEVER** render numeric axes, percentages, currencies, or live hover counters without `font-variant-numeric: tabular-nums`.\n- **NEVER** rely on `window.addEventListener('resize', ...)` alone for chart sizing; use `ResizeObserver` so sidebar collapses and CSS Grid shifts resize charts immediately.\n- **NEVER** encode multi-series meaning by color alone; pair distinct colors with stroke dash patterns, point glyphs, or direct end-of-line labels and maintain `>= 3:1` non-text contrast (WCAG 1.4.11).\n\n## Verification Gate\n1. Inspect rendered `<canvas>` on a `2x` HiDPI display and confirm `canvas.width === Math.round(clientWidth * 2)` with zero cumulative scale drift across 5 container resize cycles.\n2. Scrub hover tooltips to the extreme left, right, and top data points (`index 0` and `index N-1`) and verify zero horizontal scrollbars or clipped tooltip edges.\n3. Audit the chart with a screen reader or accessibility tree inspector to confirm `<svg role=\"img\">` resolves both its accessible name (`<title>`) and quantitative table fallback.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Use when building SVG or HTML5 Canvas charts, interactive dashboards, or animated infographics. Enforces HiDPI devicePixelRatio canvas scaling, ResizeObserver responsiveness, pathLength=1 choreography, tabular-nums axes, clamped tooltips, and WCAG fallbacks.\"\nglobs: **/*.tsx, **/*.ts, **/*.css\nalwaysApply: false\n---\n\n# High-Precision SVG & HTML5 Canvas Data Visualization\n\n## When to Activate\nActivate this skill when engineering custom SVG or HTML5 Canvas charts, financial sparklines, telemetry timelines, KPI gauges, or animated data visualizations where crisp Retina rendering, responsive resizing, zero-jitter labels, and WCAG accessibility are required.\n\n## Why Default LLM Output Fails\n1. **Blurry 1x Canvas on Retina displays:** Setting `<canvas width={600} height={300}>` without scaling the backing buffer by `window.devicePixelRatio` produces muddy, upscaled lines and unreadable text on 2x/3x screens.\n2. **Brittle `getTotalLength()` SVG animations:** Querying `pathRef.current.getTotalLength()` in `useEffect` causes SSR hydration flashes and layout thrashing when native SVG `pathLength=\"1\"` solves stroke animation declaratively.\n3. **Jittering proportional digits & clipped tooltips:** Rendering live Scrub/hover numbers without `font-variant-numeric: tabular-nums` makes axis labels and callouts vibrate horizontally, while naive `left: cursorX` tooltips overflow off the right container edge.\n4. **Screen-reader black holes:** Bare `<svg>` or `<canvas>` nodes without `role=\"img\"`, `aria-labelledby`, and a structured `<table>` fallback hide all quantitative meaning from keyboard and assistive-tech users.\n\n## Production Patterns\n\n### 1. HiDPI `ResizeObserver` Canvas Backing-Store Scaling\nDrive canvas dimensions from a `ResizeObserver` on the wrapper container, multiply backing-store pixels by `Math.min(devicePixelRatio, 2)`, and reset `ctx.setTransform(dpr, 0, 0, dpr, 0, 0)` before every draw pass so drawing logic stays in clean CSS pixels.\n\n```tsx\nimport React, { useEffect, useRef } from 'react';\n\nexport interface TimePoint { ts: number; value: number; }\n\nexport function HiDpiAreaCanvas({ series, stroke = '#34D399' }: { series: TimePoint[]; stroke?: string }) {\n  const wrapRef = useRef<HTMLDivElement>(null);\n  const canvasRef = useRef<HTMLCanvasElement>(null);\n\n  useEffect(() => {\n    const wrap = wrapRef.current;\n    const canvas = canvasRef.current;\n    if (!wrap || !canvas || series.length < 2) return;\n\n    const draw = (cssWidth: number, cssHeight: number) => {\n      if (cssWidth <= 0 || cssHeight <= 0) return;\n      const dpr = Math.min(window.devicePixelRatio || 1, 2);\n      canvas.width = Math.round(cssWidth * dpr);\n      canvas.height = Math.round(cssHeight * dpr);\n      canvas.style.width = `${cssWidth}px`;\n      canvas.style.height = `${cssHeight}px`;\n\n      const ctx = canvas.getContext('2d');\n      if (!ctx) return;\n      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);\n      ctx.clearRect(0, 0, cssWidth, cssHeight);\n\n      const vals = series.map((d) => d.value);\n      const min = Math.min(...vals);\n      const max = Math.max(...vals);\n      const span = Math.max(max - min, 1e-6);\n      const pad = 12;\n\n      ctx.beginPath();\n      series.forEach((pt, idx) => {\n        const x = pad + (idx / (series.length - 1)) * (cssWidth - pad * 2);\n        const y = cssHeight - pad - ((pt.value - min) / span) * (cssHeight - pad * 2);\n        if (idx === 0) ctx.moveTo(x, y);\n        else ctx.lineTo(x, y);\n      });\n      ctx.strokeStyle = stroke;\n      ctx.lineWidth = 2;\n      ctx.lineJoin = 'round';\n      ctx.lineCap = 'round';\n      ctx.stroke();\n    };\n\n    const ro = new ResizeObserver(([entry]) => {\n      if (entry) draw(entry.contentRect.width, entry.contentRect.height);\n    });\n    ro.observe(wrap);\n    return () => ro.disconnect();\n  }, [series, stroke]);\n\n  return (\n    <div ref={wrapRef} style={{ width: '100%', height: 240, position: 'relative' }}>\n      <canvas ref={canvasRef} aria-hidden=\"true\" />\n    <\/div>\n  );\n}\n```\n\n### 2. SSR-Safe `pathLength=\"1\"` SVG Chart, Viewport-Clamped Tooltip & Accessible Fallback\nUse `pathLength={1}` so `strokeDasharray=\"1\"` and `strokeDashoffset={1 - progress}` work identically regardless of curve geometry, clamp tooltip coordinates within container bounds, and expose an accessible semantic summary + screen-reader table.\n\n```tsx\nimport React from 'react';\n\nexport function clampTooltipPosition(\n  anchorX: number,\n  anchorY: number,\n  containerW: number,\n  tooltipW = 168,\n  tooltipH = 56,\n  gutter = 10,\n) {\n  const preferLeft = anchorX + gutter + tooltipW > containerW - gutter;\n  const rawX = preferLeft ? anchorX - tooltipW - gutter : anchorX + gutter;\n  const x = Math.min(Math.max(rawX, gutter), Math.max(gutter, containerW - tooltipW - gutter));\n  const y = Math.max(gutter, anchorY - tooltipH - gutter);\n  return { x, y };\n}\n\nexport interface TrendSvgProps {\n  id: string;\n  title: string;\n  summary: string;\n  pathD: string;\n  progress: number; // 0..1 clamped\n  rows: Array<{ label: string; formattedValue: string }>;\n}\n\nexport function AccessibleTrendSvg({ id, title, summary, pathD, progress, rows }: TrendSvgProps) {\n  const clamped = Math.min(1, Math.max(0, progress));\n  return (\n    <figure style={{ margin: 0, fontVariantNumeric: 'tabular-nums lining-nums' }}>\n      <svg\n        role=\"img\"\n        aria-labelledby={`${id}-title ${id}-desc`}\n        viewBox=\"0 0 640 240\"\n        style={{ width: '100%', height: 'auto', overflow: 'visible' }}\n      >\n        <title id={`${id}-title`}>{title}<\/title>\n        <desc id={`${id}-desc`}>{summary}<\/desc>\n        <path\n          d={pathD}\n          fill=\"none\"\n          stroke=\"#60A5FA\"\n          strokeWidth={2.5}\n          strokeLinecap=\"round\"\n          pathLength={1}\n          strokeDasharray={1}\n          strokeDashoffset={1 - clamped}\n        />\n      <\/svg>\n      <table className=\"sr-only\">\n        <caption>{title}<\/caption>\n        <thead>\n          <tr><th scope=\"col\">Period<\/th><th scope=\"col\">Value<\/th><\/tr>\n        <\/thead>\n        <tbody>\n          {rows.map((r) => (\n            <tr key={r.label}><td>{r.label}<\/td><td>{r.formattedValue}<\/td><\/tr>\n          ))}\n        <\/tbody>\n      <\/table>\n    <\/figure>\n  );\n}\n```\n\n## Hard Rules (NEVER)\n- **NEVER** draw onto an HTML5 `<canvas>` without scaling its backing store by `devicePixelRatio` and resetting `ctx.setTransform(dpr, 0, 0, dpr, 0, 0)` (avoid cumulative `ctx.scale(dpr, dpr)` across redraws!).\n- **NEVER** mount > 2,500 individual interactive SVG DOM nodes (`<circle>`, `<rect>`) in a single chart; switch dense scatter/candlestick layers to HiDPI Canvas with an SVG annotation overlay.\n- **NEVER** render numeric axes, percentages, currencies, or live hover counters without `font-variant-numeric: tabular-nums`.\n- **NEVER** rely on `window.addEventListener('resize', ...)` alone for chart sizing; use `ResizeObserver` so sidebar collapses and CSS Grid shifts resize charts immediately.\n- **NEVER** encode multi-series meaning by color alone; pair distinct colors with stroke dash patterns, point glyphs, or direct end-of-line labels and maintain `>= 3:1` non-text contrast (WCAG 1.4.11).\n\n## Verification Gate\n1. Inspect rendered `<canvas>` on a `2x` HiDPI display and confirm `canvas.width === Math.round(clientWidth * 2)` with zero cumulative scale drift across 5 container resize cycles.\n2. Scrub hover tooltips to the extreme left, right, and top data points (`index 0` and `index N-1`) and verify zero horizontal scrollbars or clipped tooltip edges.\n3. Audit the chart with a screen reader or accessibility tree inspector to confirm `<svg role=\"img\">` resolves both its accessible name (`<title>`) and quantitative table fallback.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

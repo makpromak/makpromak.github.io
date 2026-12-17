@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>React 19 Composition &amp; Rendering Performance — Claude Code, Cursor &amp; Codex Skill (react-19-composition-perf) | Makary Pro</title>
+  <meta name="description" content="Refactor React 19 components for scale and zero wasted renders using compound context slots, native ref props without forwardRef, useActionState, useOptimistic, direct imports without barrel files, and effect-free derived state.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/react-19-composition-perf/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/react-19-composition-perf/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="React 19 Composition &amp; Rendering Performance — Production AI Agent Skill">
+  <meta property="og:description" content="Refactor React 19 components for scale and zero wasted renders using compound context slots, native ref props without forwardRef, useActionState, useOptimistic, direct imports without barrel files, and effect-free derived state.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/react-19-composition-perf/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/react-19-composition-perf/#skill","name":"React 19 Composition & Rendering Performance (react-19-composition-perf)","description":"Refactor React 19 components for scale and zero wasted renders using compound context slots, native ref props without forwardRef, useActionState, useOptimistic, direct imports without barrel files, and effect-free derived state.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/react-19-composition-perf/","license":"https://opensource.org/licenses/MIT","keywords":"react-19, composition, performance, compound-components, useoptimistic, bundle-size","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"Next.js 15, React 19, Design Systems & Motion","item":"https://makpromak.github.io/?cat=03-frontend-react-nextjs"},{"@type":"ListItem","position":3,"name":"React 19 Composition & Rendering Performance","item":"https://makpromak.github.io/skills/react-19-composition-perf/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">03-frontend-react-nextjs · v1.0.0 · ~2245 tokens</div>
+      <h1 id="react-19-composition-rendering-performance">React 19 Composition &amp; Rendering Performance</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<ul>
+<li>Designing reusable UI primitives, design-system components, forms, or high-frequency interactive views in React 19.</li>
+<li>Refactoring monolithic components bloated with 10+ boolean configuration props (<code>showHeader</code>, <code>isCompact</code>, <code>hasBadge</code>, <code>hideCancel</code>).</li>
+<li>Eliminating sluggish interactions caused by derived-state <code>useEffect</code> loops, unstable context values, or <code>index.ts</code> barrel re-exports.</li>
+<li>Implementing optimistic mutations and pending states with React 19 <code>useActionState</code>, <code>useOptimistic</code>, <code>useFormStatus</code>, and <code>use()</code>.</li>
+</ul>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ul>
+<li><strong>Legacy React 17/18 ceremonial wrappers:</strong> LLMs still wrap every input in <code>React.forwardRef</code> and <code>&lt;MyContext.Provider value={...}&gt;</code>, ignoring React 19 native <code>ref</code> props and direct <code>&lt;MyContext value={...}&gt;</code> rendering.</li>
+<li><strong>Boolean-prop proliferation:</strong> Instead of composable subcomponents, models keep adding flags (<code>withIcon</code>, <code>rightAction</code>, <code>isInline</code>, <code>footerText</code>), creating exponential branching inside one 400-line component.</li>
+<li><strong>Derived-state <code>useEffect</code> anti-patterns:</strong> Models write <code>useEffect(() =&gt; setFiltered(items.filter(...)), [items, query])</code>, forcing an extra commit pass with stale intermediate state on every keystroke.</li>
+<li><strong>Barrel-file (<code>index.ts</code>) bundle tax:</strong> Exporting 80 components and icons from <code>src/components/index.ts</code> forces bundlers and Vitest workers to parse the entire module graph for a single button import.</li>
+</ul>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-compound-components-react-19-native-ref-context-value">1. Compound Components + React 19 Native <code>ref</code> &amp; <code>&lt;Context value&gt;</code></h3>
+<p>Replace boolean prop soup with explicit compound slots sharing a narrow, domain-scoped context, passing <code>ref</code> as a standard prop.</p>
+<div class="code-card"><div class="code-head"><span>tsx</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-tsx">// src/components/ui/confirm-drawer.tsx
+'use client';
+
+import { createContext, use, useId, useState, type ComponentPropsWithRef, type ReactNode } from 'react';
+
+interface DrawerContextValue {
+  open: boolean;
+  setOpen: (next: boolean) =&gt; void;
+  titleId: string;
+}
+
+const DrawerContext = createContext&lt;DrawerContextValue | null&gt;(null);
+
+function useDrawerContext() {
+  // React 19: use() reads context cleanly (and can even be called after early returns)
+  const ctx = use(DrawerContext);
+  if (!ctx) throw new Error('ConfirmDrawer compound parts must render inside &lt;ConfirmDrawer.Root&gt;');
+  return ctx;
+}
+
+function Root({ children, defaultOpen = false }: { children: ReactNode; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen);
+  const titleId = useId();
+
+  // React 19: render &lt;Context value={...}&gt; directly without .Provider
+  return &lt;DrawerContext value={{ open, setOpen, titleId }}&gt;{children}&lt;/DrawerContext&gt;;
+}
+
+// React 19: ref is a regular prop on function components — no forwardRef needed
+function Trigger({ ref, children, ...props }: ComponentPropsWithRef&lt;'button'&gt;) {
+  const { setOpen } = useDrawerContext();
+  return (
+    &lt;button ref={ref} type=&quot;button&quot; onClick={() =&gt; setOpen(true)} {...props}&gt;
+      {children}
+    &lt;/button&gt;
+  );
+}
+
+function Panel({ ref, children, ...props }: ComponentPropsWithRef&lt;'section'&gt;) {
+  const { open, titleId } = useDrawerContext();
+  if (!open) return null;
+  return (
+    &lt;section ref={ref} role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-labelledby={titleId} {...props}&gt;
+      {children}
+    &lt;/section&gt;
+  );
+}
+
+function Title({ children }: { children: ReactNode }) {
+  const { titleId } = useDrawerContext();
+  return &lt;h2 id={titleId} className=&quot;text-lg font-semibold&quot;&gt;{children}&lt;/h2&gt;;
+}
+
+function Dismiss({ children = 'Cancel' }: { children?: ReactNode }) {
+  const { setOpen } = useDrawerContext();
+  return (
+    &lt;button type=&quot;button&quot; onClick={() =&gt; setOpen(false)}&gt;
+      {children}
+    &lt;/button&gt;
+  );
+}
+
+export const ConfirmDrawer = { Root, Trigger, Panel, Title, Dismiss };</code></pre></div>
+<h3 id="2-instant-perceived-latency-with-useoptimistic-useactionstate-zero-useeffect">2. Instant Perceived Latency with <code>useOptimistic</code> + <code>useActionState</code> (Zero <code>useEffect</code>)</h3>
+<p>Compute derived lists during render and project mutations optimistically inside transitions so rapid user actions never block or flicker.</p>
+<div class="code-card"><div class="code-head"><span>tsx</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-tsx">// src/components/tasks/task-checklist.tsx
+'use client';
+
+import { useActionState, useOptimistic, useState } from 'react';
+import { toggleTaskServerAction, type TaskItem } from '@/server/actions/tasks';
+
+export function TaskChecklist({ initialTasks }: { initialTasks: TaskItem[] }) {
+  const [filter, setFilter] = useState&lt;'all' | 'open'&gt;('all');
+
+  const [optimisticTasks, applyOptimisticToggle] = useOptimistic(
+    initialTasks,
+    (current, toggledId: string) =&gt;
+      current.map((task) =&gt; (task.id === toggledId ? { ...task, done: !task.done } : task)),
+  );
+
+  const [errorMsg, dispatchToggle, isPending] = useActionState(
+    async (_prevError: string | null, formData: FormData) =&gt; {
+      const id = String(formData.get('taskId'));
+      applyOptimisticToggle(id);
+      const res = await toggleTaskServerAction(id);
+      return res.ok ? null : res.error;
+    },
+    null,
+  );
+
+  // Derived synchronously during render — NEVER mirror props or filter state via useEffect
+  const visibleTasks =
+    filter === 'open' ? optimisticTasks.filter((task) =&gt; !task.done) : optimisticTasks;
+
+  return (
+    &lt;div className=&quot;space-y-3&quot; aria-busy={isPending}&gt;
+      &lt;div className=&quot;flex gap-2&quot;&gt;
+        &lt;button type=&quot;button&quot; onClick={() =&gt; setFilter('all')} aria-pressed={filter === 'all'}&gt;
+          All ({optimisticTasks.length})
+        &lt;/button&gt;
+        &lt;button type=&quot;button&quot; onClick={() =&gt; setFilter('open')} aria-pressed={filter === 'open'}&gt;
+          Open ({optimisticTasks.filter((t) =&gt; !t.done).length})
+        &lt;/button&gt;
+      &lt;/div&gt;
+
+      {errorMsg ? &lt;p role=&quot;alert&quot; className=&quot;text-sm text-red-600&quot;&gt;{errorMsg}&lt;/p&gt; : null}
+
+      &lt;ul className=&quot;divide-y&quot;&gt;
+        {visibleTasks.map((task) =&gt; (
+          &lt;li key={task.id} className=&quot;py-2&quot;&gt;
+            &lt;form action={dispatchToggle} className=&quot;flex items-center justify-between&quot;&gt;
+              &lt;input type=&quot;hidden&quot; name=&quot;taskId&quot; value={task.id} /&gt;
+              &lt;span className={task.done ? 'line-through opacity-60' : ''}&gt;{task.title}&lt;/span&gt;
+              &lt;button type=&quot;submit&quot; className=&quot;text-xs font-medium underline&quot;&gt;
+                {task.done ? 'Undo' : 'Complete'}
+              &lt;/button&gt;
+            &lt;/form&gt;
+          &lt;/li&gt;
+        ))}
+      &lt;/ul&gt;
+    &lt;/div&gt;
+  );
+}</code></pre></div>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ol>
+<li><strong>NEVER use <code>useEffect</code> to compute derived state or sync props into <code>useState</code></strong>; derive values inline during render (with <code>useMemo</code> only for measured <code>&gt;1ms</code> collections) and reset child state cleanly via <code>key={entityId}</code>.</li>
+<li>*<em>NEVER create <code>index.ts</code> barrel files (<code>export </em> from './...'</code>) inside application <code>src/</code> folders**; import directly from concrete leaf files (<code>@/components/ui/button</code>) and configure <code>experimental.optimizePackageImports</code> for third-party icon packs.</li>
+<li><strong>NEVER wrap React 19 function components in <code>forwardRef</code></strong>; accept <code>ref</code> directly in the destructured props object using <code>ComponentPropsWithRef&lt;'element'&gt;</code>.</li>
+<li><strong>NEVER allow more than 3 behavioral boolean props on a reusable UI component</strong>; split variants into explicit <code>variant</code> union types or compound subcomponents (<code>&lt;Card.Header&gt;</code>, <code>&lt;Card.Body&gt;</code>, <code>&lt;Card.Footer&gt;</code>).</li>
+<li><strong>NEVER trigger network mutations inside <code>useEffect</code> on state change</strong>; invoke mutations directly inside the originating event handler or form <code>action</code> transition.</li>
+</ol>
+<h2 id="verification-gate">Verification Gate</h2>
+<ol>
+<li>Search for legacy wrappers and anti-patterns: <code>rg &quot;forwardRef|\.Provider\b&quot; src/</code> should return zero matches in React 19 modules.</li>
+<li>Audit barrel re-exports: <code>rg &quot;^export \* from&quot; src/</code> must return zero application-level barrel hubs.</li>
+<li>Audit effect misuse: inspect every <code>useEffect</code> via <code>rg -n &quot;useEffect\(&quot; src/</code> and confirm each one synchronizes with an external DOM/WebSocket/timer API rather than calling <code>setState</code> on derived React props.</li>
+<li>Run <code>pnpm tsc --noEmit</code> and verify compound components preserve native HTML element attributes and <code>ref</code> types.</li>
+</ol>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/react-19-composition-perf/SKILL.md">/skills/react-19-composition-perf/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/03-frontend-react-nextjs/react-19-composition-perf/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">react-19</span><span class="tag">composition</span><span class="tag">performance</span><span class="tag">compound-components</span><span class="tag">useoptimistic</span><span class="tag">bundle-size</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/*.tsx</span><span class="tag">src/components/**/*.ts</span><span class="tag">src/hooks/**/*.ts</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in Frontend &amp; UI</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/anti-slop-editorial-ui/">Anti-Slop Editorial UI Craft</a></li><li style="margin-bottom:6px;"><a href="/skills/nextjs-15-app-router/">Next.js 15 App Router Architecture</a></li><li style="margin-bottom:6px;"><a href="/skills/purposeful-ui-motion/">Purposeful 60fps UI Motion &amp; Micro-Interactions</a></li><li style="margin-bottom:6px;"><a href="/skills/tailwind-v4-design-tokens/">Tailwind CSS v4 &amp; OKLCH Design Tokens</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- react-19-composition-perf","rawSkill":"---\nname: \"react-19-composition-perf\"\ndescription: \"Refactor React 19 components for scale and zero wasted renders using compound context slots, native ref props without forwardRef, useActionState, useOptimistic, direct imports without barrel files, and effect-free derived state.\"\nversion: \"1.0.0\"\ncategory: \"03-frontend-react-nextjs\"\ntags: [\"react-19\", \"composition\", \"performance\", \"compound-components\", \"useoptimistic\", \"bundle-size\"]\nglobs: [\"**/*.tsx\", \"src/components/**/*.ts\", \"src/hooks/**/*.ts\"]\n---\n\n# React 19 Composition & Rendering Performance\n\n## When to Activate\n- Designing reusable UI primitives, design-system components, forms, or high-frequency interactive views in React 19.\n- Refactoring monolithic components bloated with 10+ boolean configuration props (`showHeader`, `isCompact`, `hasBadge`, `hideCancel`).\n- Eliminating sluggish interactions caused by derived-state `useEffect` loops, unstable context values, or `index.ts` barrel re-exports.\n- Implementing optimistic mutations and pending states with React 19 `useActionState`, `useOptimistic`, `useFormStatus`, and `use()`.\n\n## Why Default LLM Output Fails\n- **Legacy React 17/18 ceremonial wrappers:** LLMs still wrap every input in `React.forwardRef` and `<MyContext.Provider value={...}>`, ignoring React 19 native `ref` props and direct `<MyContext value={...}>` rendering.\n- **Boolean-prop proliferation:** Instead of composable subcomponents, models keep adding flags (`withIcon`, `rightAction`, `isInline`, `footerText`), creating exponential branching inside one 400-line component.\n- **Derived-state `useEffect` anti-patterns:** Models write `useEffect(() => setFiltered(items.filter(...)), [items, query])`, forcing an extra commit pass with stale intermediate state on every keystroke.\n- **Barrel-file (`index.ts`) bundle tax:** Exporting 80 components and icons from `src/components/index.ts` forces bundlers and Vitest workers to parse the entire module graph for a single button import.\n\n## Production Patterns\n\n### 1. Compound Components + React 19 Native `ref` & `<Context value>`\nReplace boolean prop soup with explicit compound slots sharing a narrow, domain-scoped context, passing `ref` as a standard prop.\n\n```tsx\n// src/components/ui/confirm-drawer.tsx\n'use client';\n\nimport { createContext, use, useId, useState, type ComponentPropsWithRef, type ReactNode } from 'react';\n\ninterface DrawerContextValue {\n  open: boolean;\n  setOpen: (next: boolean) => void;\n  titleId: string;\n}\n\nconst DrawerContext = createContext<DrawerContextValue | null>(null);\n\nfunction useDrawerContext() {\n  // React 19: use() reads context cleanly (and can even be called after early returns)\n  const ctx = use(DrawerContext);\n  if (!ctx) throw new Error('ConfirmDrawer compound parts must render inside <ConfirmDrawer.Root>');\n  return ctx;\n}\n\nfunction Root({ children, defaultOpen = false }: { children: ReactNode; defaultOpen?: boolean }) {\n  const [open, setOpen] = useState(defaultOpen);\n  const titleId = useId();\n\n  // React 19: render <Context value={...}> directly without .Provider\n  return <DrawerContext value={{ open, setOpen, titleId }}>{children}<\/DrawerContext>;\n}\n\n// React 19: ref is a regular prop on function components — no forwardRef needed\nfunction Trigger({ ref, children, ...props }: ComponentPropsWithRef<'button'>) {\n  const { setOpen } = useDrawerContext();\n  return (\n    <button ref={ref} type=\"button\" onClick={() => setOpen(true)} {...props}>\n      {children}\n    <\/button>\n  );\n}\n\nfunction Panel({ ref, children, ...props }: ComponentPropsWithRef<'section'>) {\n  const { open, titleId } = useDrawerContext();\n  if (!open) return null;\n  return (\n    <section ref={ref} role=\"dialog\" aria-modal=\"true\" aria-labelledby={titleId} {...props}>\n      {children}\n    <\/section>\n  );\n}\n\nfunction Title({ children }: { children: ReactNode }) {\n  const { titleId } = useDrawerContext();\n  return <h2 id={titleId} className=\"text-lg font-semibold\">{children}<\/h2>;\n}\n\nfunction Dismiss({ children = 'Cancel' }: { children?: ReactNode }) {\n  const { setOpen } = useDrawerContext();\n  return (\n    <button type=\"button\" onClick={() => setOpen(false)}>\n      {children}\n    <\/button>\n  );\n}\n\nexport const ConfirmDrawer = { Root, Trigger, Panel, Title, Dismiss };\n```\n\n### 2. Instant Perceived Latency with `useOptimistic` + `useActionState` (Zero `useEffect`)\nCompute derived lists during render and project mutations optimistically inside transitions so rapid user actions never block or flicker.\n\n```tsx\n// src/components/tasks/task-checklist.tsx\n'use client';\n\nimport { useActionState, useOptimistic, useState } from 'react';\nimport { toggleTaskServerAction, type TaskItem } from '@/server/actions/tasks';\n\nexport function TaskChecklist({ initialTasks }: { initialTasks: TaskItem[] }) {\n  const [filter, setFilter] = useState<'all' | 'open'>('all');\n\n  const [optimisticTasks, applyOptimisticToggle] = useOptimistic(\n    initialTasks,\n    (current, toggledId: string) =>\n      current.map((task) => (task.id === toggledId ? { ...task, done: !task.done } : task)),\n  );\n\n  const [errorMsg, dispatchToggle, isPending] = useActionState(\n    async (_prevError: string | null, formData: FormData) => {\n      const id = String(formData.get('taskId'));\n      applyOptimisticToggle(id);\n      const res = await toggleTaskServerAction(id);\n      return res.ok ? null : res.error;\n    },\n    null,\n  );\n\n  // Derived synchronously during render — NEVER mirror props or filter state via useEffect\n  const visibleTasks =\n    filter === 'open' ? optimisticTasks.filter((task) => !task.done) : optimisticTasks;\n\n  return (\n    <div className=\"space-y-3\" aria-busy={isPending}>\n      <div className=\"flex gap-2\">\n        <button type=\"button\" onClick={() => setFilter('all')} aria-pressed={filter === 'all'}>\n          All ({optimisticTasks.length})\n        <\/button>\n        <button type=\"button\" onClick={() => setFilter('open')} aria-pressed={filter === 'open'}>\n          Open ({optimisticTasks.filter((t) => !t.done).length})\n        <\/button>\n      <\/div>\n\n      {errorMsg ? <p role=\"alert\" className=\"text-sm text-red-600\">{errorMsg}<\/p> : null}\n\n      <ul className=\"divide-y\">\n        {visibleTasks.map((task) => (\n          <li key={task.id} className=\"py-2\">\n            <form action={dispatchToggle} className=\"flex items-center justify-between\">\n              <input type=\"hidden\" name=\"taskId\" value={task.id} />\n              <span className={task.done ? 'line-through opacity-60' : ''}>{task.title}<\/span>\n              <button type=\"submit\" className=\"text-xs font-medium underline\">\n                {task.done ? 'Undo' : 'Complete'}\n              <\/button>\n            <\/form>\n          <\/li>\n        ))}\n      <\/ul>\n    <\/div>\n  );\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER use `useEffect` to compute derived state or sync props into `useState`**; derive values inline during render (with `useMemo` only for measured `>1ms` collections) and reset child state cleanly via `key={entityId}`.\n2. **NEVER create `index.ts` barrel files (`export * from './...'`) inside application `src/` folders**; import directly from concrete leaf files (`@/components/ui/button`) and configure `experimental.optimizePackageImports` for third-party icon packs.\n3. **NEVER wrap React 19 function components in `forwardRef`**; accept `ref` directly in the destructured props object using `ComponentPropsWithRef<'element'>`.\n4. **NEVER allow more than 3 behavioral boolean props on a reusable UI component**; split variants into explicit `variant` union types or compound subcomponents (`<Card.Header>`, `<Card.Body>`, `<Card.Footer>`).\n5. **NEVER trigger network mutations inside `useEffect` on state change**; invoke mutations directly inside the originating event handler or form `action` transition.\n\n## Verification Gate\n1. Search for legacy wrappers and anti-patterns: `rg \"forwardRef|\\.Provider\\b\" src/` should return zero matches in React 19 modules.\n2. Audit barrel re-exports: `rg \"^export \\* from\" src/` must return zero application-level barrel hubs.\n3. Audit effect misuse: inspect every `useEffect` via `rg -n \"useEffect\\(\" src/` and confirm each one synchronizes with an external DOM/WebSocket/timer API rather than calling `setState` on derived React props.\n4. Run `pnpm tsc --noEmit` and verify compound components preserve native HTML element attributes and `ref` types.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Refactor React 19 components for scale and zero wasted renders using compound context slots, native ref props without forwardRef, useActionState, useOptimistic, direct imports without barrel files, and effect-free derived state.\"\nglobs: **/*.tsx, src/components/**/*.ts, src/hooks/**/*.ts\nalwaysApply: false\n---\n\n# React 19 Composition & Rendering Performance\n\n## When to Activate\n- Designing reusable UI primitives, design-system components, forms, or high-frequency interactive views in React 19.\n- Refactoring monolithic components bloated with 10+ boolean configuration props (`showHeader`, `isCompact`, `hasBadge`, `hideCancel`).\n- Eliminating sluggish interactions caused by derived-state `useEffect` loops, unstable context values, or `index.ts` barrel re-exports.\n- Implementing optimistic mutations and pending states with React 19 `useActionState`, `useOptimistic`, `useFormStatus`, and `use()`.\n\n## Why Default LLM Output Fails\n- **Legacy React 17/18 ceremonial wrappers:** LLMs still wrap every input in `React.forwardRef` and `<MyContext.Provider value={...}>`, ignoring React 19 native `ref` props and direct `<MyContext value={...}>` rendering.\n- **Boolean-prop proliferation:** Instead of composable subcomponents, models keep adding flags (`withIcon`, `rightAction`, `isInline`, `footerText`), creating exponential branching inside one 400-line component.\n- **Derived-state `useEffect` anti-patterns:** Models write `useEffect(() => setFiltered(items.filter(...)), [items, query])`, forcing an extra commit pass with stale intermediate state on every keystroke.\n- **Barrel-file (`index.ts`) bundle tax:** Exporting 80 components and icons from `src/components/index.ts` forces bundlers and Vitest workers to parse the entire module graph for a single button import.\n\n## Production Patterns\n\n### 1. Compound Components + React 19 Native `ref` & `<Context value>`\nReplace boolean prop soup with explicit compound slots sharing a narrow, domain-scoped context, passing `ref` as a standard prop.\n\n```tsx\n// src/components/ui/confirm-drawer.tsx\n'use client';\n\nimport { createContext, use, useId, useState, type ComponentPropsWithRef, type ReactNode } from 'react';\n\ninterface DrawerContextValue {\n  open: boolean;\n  setOpen: (next: boolean) => void;\n  titleId: string;\n}\n\nconst DrawerContext = createContext<DrawerContextValue | null>(null);\n\nfunction useDrawerContext() {\n  // React 19: use() reads context cleanly (and can even be called after early returns)\n  const ctx = use(DrawerContext);\n  if (!ctx) throw new Error('ConfirmDrawer compound parts must render inside <ConfirmDrawer.Root>');\n  return ctx;\n}\n\nfunction Root({ children, defaultOpen = false }: { children: ReactNode; defaultOpen?: boolean }) {\n  const [open, setOpen] = useState(defaultOpen);\n  const titleId = useId();\n\n  // React 19: render <Context value={...}> directly without .Provider\n  return <DrawerContext value={{ open, setOpen, titleId }}>{children}<\/DrawerContext>;\n}\n\n// React 19: ref is a regular prop on function components — no forwardRef needed\nfunction Trigger({ ref, children, ...props }: ComponentPropsWithRef<'button'>) {\n  const { setOpen } = useDrawerContext();\n  return (\n    <button ref={ref} type=\"button\" onClick={() => setOpen(true)} {...props}>\n      {children}\n    <\/button>\n  );\n}\n\nfunction Panel({ ref, children, ...props }: ComponentPropsWithRef<'section'>) {\n  const { open, titleId } = useDrawerContext();\n  if (!open) return null;\n  return (\n    <section ref={ref} role=\"dialog\" aria-modal=\"true\" aria-labelledby={titleId} {...props}>\n      {children}\n    <\/section>\n  );\n}\n\nfunction Title({ children }: { children: ReactNode }) {\n  const { titleId } = useDrawerContext();\n  return <h2 id={titleId} className=\"text-lg font-semibold\">{children}<\/h2>;\n}\n\nfunction Dismiss({ children = 'Cancel' }: { children?: ReactNode }) {\n  const { setOpen } = useDrawerContext();\n  return (\n    <button type=\"button\" onClick={() => setOpen(false)}>\n      {children}\n    <\/button>\n  );\n}\n\nexport const ConfirmDrawer = { Root, Trigger, Panel, Title, Dismiss };\n```\n\n### 2. Instant Perceived Latency with `useOptimistic` + `useActionState` (Zero `useEffect`)\nCompute derived lists during render and project mutations optimistically inside transitions so rapid user actions never block or flicker.\n\n```tsx\n// src/components/tasks/task-checklist.tsx\n'use client';\n\nimport { useActionState, useOptimistic, useState } from 'react';\nimport { toggleTaskServerAction, type TaskItem } from '@/server/actions/tasks';\n\nexport function TaskChecklist({ initialTasks }: { initialTasks: TaskItem[] }) {\n  const [filter, setFilter] = useState<'all' | 'open'>('all');\n\n  const [optimisticTasks, applyOptimisticToggle] = useOptimistic(\n    initialTasks,\n    (current, toggledId: string) =>\n      current.map((task) => (task.id === toggledId ? { ...task, done: !task.done } : task)),\n  );\n\n  const [errorMsg, dispatchToggle, isPending] = useActionState(\n    async (_prevError: string | null, formData: FormData) => {\n      const id = String(formData.get('taskId'));\n      applyOptimisticToggle(id);\n      const res = await toggleTaskServerAction(id);\n      return res.ok ? null : res.error;\n    },\n    null,\n  );\n\n  // Derived synchronously during render — NEVER mirror props or filter state via useEffect\n  const visibleTasks =\n    filter === 'open' ? optimisticTasks.filter((task) => !task.done) : optimisticTasks;\n\n  return (\n    <div className=\"space-y-3\" aria-busy={isPending}>\n      <div className=\"flex gap-2\">\n        <button type=\"button\" onClick={() => setFilter('all')} aria-pressed={filter === 'all'}>\n          All ({optimisticTasks.length})\n        <\/button>\n        <button type=\"button\" onClick={() => setFilter('open')} aria-pressed={filter === 'open'}>\n          Open ({optimisticTasks.filter((t) => !t.done).length})\n        <\/button>\n      <\/div>\n\n      {errorMsg ? <p role=\"alert\" className=\"text-sm text-red-600\">{errorMsg}<\/p> : null}\n\n      <ul className=\"divide-y\">\n        {visibleTasks.map((task) => (\n          <li key={task.id} className=\"py-2\">\n            <form action={dispatchToggle} className=\"flex items-center justify-between\">\n              <input type=\"hidden\" name=\"taskId\" value={task.id} />\n              <span className={task.done ? 'line-through opacity-60' : ''}>{task.title}<\/span>\n              <button type=\"submit\" className=\"text-xs font-medium underline\">\n                {task.done ? 'Undo' : 'Complete'}\n              <\/button>\n            <\/form>\n          <\/li>\n        ))}\n      <\/ul>\n    <\/div>\n  );\n}\n```\n\n## Hard Rules (NEVER)\n1. **NEVER use `useEffect` to compute derived state or sync props into `useState`**; derive values inline during render (with `useMemo` only for measured `>1ms` collections) and reset child state cleanly via `key={entityId}`.\n2. **NEVER create `index.ts` barrel files (`export * from './...'`) inside application `src/` folders**; import directly from concrete leaf files (`@/components/ui/button`) and configure `experimental.optimizePackageImports` for third-party icon packs.\n3. **NEVER wrap React 19 function components in `forwardRef`**; accept `ref` directly in the destructured props object using `ComponentPropsWithRef<'element'>`.\n4. **NEVER allow more than 3 behavioral boolean props on a reusable UI component**; split variants into explicit `variant` union types or compound subcomponents (`<Card.Header>`, `<Card.Body>`, `<Card.Footer>`).\n5. **NEVER trigger network mutations inside `useEffect` on state change**; invoke mutations directly inside the originating event handler or form `action` transition.\n\n## Verification Gate\n1. Search for legacy wrappers and anti-patterns: `rg \"forwardRef|\\.Provider\\b\" src/` should return zero matches in React 19 modules.\n2. Audit barrel re-exports: `rg \"^export \\* from\" src/` must return zero application-level barrel hubs.\n3. Audit effect misuse: inspect every `useEffect` via `rg -n \"useEffect\\(\" src/` and confirm each one synchronizes with an external DOM/WebSocket/timer API rather than calling `setState` on derived React props.\n4. Run `pnpm tsc --noEmit` and verify compound components preserve native HTML element attributes and `ref` types.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

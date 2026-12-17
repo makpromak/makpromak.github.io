@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pixel-Accurate Headless Chrome &amp; CDP Visual Harvesting — Claude Code, Cursor &amp; Codex Skill (headless-chrome-cdp-extraction) | Makary Pro</title>
+  <meta name="description" content="Use when capturing pixel-accurate headless Chrome or Playwright CDP screenshots, DOM bounding boxes, or structured web data. Enforces zoomed media box projection, font/network readiness gates, non-destructive banner hiding, and polite concurrency.">
+  <link rel="canonical" href="https://makpromak.github.io/skills/headless-chrome-cdp-extraction/">
+  <link rel="alternate" type="text/markdown" href="https://makpromak.github.io/skills/headless-chrome-cdp-extraction/SKILL.md" title="Raw SKILL.md for AI Agents">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Pixel-Accurate Headless Chrome &amp; CDP Visual Harvesting — Production AI Agent Skill">
+  <meta property="og:description" content="Use when capturing pixel-accurate headless Chrome or Playwright CDP screenshots, DOM bounding boxes, or structured web data. Enforces zoomed media box projection, font/network readiness gates, non-destructive banner hiding, and polite concurrency.">
+  <meta property="og:url" content="https://makpromak.github.io/skills/headless-chrome-cdp-extraction/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://makpromak.github.io/skills/headless-chrome-cdp-extraction/#skill","name":"Pixel-Accurate Headless Chrome & CDP Visual Harvesting (headless-chrome-cdp-extraction)","description":"Use when capturing pixel-accurate headless Chrome or Playwright CDP screenshots, DOM bounding boxes, or structured web data. Enforces zoomed media box projection, font/network readiness gates, non-destructive banner hiding, and polite concurrency.","version":"1.0.0","programmingLanguage":["Markdown","TypeScript","Python","SQL","Bash"],"codeRepository":"https://github.com/makpromak/agent-skills","url":"https://makpromak.github.io/skills/headless-chrome-cdp-extraction/","license":"https://opensource.org/licenses/MIT","keywords":"playwright, chrome-cdp, headless-browser, visual-harvesting, bounding-box, web-extraction","author":{"@type":"Person","name":"Makariy Ivonchik","url":"https://www.youtube.com/@MakaryProAI"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"50 AI Agent Skills","item":"https://makpromak.github.io/"},{"@type":"ListItem","position":2,"name":"Remotion 4, FFmpeg GPU, Three.js, SVG & CDP","item":"https://makpromak.github.io/?cat=09-media-video-graphics"},{"@type":"ListItem","position":3,"name":"Pixel-Accurate Headless Chrome & CDP Visual Harvesting","item":"https://makpromak.github.io/skills/headless-chrome-cdp-extraction/"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"></span> MAKARY PRO // AGENT SKILLS</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">All 50 Skills</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/skills.json">skills.json</a>
+        <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article-shell">
+    <article class="prose">
+      <div class="eyebrow">09-media-video-graphics · v1.0.0 · ~2048 tokens</div>
+      <h1 id="pixel-accurate-headless-chrome-cdp-visual-harvesting">Pixel-Accurate Headless Chrome &amp; CDP Visual Harvesting</h1>
+<h2 id="when-to-activate">When to Activate</h2>
+<p>Activate this skill when capturing production screenshots, DOM element bounding boxes (<code>getBoundingClientRect</code>), computed typography/token evidence, or structured web artifacts via Playwright or Chrome DevTools Protocol (CDP) — especially when projecting DOM callout highlights onto zoomed video or canvas compositions.</p>
+<h2 id="why-default-llm-output-fails">Why Default LLM Output Fails</h2>
+<ol>
+<li><strong>Callout box drift under <code>cover</code>/<code>contain</code> &amp; camera zoom:</strong> LLMs use raw <code>getBoundingClientRect()</code> pixel coordinates directly on a <code>1920x1080</code> video stage without accounting for <code>object-fit</code> scaling, crop offsets, or camera pan/zoom transforms, causing highlight rings to miss the target button or headline by 40–200px.</li>
+<li><strong>FOUT font fallback &amp; skeleton screenshots:</strong> Capturing immediately after <code>page.goto(url)</code> before <code>document.fonts.ready</code> and lazy <code>&lt;img&gt;</code> decode finishes records system fallback fonts and half-loaded gray shimmer boxes.</li>
+<li><strong><code>networkidle</code> hangs &amp; cookie-banner pollution:</strong> Unbounded <code>waitUntil: 'networkidle'</code> times out on pages with WebSockets, SSE, or analytics beacons, while GDPR modals and Intercom bubbles obscure 35% of the viewport.</li>
+<li><strong>Destructive DOM deletion breaks SPAs:</strong> Calling <code>el.remove()</code> on React-owned nodes triggers hydration crashes; hiding intrusive fixed overlays via injected CSS preserves React fiber integrity.</li>
+</ol>
+<h2 id="production-patterns">Production Patterns</h2>
+<h3 id="1-visual-readiness-gate-non-destructive-overlay-hiding-bounding-box-harvest">1. Visual Readiness Gate, Non-Destructive Overlay Hiding &amp; Bounding-Box Harvest</h3>
+<p>Wait for <code>domcontentloaded</code>, bounded network quietude, webfont settlement (<code>document.fonts.ready</code>), and visible image decoding. Suppress sticky cookie/chat overlays via injected CSS and return SHA-256 provenance alongside exact viewport-space bounding boxes.</p>
+<div class="code-card"><div class="code-head"><span>ts</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-ts">import crypto from 'node:crypto';
+import { type BrowserContext, type Page } from 'playwright';
+
+export interface DomBox {
+  selector: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  text: string;
+}
+
+const CLEAN_VIEWPORT_CSS = `
+  *, *::before, *::after {
+    animation-play-state: paused !important;
+    transition-duration: 0s !important;
+    caret-color: transparent !important;
+  }
+  [id*=&quot;cookie&quot; i], [class*=&quot;cookie-banner&quot; i], [class*=&quot;consent&quot; i],
+  [id*=&quot;intercom&quot; i], [class*=&quot;crisp-client&quot; i], [aria-label*=&quot;cookie&quot; i] {
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+`;
+
+export async function harvestVisualEvidence(
+  context: BrowserContext,
+  url: string,
+  selectors: string[],
+) {
+  const page: Page = await context.newPage();
+  try {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 25_000 });
+    // Bounded network settle so WebSockets/SSE never hang the harvester
+    await page.waitForLoadState('networkidle', { timeout: 4_500 }).catch(() =&gt; undefined);
+    await page.addStyleTag({ content: CLEAN_VIEWPORT_CSS });
+
+    await page.evaluate(async () =&gt; {
+      await document.fonts.ready;
+      const imgs = Array.from(document.querySelectorAll('img')).filter((img) =&gt; {
+        const r = img.getBoundingClientRect();
+        return r.bottom &gt; 0 &amp;&amp; r.top &lt; window.innerHeight;
+      });
+      await Promise.allSettled(imgs.map((img) =&gt; img.decode()));
+    });
+
+    const boxes: DomBox[] = await page.evaluate((sels) =&gt; {
+      return sels.flatMap((selector) =&gt; {
+        const el = document.querySelector(selector);
+        if (!el) return [];
+        const r = el.getBoundingClientRect();
+        if (r.width &lt; 2 || r.height &lt; 2) return [];
+        return [{
+          selector,
+          x: Math.round(r.x * 100) / 100,
+          y: Math.round(r.y * 100) / 100,
+          width: Math.round(r.width * 100) / 100,
+          height: Math.round(r.height * 100) / 100,
+          text: (el.textContent || '').trim().slice(0, 140),
+        }];
+      });
+    }, selectors);
+
+    const pngBuffer = await page.screenshot({ type: 'png', fullPage: false });
+    const sha256 = crypto.createHash('sha256').update(pngBuffer).digest('hex');
+
+    return {
+      url,
+      capturedAt: new Date().toISOString(),
+      viewport: { width: 1440, height: 900 },
+      sha256,
+      boxes,
+      pngBuffer,
+    };
+  } finally {
+    await page.close();
+  }
+}</code></pre></div>
+<h3 id="2-zero-drift-coordinate-projection-under-cover-contain-camera-zoom">2. Zero-Drift Coordinate Projection Under <code>cover</code>/<code>contain</code> &amp; Camera Zoom</h3>
+<p>Project captured DOM coordinates from source viewport dimensions (<code>srcW x srcH</code>) onto any target canvas/video stage (<code>dstW x dstH</code>) accounting for <code>fit</code> mode and camera zoom anchored at <code>(originX, originY)</code>.</p>
+<div class="code-card"><div class="code-head"><span>ts</span><button type="button" class="copy-mini" data-copy-prev="true">Copy snippet</button></div><pre><code class="lang-ts">export interface StageTransform {
+  srcW: number;
+  srcH: number;
+  dstW: number;
+  dstH: number;
+  fit: 'contain' | 'cover';
+  zoom?: number;      // e.g. 1.35
+  originX?: number;   // 0..1 normalized stage anchor (default 0.5)
+  originY?: number;   // 0..1 normalized stage anchor (default 0.5)
+}
+
+export function projectDomBoxToCanvas(
+  box: { x: number; y: number; width: number; height: number },
+  t: StageTransform,
+) {
+  const baseScale =
+    t.fit === 'cover'
+      ? Math.max(t.dstW / t.srcW, t.dstH / t.srcH)
+      : Math.min(t.dstW / t.srcW, t.dstH / t.srcH);
+
+  const fittedW = t.srcW * baseScale;
+  const fittedH = t.srcH * baseScale;
+  const offsetX = (t.dstW - fittedW) / 2;
+  const offsetY = (t.dstH - fittedH) / 2;
+
+  const stageX = offsetX + box.x * baseScale;
+  const stageY = offsetY + box.y * baseScale;
+  const stageW = box.width * baseScale;
+  const stageH = box.height * baseScale;
+
+  const zoom = t.zoom ?? 1;
+  const pivX = (t.originX ?? 0.5) * t.dstW;
+  const pivY = (t.originY ?? 0.5) * t.dstH;
+
+  return {
+    x: pivX + (stageX - pivX) * zoom,
+    y: pivY + (stageY - pivY) * zoom,
+    width: stageW * zoom,
+    height: stageH * zoom,
+  };
+}</code></pre></div>
+<h2 id="hard-rules-never">Hard Rules (NEVER)</h2>
+<ul>
+<li><strong>NEVER</strong> bypass or automate around CAPTCHAs, proof-of-work challenges, bot-verification gates, paywalls, or access controls; immediately stop and report blocked origins.</li>
+<li><strong>NEVER</strong> overlay raw <code>getBoundingClientRect()</code> coordinates onto a resized, cropped, or zoomed video frame without running <code>projectDomBoxToCanvas</code> using the exact capture <code>viewport</code> dimensions.</li>
+<li><strong>NEVER</strong> use unbounded <code>waitUntil: 'networkidle'</code> without a short fallback timeout (<code>&lt;= 5s</code>); modern apps hold persistent telemetry/WebSocket connections open indefinitely.</li>
+<li><strong>NEVER</strong> block first-party stylesheets or font files during visual harvesting (only abort known third-party ad/beacon domains if needed).</li>
+<li><strong>NEVER</strong> run unbounded <code>Promise.all(urls.map(...))</code> browser tabs; cap concurrency (<code>2..4</code> pages per browser instance) with polite per-host pacing and <code>finally { await page.close(); }</code> cleanup.</li>
+</ul>
+<h2 id="verification-gate">Verification Gate</h2>
+<ol>
+<li>Confirm every harvested artifact stores <code>{ url, capturedAt, viewport, sha256, boxes }</code> so downstream video/UI consumers never hardcode stale viewport assumptions.</li>
+<li>Render a debug overlay drawing projected rectangles onto the final stage frame at both <code>zoom = 1.0</code> and <code>zoom = 1.4</code> and verify <code>&lt;= 1px</code> alignment with target DOM edges.</li>
+<li>Verify zero leaked Chromium zombie processes remain after forced timeout or navigation error paths.</li>
+</ol>
+<blockquote>Part of <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Makary Pro — 50 Production AI Agent Skills</a> · <a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a></blockquote>
+    </article>
+
+    <aside class="side-panel" aria-label="Install and copy actions">
+      <h3>1-Click Install &amp; Export</h3>
+      <button type="button" class="side-btn" id="btn-copy-cmd">Copy 1-Line Install Command</button>
+      <button type="button" class="side-btn" id="btn-copy-raw">Copy Raw SKILL.md (Claude / Codex)</button>
+      <button type="button" class="side-btn" id="btn-copy-mdc">Copy Cursor Rule (.mdc)</button>
+      <p style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);margin:10px 0 14px;">
+        Raw endpoint: <a href="/skills/headless-chrome-cdp-extraction/SKILL.md">/skills/headless-chrome-cdp-extraction/SKILL.md</a><br>
+        GitHub source: <a href="https://github.com/makpromak/agent-skills/blob/main/skills/09-media-video-graphics/headless-chrome-cdp-extraction/SKILL.md" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+
+      <h3>Tags &amp; Globs</h3>
+      <div class="tag-row">
+        <span class="tag">playwright</span><span class="tag">chrome-cdp</span><span class="tag">headless-browser</span><span class="tag">visual-harvesting</span><span class="tag">bounding-box</span><span class="tag">web-extraction</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">**/*.ts</span><span class="tag">**/*.mjs</span><span class="tag">**/*.js</span>
+      </div>
+
+      <h3 style="margin-top:18px;">More in Video &amp; Graphics</h3>
+      <ul style="padding-left:18px;margin:8px 0 0;font-size:0.86rem;">
+        <li style="margin-bottom:6px;"><a href="/skills/ffmpeg-videotoolbox-audio-lufs/">Hardware-Accelerated FFmpeg &amp; EBU R128 Audio Mastering</a></li><li style="margin-bottom:6px;"><a href="/skills/remotion-programmatic-video/">Remotion 4 Programmatic Video Engineering</a></li><li style="margin-bottom:6px;"><a href="/skills/svg-canvas-dataviz-engineering/">High-Precision SVG &amp; HTML5 Canvas Data Visualization</a></li><li style="margin-bottom:6px;"><a href="/skills/threejs-r3f-shader-perf/">Smooth 60fps Three.js, React Three Fiber &amp; GLSL Shaders</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      MIT Licensed © 2026 Makariy Ivonchik (<a href="https://www.youtube.com/@MakaryProAI" target="_blank" rel="noopener">@MakaryProAI</a> · <a href="https://t.me/MAKARYYOUTUBE" target="_blank" rel="noopener">@MAKARYYOUTUBE</a>) · <a href="https://github.com/makpromak/agent-skills" target="_blank" rel="noopener">Star makpromak/agent-skills on GitHub</a>
+    </div>
+  </footer>
+
+  <script id="raw-skill-data" type="application/json">{"installCmd":"curl -fsSL https://makpromak.github.io/install.sh | bash -s -- headless-chrome-cdp-extraction","rawSkill":"---\nname: \"headless-chrome-cdp-extraction\"\ndescription: \"Use when capturing pixel-accurate headless Chrome or Playwright CDP screenshots, DOM bounding boxes, or structured web data. Enforces zoomed media box projection, font/network readiness gates, non-destructive banner hiding, and polite concurrency.\"\nversion: \"1.0.0\"\ncategory: \"09-media-video-graphics\"\ntags: [\"playwright\", \"chrome-cdp\", \"headless-browser\", \"visual-harvesting\", \"bounding-box\", \"web-extraction\"]\nglobs: [\"**/*.ts\", \"**/*.mjs\", \"**/*.js\"]\n---\n\n# Pixel-Accurate Headless Chrome & CDP Visual Harvesting\n\n## When to Activate\nActivate this skill when capturing production screenshots, DOM element bounding boxes (`getBoundingClientRect`), computed typography/token evidence, or structured web artifacts via Playwright or Chrome DevTools Protocol (CDP) — especially when projecting DOM callout highlights onto zoomed video or canvas compositions.\n\n## Why Default LLM Output Fails\n1. **Callout box drift under `cover`/`contain` & camera zoom:** LLMs use raw `getBoundingClientRect()` pixel coordinates directly on a `1920x1080` video stage without accounting for `object-fit` scaling, crop offsets, or camera pan/zoom transforms, causing highlight rings to miss the target button or headline by 40–200px.\n2. **FOUT font fallback & skeleton screenshots:** Capturing immediately after `page.goto(url)` before `document.fonts.ready` and lazy `<img>` decode finishes records system fallback fonts and half-loaded gray shimmer boxes.\n3. **`networkidle` hangs & cookie-banner pollution:** Unbounded `waitUntil: 'networkidle'` times out on pages with WebSockets, SSE, or analytics beacons, while GDPR modals and Intercom bubbles obscure 35% of the viewport.\n4. **Destructive DOM deletion breaks SPAs:** Calling `el.remove()` on React-owned nodes triggers hydration crashes; hiding intrusive fixed overlays via injected CSS preserves React fiber integrity.\n\n## Production Patterns\n\n### 1. Visual Readiness Gate, Non-Destructive Overlay Hiding & Bounding-Box Harvest\nWait for `domcontentloaded`, bounded network quietude, webfont settlement (`document.fonts.ready`), and visible image decoding. Suppress sticky cookie/chat overlays via injected CSS and return SHA-256 provenance alongside exact viewport-space bounding boxes.\n\n```ts\nimport crypto from 'node:crypto';\nimport { type BrowserContext, type Page } from 'playwright';\n\nexport interface DomBox {\n  selector: string;\n  x: number;\n  y: number;\n  width: number;\n  height: number;\n  text: string;\n}\n\nconst CLEAN_VIEWPORT_CSS = `\n  *, *::before, *::after {\n    animation-play-state: paused !important;\n    transition-duration: 0s !important;\n    caret-color: transparent !important;\n  }\n  [id*=\"cookie\" i], [class*=\"cookie-banner\" i], [class*=\"consent\" i],\n  [id*=\"intercom\" i], [class*=\"crisp-client\" i], [aria-label*=\"cookie\" i] {\n    visibility: hidden !important;\n    pointer-events: none !important;\n  }\n`;\n\nexport async function harvestVisualEvidence(\n  context: BrowserContext,\n  url: string,\n  selectors: string[],\n) {\n  const page: Page = await context.newPage();\n  try {\n    await page.setViewportSize({ width: 1440, height: 900 });\n    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 25_000 });\n    // Bounded network settle so WebSockets/SSE never hang the harvester\n    await page.waitForLoadState('networkidle', { timeout: 4_500 }).catch(() => undefined);\n    await page.addStyleTag({ content: CLEAN_VIEWPORT_CSS });\n\n    await page.evaluate(async () => {\n      await document.fonts.ready;\n      const imgs = Array.from(document.querySelectorAll('img')).filter((img) => {\n        const r = img.getBoundingClientRect();\n        return r.bottom > 0 && r.top < window.innerHeight;\n      });\n      await Promise.allSettled(imgs.map((img) => img.decode()));\n    });\n\n    const boxes: DomBox[] = await page.evaluate((sels) => {\n      return sels.flatMap((selector) => {\n        const el = document.querySelector(selector);\n        if (!el) return [];\n        const r = el.getBoundingClientRect();\n        if (r.width < 2 || r.height < 2) return [];\n        return [{\n          selector,\n          x: Math.round(r.x * 100) / 100,\n          y: Math.round(r.y * 100) / 100,\n          width: Math.round(r.width * 100) / 100,\n          height: Math.round(r.height * 100) / 100,\n          text: (el.textContent || '').trim().slice(0, 140),\n        }];\n      });\n    }, selectors);\n\n    const pngBuffer = await page.screenshot({ type: 'png', fullPage: false });\n    const sha256 = crypto.createHash('sha256').update(pngBuffer).digest('hex');\n\n    return {\n      url,\n      capturedAt: new Date().toISOString(),\n      viewport: { width: 1440, height: 900 },\n      sha256,\n      boxes,\n      pngBuffer,\n    };\n  } finally {\n    await page.close();\n  }\n}\n```\n\n### 2. Zero-Drift Coordinate Projection Under `cover`/`contain` & Camera Zoom\nProject captured DOM coordinates from source viewport dimensions (`srcW x srcH`) onto any target canvas/video stage (`dstW x dstH`) accounting for `fit` mode and camera zoom anchored at `(originX, originY)`.\n\n```ts\nexport interface StageTransform {\n  srcW: number;\n  srcH: number;\n  dstW: number;\n  dstH: number;\n  fit: 'contain' | 'cover';\n  zoom?: number;      // e.g. 1.35\n  originX?: number;   // 0..1 normalized stage anchor (default 0.5)\n  originY?: number;   // 0..1 normalized stage anchor (default 0.5)\n}\n\nexport function projectDomBoxToCanvas(\n  box: { x: number; y: number; width: number; height: number },\n  t: StageTransform,\n) {\n  const baseScale =\n    t.fit === 'cover'\n      ? Math.max(t.dstW / t.srcW, t.dstH / t.srcH)\n      : Math.min(t.dstW / t.srcW, t.dstH / t.srcH);\n\n  const fittedW = t.srcW * baseScale;\n  const fittedH = t.srcH * baseScale;\n  const offsetX = (t.dstW - fittedW) / 2;\n  const offsetY = (t.dstH - fittedH) / 2;\n\n  const stageX = offsetX + box.x * baseScale;\n  const stageY = offsetY + box.y * baseScale;\n  const stageW = box.width * baseScale;\n  const stageH = box.height * baseScale;\n\n  const zoom = t.zoom ?? 1;\n  const pivX = (t.originX ?? 0.5) * t.dstW;\n  const pivY = (t.originY ?? 0.5) * t.dstH;\n\n  return {\n    x: pivX + (stageX - pivX) * zoom,\n    y: pivY + (stageY - pivY) * zoom,\n    width: stageW * zoom,\n    height: stageH * zoom,\n  };\n}\n```\n\n## Hard Rules (NEVER)\n- **NEVER** bypass or automate around CAPTCHAs, proof-of-work challenges, bot-verification gates, paywalls, or access controls; immediately stop and report blocked origins.\n- **NEVER** overlay raw `getBoundingClientRect()` coordinates onto a resized, cropped, or zoomed video frame without running `projectDomBoxToCanvas` using the exact capture `viewport` dimensions.\n- **NEVER** use unbounded `waitUntil: 'networkidle'` without a short fallback timeout (`<= 5s`); modern apps hold persistent telemetry/WebSocket connections open indefinitely.\n- **NEVER** block first-party stylesheets or font files during visual harvesting (only abort known third-party ad/beacon domains if needed).\n- **NEVER** run unbounded `Promise.all(urls.map(...))` browser tabs; cap concurrency (`2..4` pages per browser instance) with polite per-host pacing and `finally { await page.close(); }` cleanup.\n\n## Verification Gate\n1. Confirm every harvested artifact stores `{ url, capturedAt, viewport, sha256, boxes }` so downstream video/UI consumers never hardcode stale viewport assumptions.\n2. Render a debug overlay drawing projected rectangles onto the final stage frame at both `zoom = 1.0` and `zoom = 1.4` and verify `<= 1px` alignment with target DOM edges.\n3. Verify zero leaked Chromium zombie processes remain after forced timeout or navigation error paths.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n","cursorMdc":"---\ndescription: \"Use when capturing pixel-accurate headless Chrome or Playwright CDP screenshots, DOM bounding boxes, or structured web data. Enforces zoomed media box projection, font/network readiness gates, non-destructive banner hiding, and polite concurrency.\"\nglobs: **/*.ts, **/*.mjs, **/*.js\nalwaysApply: false\n---\n\n# Pixel-Accurate Headless Chrome & CDP Visual Harvesting\n\n## When to Activate\nActivate this skill when capturing production screenshots, DOM element bounding boxes (`getBoundingClientRect`), computed typography/token evidence, or structured web artifacts via Playwright or Chrome DevTools Protocol (CDP) — especially when projecting DOM callout highlights onto zoomed video or canvas compositions.\n\n## Why Default LLM Output Fails\n1. **Callout box drift under `cover`/`contain` & camera zoom:** LLMs use raw `getBoundingClientRect()` pixel coordinates directly on a `1920x1080` video stage without accounting for `object-fit` scaling, crop offsets, or camera pan/zoom transforms, causing highlight rings to miss the target button or headline by 40–200px.\n2. **FOUT font fallback & skeleton screenshots:** Capturing immediately after `page.goto(url)` before `document.fonts.ready` and lazy `<img>` decode finishes records system fallback fonts and half-loaded gray shimmer boxes.\n3. **`networkidle` hangs & cookie-banner pollution:** Unbounded `waitUntil: 'networkidle'` times out on pages with WebSockets, SSE, or analytics beacons, while GDPR modals and Intercom bubbles obscure 35% of the viewport.\n4. **Destructive DOM deletion breaks SPAs:** Calling `el.remove()` on React-owned nodes triggers hydration crashes; hiding intrusive fixed overlays via injected CSS preserves React fiber integrity.\n\n## Production Patterns\n\n### 1. Visual Readiness Gate, Non-Destructive Overlay Hiding & Bounding-Box Harvest\nWait for `domcontentloaded`, bounded network quietude, webfont settlement (`document.fonts.ready`), and visible image decoding. Suppress sticky cookie/chat overlays via injected CSS and return SHA-256 provenance alongside exact viewport-space bounding boxes.\n\n```ts\nimport crypto from 'node:crypto';\nimport { type BrowserContext, type Page } from 'playwright';\n\nexport interface DomBox {\n  selector: string;\n  x: number;\n  y: number;\n  width: number;\n  height: number;\n  text: string;\n}\n\nconst CLEAN_VIEWPORT_CSS = `\n  *, *::before, *::after {\n    animation-play-state: paused !important;\n    transition-duration: 0s !important;\n    caret-color: transparent !important;\n  }\n  [id*=\"cookie\" i], [class*=\"cookie-banner\" i], [class*=\"consent\" i],\n  [id*=\"intercom\" i], [class*=\"crisp-client\" i], [aria-label*=\"cookie\" i] {\n    visibility: hidden !important;\n    pointer-events: none !important;\n  }\n`;\n\nexport async function harvestVisualEvidence(\n  context: BrowserContext,\n  url: string,\n  selectors: string[],\n) {\n  const page: Page = await context.newPage();\n  try {\n    await page.setViewportSize({ width: 1440, height: 900 });\n    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 25_000 });\n    // Bounded network settle so WebSockets/SSE never hang the harvester\n    await page.waitForLoadState('networkidle', { timeout: 4_500 }).catch(() => undefined);\n    await page.addStyleTag({ content: CLEAN_VIEWPORT_CSS });\n\n    await page.evaluate(async () => {\n      await document.fonts.ready;\n      const imgs = Array.from(document.querySelectorAll('img')).filter((img) => {\n        const r = img.getBoundingClientRect();\n        return r.bottom > 0 && r.top < window.innerHeight;\n      });\n      await Promise.allSettled(imgs.map((img) => img.decode()));\n    });\n\n    const boxes: DomBox[] = await page.evaluate((sels) => {\n      return sels.flatMap((selector) => {\n        const el = document.querySelector(selector);\n        if (!el) return [];\n        const r = el.getBoundingClientRect();\n        if (r.width < 2 || r.height < 2) return [];\n        return [{\n          selector,\n          x: Math.round(r.x * 100) / 100,\n          y: Math.round(r.y * 100) / 100,\n          width: Math.round(r.width * 100) / 100,\n          height: Math.round(r.height * 100) / 100,\n          text: (el.textContent || '').trim().slice(0, 140),\n        }];\n      });\n    }, selectors);\n\n    const pngBuffer = await page.screenshot({ type: 'png', fullPage: false });\n    const sha256 = crypto.createHash('sha256').update(pngBuffer).digest('hex');\n\n    return {\n      url,\n      capturedAt: new Date().toISOString(),\n      viewport: { width: 1440, height: 900 },\n      sha256,\n      boxes,\n      pngBuffer,\n    };\n  } finally {\n    await page.close();\n  }\n}\n```\n\n### 2. Zero-Drift Coordinate Projection Under `cover`/`contain` & Camera Zoom\nProject captured DOM coordinates from source viewport dimensions (`srcW x srcH`) onto any target canvas/video stage (`dstW x dstH`) accounting for `fit` mode and camera zoom anchored at `(originX, originY)`.\n\n```ts\nexport interface StageTransform {\n  srcW: number;\n  srcH: number;\n  dstW: number;\n  dstH: number;\n  fit: 'contain' | 'cover';\n  zoom?: number;      // e.g. 1.35\n  originX?: number;   // 0..1 normalized stage anchor (default 0.5)\n  originY?: number;   // 0..1 normalized stage anchor (default 0.5)\n}\n\nexport function projectDomBoxToCanvas(\n  box: { x: number; y: number; width: number; height: number },\n  t: StageTransform,\n) {\n  const baseScale =\n    t.fit === 'cover'\n      ? Math.max(t.dstW / t.srcW, t.dstH / t.srcH)\n      : Math.min(t.dstW / t.srcW, t.dstH / t.srcH);\n\n  const fittedW = t.srcW * baseScale;\n  const fittedH = t.srcH * baseScale;\n  const offsetX = (t.dstW - fittedW) / 2;\n  const offsetY = (t.dstH - fittedH) / 2;\n\n  const stageX = offsetX + box.x * baseScale;\n  const stageY = offsetY + box.y * baseScale;\n  const stageW = box.width * baseScale;\n  const stageH = box.height * baseScale;\n\n  const zoom = t.zoom ?? 1;\n  const pivX = (t.originX ?? 0.5) * t.dstW;\n  const pivY = (t.originY ?? 0.5) * t.dstH;\n\n  return {\n    x: pivX + (stageX - pivX) * zoom,\n    y: pivY + (stageY - pivY) * zoom,\n    width: stageW * zoom,\n    height: stageH * zoom,\n  };\n}\n```\n\n## Hard Rules (NEVER)\n- **NEVER** bypass or automate around CAPTCHAs, proof-of-work challenges, bot-verification gates, paywalls, or access controls; immediately stop and report blocked origins.\n- **NEVER** overlay raw `getBoundingClientRect()` coordinates onto a resized, cropped, or zoomed video frame without running `projectDomBoxToCanvas` using the exact capture `viewport` dimensions.\n- **NEVER** use unbounded `waitUntil: 'networkidle'` without a short fallback timeout (`<= 5s`); modern apps hold persistent telemetry/WebSocket connections open indefinitely.\n- **NEVER** block first-party stylesheets or font files during visual harvesting (only abort known third-party ad/beacon domains if needed).\n- **NEVER** run unbounded `Promise.all(urls.map(...))` browser tabs; cap concurrency (`2..4` pages per browser instance) with polite per-host pacing and `finally { await page.close(); }` cleanup.\n\n## Verification Gate\n1. Confirm every harvested artifact stores `{ url, capturedAt, viewport, sha256, boxes }` so downstream video/UI consumers never hardcode stale viewport assumptions.\n2. Render a debug overlay drawing projected rectangles onto the final stage frame at both `zoom = 1.0` and `zoom = 1.4` and verify `<= 1px` alignment with target DOM edges.\n3. Verify zero leaked Chromium zombie processes remain after forced timeout or navigation error paths.\n\n> Part of [Makary Pro — 50 Production AI Agent Skills](https://github.com/makpromak/agent-skills) · [@MakaryProAI](https://www.youtube.com/@MakaryProAI)\n"}</script>
+  <script>
+    (function () {
+      const payload = JSON.parse(document.getElementById('raw-skill-data').textContent);
+      function flash(btn, label) {
+        const prev = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+      document.getElementById('btn-copy-cmd').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.installCmd);
+        flash(this, 'Copied install command!');
+      });
+      document.getElementById('btn-copy-raw').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.rawSkill);
+        flash(this, 'Copied SKILL.md!');
+      });
+      document.getElementById('btn-copy-mdc').addEventListener('click', function () {
+        navigator.clipboard.writeText(payload.cursorMdc);
+        flash(this, 'Copied Cursor .mdc!');
+      });
+      document.querySelectorAll('[data-copy-prev]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const code = this.closest('.code-card').querySelector('code').textContent;
+          navigator.clipboard.writeText(code);
+          flash(this, 'Copied!');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
